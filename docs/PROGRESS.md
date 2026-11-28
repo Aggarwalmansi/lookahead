@@ -17,7 +17,7 @@ given next to each so it can be re-run.
 
 | Criterion | Result | Evidence |
 | --- | --- | --- |
-| CI green on 3 Python versions | see CI run linked in the day-1 commit | `.github/workflows/ci.yml` (Ubuntu + macOS × 3.11/3.12/3.13); locally: 150 passed on 3.11, 3.12, 3.13 with `HYPOTHESIS_PROFILE=ci` |
+| CI green on 3 Python versions | PASS: 6/6 jobs green ([run 46154810994](https://github.com/Aggarwalmansi/lookahead/actions/runs/46154810994)) | `.github/workflows/ci.yml` (Ubuntu + macOS × 3.11/3.12/3.13); locally: 150 passed on 3.11, 3.12, 3.13 with `HYPOTHESIS_PROFILE=ci` |
 | LTF round-trip property test passes | PASS | `tests/property/test_ltf_roundtrip.py` (4 properties, 500 examples each under `ci`) |
 | PyPI name checked | PASS: `lookahead-agent` free, `lookahead-ai` free, `lookahead` taken (2026-11-28T14:24:45Z) | `uv run python scripts/check_pypi_name.py lookahead-agent lookahead-ai lookahead` |
 
@@ -42,3 +42,71 @@ given next to each so it can be re-run.
 
 - `ToolStatus` has no value for "result never seen" (e.g. session killed
   mid-call). Decide on day 2 with real logs.
+
+## Day 2 — 2026-11-28: Claude Code ingest + hooks recorder
+
+### Done
+
+- Inspected the 5 local Claude Code logs (4 sessions + 1 subagent; 9,168
+  records, 21 record types). Format notes in `docs/CORRECTIONS.md` 5–9.
+- 3 real sessions redacted into `tests/fixtures/claude_code/projects/`
+  (150, 1,817 and 6,695 records) and leak-checked: no string of 8+ chars
+  from the originals survives except record types, model and tool names.
+  Plus a synthetic edge-case fixture with a subagent.
+- `ingest/claude_code_logs.py` (tolerant parser), `ingest/redact.py` +
+  `scripts/redact_fixture.py`.
+- `ingest/hook_entry.py` (stdlib-only hook process), `ingest/claude_code_hooks.py`
+  (install / uninstall / status with backup and dry run; spool merger).
+- CLI: `lookahead ingest claude-code`, `lookahead hooks install|uninstall|status`.
+- ADR 0012 (hooks recorder).
+
+### Acceptance criteria
+
+| Criterion | Result | Evidence |
+| --- | --- | --- |
+| All fixture tool_use ids matched | PASS: 100% on all 3 real fixtures | `tests/unit/test_claude_code_logs.py::test_all_tool_use_ids_matched` (plus order, names, args-key classes and usage re-derived from raw JSONL) |
+| Hook overhead measured and under budget | PASS: worst p95 22.61 ms < 30 ms | `uv run python scripts/measure_hook_overhead.py --n 200` (table below) |
+| Uninstall byte-identical | PASS | `tests/unit/test_hooks_install.py::test_uninstall_is_byte_identical` (odd formatting, no trailing newline, user's own hooks) and `::test_install_into_missing_file_and_uninstall` (file absent before → absent after) |
+
+### Numbers measured
+
+Hook overhead, `scripts/measure_hook_overhead.py --n 200`, 2026-11-28T14:44:23Z,
+macOS 27.2.1 arm64, Python 3.11.15 (fresh process per run, spawn + start-up included):
+
+| case | n | p50 ms | p95 ms | p99 ms | max ms |
+|---|---|---|---|---|---|
+| baseline: python -I -S -c pass | 200 | 8.72 | 9.07 | 9.44 | 9.48 |
+| installed command: PreToolUse | 200 | 17.53 | 18.75 | 23.34 | 23.98 |
+| installed command: PostToolUse (50 KB output) | 200 | 17.83 | 18.06 | 18.65 | 18.69 |
+| installed command: PostToolUse (1 MB output) | 200 | 22.29 | 22.61 | 23.28 | 23.42 |
+| installed command: UserPromptSubmit | 200 | 17.46 | 17.81 | 18.18 | 18.61 |
+| console script lookahead-hook: PreToolUse | 200 | 18.37 | 18.9 | 24.66 | 541.03 |
+
+- Real ingest, `lookahead ingest claude-code` on `~/.claude/projects`: 5 sessions,
+  998 steps, 976 tool calls, 0 unknown record types, 1 call without result
+  (the command's own in-flight call in the live session), 1.4 s wall;
+  `lookahead ltf validate` OK.
+- Tests: 222 passed with `HYPOTHESIS_PROFILE=ci`; coverage 96.91%;
+  `mypy --strict` clean on 18 files.
+
+### Deviations
+
+- Hooks were **not** installed into the real `~/.claude/settings.json`
+  (it does not exist; installing changes the user's setup, which is the
+  user's call). Install/uninstall were tested on temp files; overhead was
+  measured by running the exact installed command.
+- The spool merger is validated on a synthetic spool only. Whether
+  `duration_ms` is actually present, and the real event order, still need a
+  hooked session (open issue).
+- `output_tokens_est` = ceil(UTF-8 bytes / 4) (labelled in
+  `meta.tokens_est_method`); `tiktoken` arrives with the cache analyzer on day 5.
+- Calls with no result (session killed mid-call) are `status = cancelled`
+  with `output_features.result_missing = true` (closes the day-1 open issue
+  without a schema change).
+
+### Open issues
+
+- Run one real session with `lookahead hooks install` to validate the merger
+  (`duration_ms`, `PermissionRequest` ordering), then `lookahead hooks uninstall`.
+- Only 4 local sessions exist today; the 500-session profile budget (day 4)
+  will need synthetic scale-up or more usage.

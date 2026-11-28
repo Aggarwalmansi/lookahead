@@ -6,6 +6,26 @@ All notable changes to this project. Format follows
 
 ## [Unreleased]
 
+### Added — day 2 (2026-11-28)
+
+- `lookahead.ingest.claude_code_logs`: tolerant Claude Code session-log
+  ingester (split messages, `api-request` request times, statuses incl.
+  denied/interrupted/missing, output features as hashes, compaction and
+  prompt events, subagent sessions linked to parents).
+- `lookahead.ingest.redact` + `scripts/redact_fixture.py`; 3 redacted real
+  fixtures and a synthetic edge-case fixture.
+- `lookahead.ingest.hook_entry` (`lookahead-hook`) and
+  `lookahead.ingest.claude_code_hooks`: hooks install / uninstall
+  (byte-identical restore) / status with `--dry-run`, and spool merger for
+  exact timing with permission waits separated.
+- CLI: `lookahead ingest claude-code`, `lookahead hooks install|uninstall|status`.
+- `scripts/measure_hook_overhead.py`; ADR 0012; `lookahead.paths`.
+
+### Fixed — day 2
+
+- Logging resolved `sys.stderr` once at configure time and defaulted to
+  stdout before configuration; it now always writes to the current stderr.
+
 ### Added — day 1 (2026-11-28)
 
 - Repository scaffold: `uv` project (`lookahead-agent`), `src/` layout,

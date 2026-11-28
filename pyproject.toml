@@ -25,6 +25,7 @@ dependencies = [
 
 [project.scripts]
 lookahead = "lookahead.ui.cli:main"
+lookahead-hook = "lookahead.ingest.hook_entry:main"
 
 [dependency-groups]
 # Licences: pytest (MIT), hypothesis (MPL-2.0), pytest-cov (MIT), pytest-randomly (MIT),

@@ -27,3 +27,28 @@ Each entry: what the PRD says, what was found, what the code does, date.
    quote-aware scanner that collapses only unquoted whitespace (newlines kept as
    separators; here-documents untouched). `shlex` tokenisation is used for
    vocabulary classification (test runner detection, targets), not for the key.
+
+## 2026-11-28 (day 2)
+
+5. **LLM timing source.** The PRD estimates LLM time as timestamp(assistant)
+   − timestamp(previous user/tool_result). Current logs (Claude Code 2.1.3xx)
+   also hold `api-request` records, linked from each response by
+   `requestRef`, whose timestamp is when the request was sent. The ingester
+   uses that as `t_request` when present and falls back to the PRD rule
+   otherwise.
+6. **Split assistant messages.** One API response is written as several
+   `assistant` records (one per content block) that repeat the same `usage`.
+   Counting usage per record would over-count by 2–6×; the ingester counts it
+   once per `message.id` (checked: usage identical across all 970 split
+   groups in the 5 local logs).
+7. **Hook events.** All PRD 5.2 event names exist. `PermissionRequest` has
+   no `tool_use_id`, so the merger matches it by tool name + input hash.
+   `PermissionDenied`, `SubagentStart` and `SubagentStop` are also recorded.
+   `PreToolUse` fires before the permission prompt (ADR 0012).
+8. **`--project` scope** writes `.claude/settings.local.json`, not the
+   shared `.claude/settings.json` (the hook command holds local paths).
+9. **Subagent transcripts** live in
+   `<session-id>/subagents/agent-<agent-id>.jsonl` (not inline sidechains);
+   they carry the parent's `sessionId` plus `agentId`. The parent's
+   `Agent` tool result holds `toolUseResult.agentId`, used to link
+   `parent_call_id`.

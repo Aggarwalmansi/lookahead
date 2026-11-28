@@ -27,12 +27,18 @@ def configure(level: int = logging.INFO, json: bool = True) -> None:
     structlog.configure(
         processors=processors,
         wrapper_class=structlog.make_filtering_bound_logger(level),
-        logger_factory=structlog.PrintLoggerFactory(file=sys.stderr),
-        cache_logger_on_first_use=True,
+        logger_factory=_stderr_logger,
+        cache_logger_on_first_use=False,
     )
     _configured = True
 
 
+def _stderr_logger(*_args: Any) -> structlog.PrintLogger:
+    # Resolve sys.stderr at call time so a replaced/closed stream is never kept.
+    return structlog.PrintLogger(file=sys.stderr)
+
+
 def get_logger(name: str) -> Any:
-    """Return a bound structlog logger for ``name``."""
+    """Return a bound structlog logger for ``name`` (JSON to stderr by default)."""
+    configure()
     return structlog.get_logger(name)
