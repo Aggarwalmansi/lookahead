@@ -6,6 +6,35 @@ All notable changes to this project. Format follows
 
 ## [Unreleased]
 
+### Added — day 3 (2026-11-29)
+
+- `lookahead.ingest.hf_download` + `scripts/download_datasets.py`: seeded,
+  stratified row-group sampling of nebius/SWE-agent-trajectories and
+  nvidia/Open-SWE-Traces over HTTP range reads, pinned to a revision,
+  licence-checked, with `data/MANIFEST.json` (copy in `docs/data/`).
+- `lookahead.ingest.nebius_swe_agent` (SWE-agent text actions) and
+  `lookahead.ingest.open_swe_traces` (SWE-agent, OpenHands, Claude Code,
+  OpenCode, mini-swe-agent function calls), sharing
+  `lookahead.ingest.trajectory` and `lookahead.ingest.dataset_common`.
+- Vocabulary tables for every dataset scaffold (`ltf/vocab.py`), each entry
+  unit-tested.
+- `lookahead.ingest.splits`: repo-level 70/15/15 splits shared across
+  datasets, plus held-out model and scaffold axes; `data/splits/*.json`.
+- `lookahead.ltf.parquet`: streaming LTF → Parquet compaction.
+- CLI: `lookahead ingest nebius|open-swe`, `lookahead splits make|check`,
+  `lookahead ltf compact`. `scripts/ingest_datasets.py` (timed ingest +
+  splits → `data/results/day3_ingest.json`).
+- Dependencies: `pyarrow`, `huggingface_hub` (Apache-2.0).
+- ADRs 0008 (repo-level splits) and 0013 (dataset sampling and ingest);
+  CORRECTIONS 10–15.
+
+### Fixed — day 3
+
+- Privacy: content-bearing tool arguments (edit strings, file bodies, model
+  prose) are stored as `{sha256, bytes}` in `args_canonical` instead of
+  text (ADR 0002). `args_key` values for such calls change; re-ingest
+  day-2 LTF files.
+
 ### Added — day 2 (2026-11-28)
 
 - `lookahead.ingest.claude_code_logs`: tolerant Claude Code session-log

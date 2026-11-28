@@ -110,3 +110,74 @@ macOS 27.2.1 arm64, Python 3.11.15 (fresh process per run, spawn + start-up incl
   (`duration_ms`, `PermissionRequest` ordering), then `lookahead hooks uninstall`.
 - Only 4 local sessions exist today; the 500-session profile budget (day 4)
   will need synthetic scale-up or more usage.
+
+## Day 3 — 2026-11-29: public datasets, splits, manifest
+
+### Done
+
+- Inspected both dataset cards and sample rows (all five Open-SWE scaffolds);
+  format notes in the ingester docstrings and `docs/CORRECTIONS.md` 10–15.
+- Network egress, the two licences (CC-BY-4.0 on both cards) and an
+  Open-SWE sample stratified over all five scaffolds approved by the owner.
+- `ingest/hf_download.py` + `scripts/download_datasets.py` (seeded row-group
+  sampling, pinned revision, licence gate, `data/MANIFEST.json`, copy in
+  `docs/data/MANIFEST.json`).
+- `ingest/nebius_swe_agent.py`, `ingest/open_swe_traces.py`, shared
+  `ingest/trajectory.py` / `ingest/dataset_common.py`; vocab tables for every
+  scaffold, each entry unit-tested.
+- `ingest/splits.py` (repo-level 70/15/15 across all sources, model and
+  scaffold hold-out axes), `ltf/parquet.py` (streaming compaction).
+- CLI `ingest nebius|open-swe`, `splits make|check`, `ltf compact`;
+  `scripts/ingest_datasets.py`. ADRs 0008, 0013.
+- Privacy fix: edit/write bodies and model prose in tool arguments are now
+  digests (CORRECTIONS 12); local Claude Code LTF re-ingested.
+
+### Acceptance criteria
+
+| Criterion | Result | Evidence |
+| --- | --- | --- |
+| 20,000 + 20,000 trajectories ingested under 10 min each | PASS: nebius 20,000 sessions in 83.9 s; Open-SWE 20,000 sessions in 268.1 s (budget 600 s); 0 rows failed; both files pass `ltf validate` | `uv run python scripts/ingest_datasets.py --seed 0 --extra-ltf data/ltf/claude_code.ltf.jsonl` → `data/results/day3_ingest.json` (2026-11-28T18:57:57Z UTC, macOS 27.2.1 arm64, 8 CPUs, Python 3.11.15) |
+| Splits saved | PASS: `data/splits/{repo,sessions,model,scaffold}.json`, seed 0 | same script |
+| Zero repo overlap test | PASS: 0 overlapping repos on the real data; property test over random repo/session sets | `lookahead splits check`; `tests/unit/test_splits.py::test_zero_repo_overlap_property` |
+
+### Numbers measured
+
+From `data/results/day3_ingest.json` and `data/MANIFEST.json`:
+
+| | nebius | Open-SWE |
+| --- | --- | --- |
+| Revision | `68195a14…` | `4fa4c2ae…` |
+| Sample (seed 0) | 20,000 rows from 21 row groups of 12 files | 4,000 per scaffold, 3 files each (15 files) |
+| Download | 54.4 s, 78,553,550 bytes on disk | 175.0 s, 623,349,173 bytes on disk |
+| Steps / tool calls | 535,584 / 535,584 | 1,139,344 / 1,196,297 |
+| Calls without a result | 20,000 | 12,000 |
+| Unknown tool names | 0 | 0 |
+| Repos | 493 | 2,963 |
+
+Splits over 40,005 sessions (both datasets + 5 local Claude Code sessions):
+3,353 repos → 2,347 train / 503 validation / 503 test; 107 repos occur in
+more than one source and each sits in one split. Sessions per split: train
+12,702 nebius + 14,208 Open-SWE + 4 Claude Code; validation 4,612 + 2,936 + 1;
+test 2,686 + 2,856 + 0.
+
+Tests: 352 passed; coverage 97.29% (`make check`).
+
+### Deviations
+
+- Open-SWE sample spans five scaffolds and several models, not only the
+  PRD's SWE-agent + OpenHands (owner's choice; CORRECTIONS 10).
+- Row-group range reads instead of `datasets` streaming (CORRECTIONS 11,
+  ADR 0013); reasoning text and patches are not downloaded.
+- Splits are 70/15/15 by repo count; by trajectory they are uneven (e.g.
+  nebius 63.5 % / 23.1 % / 13.4 %) because repos differ in size.
+
+### Open issues
+
+- Calls without a result: in nebius every trajectory's last action (mostly
+  `submit`) has no observation; in Open-SWE 12,000 = trailing calls in three
+  scaffolds. They are `cancelled` + `result_missing`, so treat them as
+  unobserved, not as failures.
+- Status is unobserved (`status_source = none`) for SWE-agent and OpenCode.
+- The whole-file `ltf validate` loads all sessions; peak RSS of the ingest +
+  validate run was 2.8 GB. Make validation stream before larger samples.
+- Local Claude Code data: only 5 sessions in the splits.

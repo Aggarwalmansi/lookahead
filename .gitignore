@@ -1,5 +1,5 @@
 # Data (never committed; see data/MANIFEST.json produced by scripts)
-data/
+/data/
 
 # Secrets
 .env

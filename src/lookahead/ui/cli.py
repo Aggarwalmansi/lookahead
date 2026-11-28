@@ -16,7 +16,9 @@ hooks_app = typer.Typer(
 )
 app.add_typer(ltf_app, name="ltf")
 app.add_typer(ingest_app, name="ingest")
+splits_app = typer.Typer(no_args_is_help=True, help="Repo-level train/validation/test splits.")
 app.add_typer(hooks_app, name="hooks")
+app.add_typer(splits_app, name="splits")
 
 
 @app.command()
@@ -109,6 +111,93 @@ def ingest_claude_code(
         f"{len(sessions)} sessions, {calls} tool calls ({unmatched} without result), "
         f"{unknown} unknown records, {merged} merged with hook spool -> {out}"
     )
+
+
+@ltf_app.command("compact")
+def ltf_compact(
+    file: Path = typer.Argument(..., exists=True, dir_okay=False),
+    out: Path = typer.Option(Path("data/ltf/parquet"), "--out"),
+) -> None:
+    """Compact an LTF JSONL file into Parquet (sessions + tool_calls per source)."""
+    from lookahead.ltf.parquet import compact
+
+    counts = compact(file, out)
+    typer.echo(f"{counts['sessions']} sessions, {counts['tool_calls']} tool calls -> {out}")
+
+
+def _ingest_dataset(name: str, raw: Path, out: Path, stats_out: Path | None) -> None:
+    import json
+
+    from lookahead import log
+    from lookahead.ingest import nebius_swe_agent, open_swe_traces
+    from lookahead.ingest.dataset_common import raw_files
+
+    log.configure()
+    paths = raw_files(raw)
+    if not paths:
+        typer.echo(f"no .parquet files under {raw}; run scripts/download_datasets.py first")
+        raise typer.Exit(code=2)
+    mod = nebius_swe_agent if name == "nebius" else open_swe_traces
+    stats = mod.ingest(paths, out)
+    if stats_out is not None:
+        stats_out.parent.mkdir(parents=True, exist_ok=True)
+        stats_out.write_text(json.dumps(stats.to_json(), indent=2) + "\n")
+    typer.echo(
+        f"{stats.sessions} sessions ({stats.rows_failed} rows failed), {stats.tool_calls} "
+        f"tool calls, {len(stats.repos)} repos, {stats.elapsed_s:.1f} s -> {out}"
+    )
+
+
+@ingest_app.command("nebius")
+def ingest_nebius(
+    raw: Path = typer.Option(Path("data/raw/nebius"), "--raw"),
+    out: Path = typer.Option(Path("data/ltf/nebius_swe_agent.ltf.jsonl"), "--out"),
+    stats_out: Path | None = typer.Option(None, "--stats", help="Write ingest stats JSON."),
+) -> None:
+    """Ingest the downloaded nebius/SWE-agent-trajectories sample."""
+    _ingest_dataset("nebius", raw, out, stats_out)
+
+
+@ingest_app.command("open-swe")
+def ingest_open_swe(
+    raw: Path = typer.Option(Path("data/raw/open_swe"), "--raw"),
+    out: Path = typer.Option(Path("data/ltf/open_swe_traces.ltf.jsonl"), "--out"),
+    stats_out: Path | None = typer.Option(None, "--stats", help="Write ingest stats JSON."),
+) -> None:
+    """Ingest the downloaded nvidia/Open-SWE-Traces sample."""
+    _ingest_dataset("open_swe", raw, out, stats_out)
+
+
+@splits_app.command("make")
+def splits_make(
+    ltf: list[Path] = typer.Argument(..., exists=True, dir_okay=False),
+    out: Path = typer.Option(Path("data/splits"), "--out"),
+    seed: int = typer.Option(0, "--seed"),
+) -> None:
+    """Assign repos to train/validation/test (70/15/15) and save data/splits/*.json."""
+    from lookahead.ingest.splits import make_splits
+
+    summary = make_splits(list(ltf), out, seed)
+    typer.echo(
+        f"{summary['n_repos']} repos, {summary['n_sessions']} sessions; repos per split "
+        f"{summary['repos_per_split']} -> {out}"
+    )
+
+
+@splits_app.command("check")
+def splits_check(
+    ltf: list[Path] = typer.Argument(..., exists=True, dir_okay=False),
+    split_dir: Path = typer.Option(Path("data/splits"), "--splits"),
+) -> None:
+    """Verify zero repo overlap between splits. Exit 1 on any overlap."""
+    from lookahead.ingest.splits import check_saved
+
+    res = check_saved(split_dir, list(ltf))
+    typer.echo(
+        f"{'OK' if res.ok else 'FAIL'}: {len(res.overlapping_repos)} overlapping repos, "
+        f"{res.unassigned_sessions} unassigned sessions"
+    )
+    raise typer.Exit(code=0 if res.ok else 1)
 
 
 def _settings(project: bool) -> Path:

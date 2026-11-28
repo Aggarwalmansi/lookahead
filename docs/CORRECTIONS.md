@@ -52,3 +52,39 @@ Each entry: what the PRD says, what was found, what the code does, date.
    they carry the parent's `sessionId` plus `agentId`. The parent's
    `Agent` tool result holds `toolUseResult.agentId`, used to link
    `parent_call_id`.
+
+## 2026-11-29 (day 3)
+
+10. **Open-SWE-Traces composition.** The PRD describes 207,489 trajectories
+    from SWE-agent and OpenHands with a licence to verify. The dataset card
+    at revision `4fa4c2ae9afc6b397bc50391d43450c79993c138` states
+    CC-BY-4.0, says v1.0 was cleaned (git-hacking trajectories removed),
+    and adds configs v1.1–v2.0 with three more scaffolds (Claude Code,
+    OpenCode, mini-swe-agent) and more teacher models. With the owner's
+    agreement the 20,000-row sample is stratified over all five scaffolds
+    (ADR 0013). nebius/SWE-agent-trajectories is CC-BY-4.0 as the PRD says.
+11. **Sampling method.** The PRD suggests `datasets` streaming. Uniform
+    sampling by streaming still reads most of each file, so the downloader
+    reads chosen Parquet row groups and only the needed columns over HTTP
+    range requests (`huggingface_hub` + `pyarrow`), pinned to a commit sha
+    (ADR 0013). `datasets` is not a dependency.
+12. **Privacy fix to day-2 canonicalisation.** `args_canonical` kept the
+    text of edit/write arguments (`old_string`, `new_string`, `content`, …),
+    which are file contents, contrary to ADR 0002. These fields
+    (`CONTENT_FIELDS` in `ltf/canonical.py`) are now stored as
+    `{"sha256", "bytes"}`. Equality classes are unchanged (same text, same
+    digest), but `args_key` values of such calls differ from day-2 output,
+    so day-2 LTF files must be re-ingested. The committed fixtures are raw
+    redacted logs, not LTF, so they are unaffected.
+13. **No `tool_call_id` in Open-SWE.** `tool` messages carry only `role`,
+    `content` (and empty `tool_calls`), so results are matched by position
+    after each assistant message; extra and missing results are counted.
+14. **No trajectory id in nebius.** The same `instance_id` appears in many
+    rows (different models and runs), so session ids use the source file
+    and row index at the pinned revision.
+15. **PRD open question 4 (per-step status).** Outputs are full text in both
+    datasets, so `output_features` are computed for every call. An explicit
+    status exists only for OpenHands (`[Command finished with exit code
+    N]`), mini-swe-agent (`returncode`) and Claude Code (`<tool_use_error>`);
+    SWE-agent (both datasets) and OpenCode have none, recorded as
+    `status_source = "none"`.

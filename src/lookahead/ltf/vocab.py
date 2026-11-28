@@ -1,8 +1,10 @@
 """Mapping from source tool names to the canonical vocabulary (PRD Section 4).
 
-One mapping table per source. Day 1 ships the Claude Code table and the shell
-command classifier; dataset tables (SWE-agent, OpenHands) are added on day 3
-after inspecting real rows.
+One mapping table per source: Claude Code built-ins (day 1), and the dataset
+scaffolds (day 3, written against real rows of nebius/SWE-agent-trajectories
+and nvidia/Open-SWE-Traces): SWE-agent text commands, SWE-agent / OpenHands
+function tools, OpenCode and mini-swe-agent. Unknown tool names map to
+``other`` with effect ``UNKNOWN`` and are counted by the ingesters.
 
 The ``effect`` assigned here is a *conservative default label recorded at
 ingest*. It is not the security boundary: ``lookahead.effects`` (day 8) makes
@@ -338,3 +340,116 @@ def _strip_redirects(simple: list[str]) -> list[str]:
             continue
         out.append(tok)
     return out
+
+
+# --------------------------------------------------------------------------
+# Dataset scaffolds (day 3)
+# --------------------------------------------------------------------------
+
+#: SWE-agent 0.x special commands (text interface, nebius dataset).
+SWE_AGENT_COMMANDS: dict[str, tuple[CanonicalTool, Effect]] = {
+    "open": (T.READ_FILE, Effect.LOCAL_READ),
+    "goto": (T.READ_FILE, Effect.LOCAL_READ),
+    "scroll_up": (T.READ_FILE, Effect.LOCAL_READ),
+    "scroll_down": (T.READ_FILE, Effect.LOCAL_READ),
+    "search_dir": (T.SEARCH_TEXT, Effect.LOCAL_READ),
+    "search_file": (T.SEARCH_TEXT, Effect.LOCAL_READ),
+    "find_file": (T.SEARCH_FILES, Effect.LOCAL_READ),
+    "create": (T.WRITE_FILE, Effect.LOCAL_WRITE),
+    "edit": (T.EDIT_FILE, Effect.LOCAL_WRITE),
+    "submit": (T.SUBMIT, Effect.UNKNOWN),
+}
+
+#: ``str_replace_editor`` (SWE-agent and OpenHands function tool) sub-commands.
+EDITOR_COMMANDS: dict[str, tuple[CanonicalTool, Effect]] = {
+    "view": (T.READ_FILE, Effect.LOCAL_READ),
+    "create": (T.WRITE_FILE, Effect.LOCAL_WRITE),
+    "str_replace": (T.EDIT_FILE, Effect.LOCAL_WRITE),
+    "insert": (T.EDIT_FILE, Effect.LOCAL_WRITE),
+    "undo_edit": (T.EDIT_FILE, Effect.LOCAL_WRITE),
+}
+
+#: Function-calling tool tables per scaffold. ``None`` = shell (classified by
+#: :func:`classify_shell`), ``"editor"`` = :data:`EDITOR_COMMANDS`.
+_Entry = tuple[CanonicalTool, Effect] | None | str
+SCAFFOLD_TOOLS: dict[str, dict[str, _Entry]] = {
+    "sweagent": {
+        "bash": None,
+        "str_replace_editor": "editor",
+        "submit": (T.SUBMIT, Effect.UNKNOWN),
+    },
+    "openhands": {
+        "execute_bash": None,
+        "bash": None,
+        "str_replace_editor": "editor",
+        "finish": (T.SUBMIT, Effect.UNKNOWN),
+        "think": (T.OTHER, Effect.UNKNOWN),
+        "task_tracker": (T.TODO, Effect.UNKNOWN),
+        "execute_ipython_cell": (T.RUN_SHELL_WRITE, Effect.UNKNOWN),
+        "browser": (T.WEB_FETCH, Effect.UNKNOWN),
+        "web_read": (T.WEB_FETCH, Effect.NET_READ_UNTRUSTED),
+    },
+    "opencode": {
+        "bash": None,
+        "read": (T.READ_FILE, Effect.LOCAL_READ),
+        "list": (T.LIST_DIR, Effect.LOCAL_READ),
+        "glob": (T.SEARCH_FILES, Effect.LOCAL_READ),
+        "grep": (T.SEARCH_TEXT, Effect.LOCAL_READ),
+        "edit": (T.EDIT_FILE, Effect.LOCAL_WRITE),
+        "multiedit": (T.EDIT_FILE, Effect.LOCAL_WRITE),
+        "patch": (T.EDIT_FILE, Effect.LOCAL_WRITE),
+        "write": (T.WRITE_FILE, Effect.LOCAL_WRITE),
+        "todowrite": (T.TODO, Effect.UNKNOWN),
+        "todoread": (T.TODO, Effect.UNKNOWN),
+        "task": (T.SUBAGENT, Effect.UNKNOWN),
+        "webfetch": (T.WEB_FETCH, Effect.NET_READ_UNTRUSTED),
+    },
+    "minisweagent": {"bash": None},
+}
+
+#: Label-only argument fields per scaffold and tool.
+SCAFFOLD_VOLATILE: dict[str, dict[str, frozenset[str]]] = {
+    "claudecode": CLAUDE_CODE_VOLATILE,
+    "opencode": {"bash": frozenset({"description"}), "task": frozenset({"description"})},
+}
+
+
+def _shell_mapping(args: object) -> ToolMapping:
+    cmd = args.get("command") if isinstance(args, dict) else None
+    sc = classify_shell(cmd if isinstance(cmd, str) else "")
+    return ToolMapping(tool=sc.tool, server="builtin", effect=Effect.UNKNOWN, targets=sc.targets)
+
+
+def map_scaffold_tool(scaffold: str, tool_raw: str, args: object) -> ToolMapping:
+    """Map a function-calling tool of a dataset scaffold to the vocabulary.
+
+    ``claudecode`` uses the Claude Code table; unknown scaffolds or tool names
+    give ``other`` / ``UNKNOWN``.
+    """
+    if scaffold == "claudecode":
+        return map_claude_code(tool_raw, args)
+    entry = SCAFFOLD_TOOLS.get(scaffold, {}).get(tool_raw, (T.OTHER, Effect.UNKNOWN))
+    if entry is None:
+        return _shell_mapping(args)
+    if entry == "editor":
+        sub = args.get("command") if isinstance(args, dict) else None
+        tool, effect = EDITOR_COMMANDS.get(str(sub), (T.OTHER, Effect.UNKNOWN))
+        return ToolMapping(tool=tool, server="builtin", effect=effect)
+    assert isinstance(entry, tuple)
+    return ToolMapping(tool=entry[0], server="builtin", effect=entry[1])
+
+
+def is_known_scaffold_tool(scaffold: str, tool_raw: str) -> bool:
+    """Whether ``tool_raw`` has an explicit entry for ``scaffold``."""
+    if scaffold == "claudecode":
+        return tool_raw in CLAUDE_CODE_TOOLS or tool_raw == "Bash" or tool_raw.startswith("mcp__")
+    return tool_raw in SCAFFOLD_TOOLS.get(scaffold, {})
+
+
+def map_swe_agent_command(tool_raw: str, args: object) -> ToolMapping:
+    """Map a SWE-agent text-interface command (``tool_raw`` = command word,
+    or ``bash`` for a plain shell command)."""
+    if tool_raw == "bash":
+        return _shell_mapping(args)
+    tool, effect = SWE_AGENT_COMMANDS.get(tool_raw, (T.OTHER, Effect.UNKNOWN))
+    return ToolMapping(tool=tool, server="builtin", effect=effect)

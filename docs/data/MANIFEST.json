@@ -1,0 +1,398 @@
+{
+  "datasets": {
+    "nebius": {
+      "columns": [
+        "instance_id",
+        "model_name",
+        "target",
+        "exit_status",
+        "trajectory.list.element.role",
+        "trajectory.list.element.text"
+      ],
+      "download_s": 54.4,
+      "downloaded_at": "2026-11-28T18:49:49+00:00",
+      "hf_id": "nebius/SWE-agent-trajectories",
+      "licence": "cc-by-4.0",
+      "licence_source": "dataset card metadata (license) at the pinned revision",
+      "local_bytes": 78553550,
+      "local_dir": "data/raw/nebius",
+      "method": "stratified row-group sampling, then uniform rows (hf_download.py)",
+      "min_units_per_stratum": 1,
+      "revision": "68195a1450865274106246d0d0296a1d6807b88e",
+      "rows_sha256": "1dff77aec24cfbf43aeccea2fbce3dba275ab6c0011faba8aaa1e0cabf9f470a",
+      "sample_size": 20000,
+      "sample_size_requested": 20000,
+      "seed": 0,
+      "strata": {
+        "all": {
+          "files_in_stratum": 12,
+          "quota": 20000,
+          "rows": 20000,
+          "units": [
+            {
+              "file": "data/train-00003-of-00012.parquet",
+              "local": "data__train-00003-of-00012.rg2.parquet",
+              "local_bytes": 3827525,
+              "row_group": 2,
+              "rows_in_unit": 1000,
+              "rows_taken": 998
+            },
+            {
+              "file": "data/train-00003-of-00012.parquet",
+              "local": "data__train-00003-of-00012.rg3.parquet",
+              "local_bytes": 3910878,
+              "row_group": 3,
+              "rows_in_unit": 1000,
+              "rows_taken": 1000
+            },
+            {
+              "file": "data/train-00003-of-00012.parquet",
+              "local": "data__train-00003-of-00012.rg4.parquet",
+              "local_bytes": 3771212,
+              "row_group": 4,
+              "rows_in_unit": 1000,
+              "rows_taken": 998
+            },
+            {
+              "file": "data/train-00003-of-00012.parquet",
+              "local": "data__train-00003-of-00012.rg5.parquet",
+              "local_bytes": 4146453,
+              "row_group": 5,
+              "rows_in_unit": 1000,
+              "rows_taken": 1000
+            },
+            {
+              "file": "data/train-00003-of-00012.parquet",
+              "local": "data__train-00003-of-00012.rg6.parquet",
+              "local_bytes": 3121828,
+              "row_group": 6,
+              "rows_in_unit": 670,
+              "rows_taken": 670
+            },
+            {
+              "file": "data/train-00003-of-00012.parquet",
+              "local": "data__train-00003-of-00012.rg1.parquet",
+              "local_bytes": 4216574,
+              "row_group": 1,
+              "rows_in_unit": 1000,
+              "rows_taken": 997
+            },
+            {
+              "file": "data/train-00003-of-00012.parquet",
+              "local": "data__train-00003-of-00012.rg0.parquet",
+              "local_bytes": 4030577,
+              "row_group": 0,
+              "rows_in_unit": 1000,
+              "rows_taken": 1000
+            },
+            {
+              "file": "data/train-00004-of-00012.parquet",
+              "local": "data__train-00004-of-00012.rg0.parquet",
+              "local_bytes": 3518191,
+              "row_group": 0,
+              "rows_in_unit": 1000,
+              "rows_taken": 1000
+            },
+            {
+              "file": "data/train-00004-of-00012.parquet",
+              "local": "data__train-00004-of-00012.rg3.parquet",
+              "local_bytes": 4079137,
+              "row_group": 3,
+              "rows_in_unit": 1000,
+              "rows_taken": 1000
+            },
+            {
+              "file": "data/train-00004-of-00012.parquet",
+              "local": "data__train-00004-of-00012.rg6.parquet",
+              "local_bytes": 2264272,
+              "row_group": 6,
+              "rows_in_unit": 670,
+              "rows_taken": 670
+            },
+            {
+              "file": "data/train-00004-of-00012.parquet",
+              "local": "data__train-00004-of-00012.rg2.parquet",
+              "local_bytes": 3878740,
+              "row_group": 2,
+              "rows_in_unit": 1000,
+              "rows_taken": 1000
+            },
+            {
+              "file": "data/train-00004-of-00012.parquet",
+              "local": "data__train-00004-of-00012.rg1.parquet",
+              "local_bytes": 3912658,
+              "row_group": 1,
+              "rows_in_unit": 1000,
+              "rows_taken": 999
+            },
+            {
+              "file": "data/train-00004-of-00012.parquet",
+              "local": "data__train-00004-of-00012.rg5.parquet",
+              "local_bytes": 4507323,
+              "row_group": 5,
+              "rows_in_unit": 1000,
+              "rows_taken": 1000
+            },
+            {
+              "file": "data/train-00004-of-00012.parquet",
+              "local": "data__train-00004-of-00012.rg4.parquet",
+              "local_bytes": 3973900,
+              "row_group": 4,
+              "rows_in_unit": 1000,
+              "rows_taken": 1000
+            },
+            {
+              "file": "data/train-00001-of-00012.parquet",
+              "local": "data__train-00001-of-00012.rg4.parquet",
+              "local_bytes": 4040672,
+              "row_group": 4,
+              "rows_in_unit": 1000,
+              "rows_taken": 1000
+            },
+            {
+              "file": "data/train-00001-of-00012.parquet",
+              "local": "data__train-00001-of-00012.rg6.parquet",
+              "local_bytes": 2825207,
+              "row_group": 6,
+              "rows_in_unit": 670,
+              "rows_taken": 670
+            },
+            {
+              "file": "data/train-00001-of-00012.parquet",
+              "local": "data__train-00001-of-00012.rg3.parquet",
+              "local_bytes": 3809445,
+              "row_group": 3,
+              "rows_in_unit": 1000,
+              "rows_taken": 999
+            },
+            {
+              "file": "data/train-00001-of-00012.parquet",
+              "local": "data__train-00001-of-00012.rg1.parquet",
+              "local_bytes": 3009397,
+              "row_group": 1,
+              "rows_in_unit": 1000,
+              "rows_taken": 1000
+            },
+            {
+              "file": "data/train-00001-of-00012.parquet",
+              "local": "data__train-00001-of-00012.rg0.parquet",
+              "local_bytes": 4104237,
+              "row_group": 0,
+              "rows_in_unit": 1000,
+              "rows_taken": 1000
+            },
+            {
+              "file": "data/train-00001-of-00012.parquet",
+              "local": "data__train-00001-of-00012.rg2.parquet",
+              "local_bytes": 3807280,
+              "row_group": 2,
+              "rows_in_unit": 1000,
+              "rows_taken": 1000
+            },
+            {
+              "file": "data/train-00001-of-00012.parquet",
+              "local": "data__train-00001-of-00012.rg5.parquet",
+              "local_bytes": 3798044,
+              "row_group": 5,
+              "rows_in_unit": 1000,
+              "rows_taken": 999
+            }
+          ]
+        }
+      },
+      "url": "https://huggingface.co/datasets/nebius/SWE-agent-trajectories"
+    },
+    "open_swe": {
+      "columns": [
+        "instance_id",
+        "repo",
+        "license",
+        "language",
+        "trajectory_id",
+        "resolved",
+        "hf_dataset_name",
+        "metadata.category",
+        "metadata.teacher_model.name",
+        "metadata.teacher_model.reasoning_effort",
+        "messages.list.element.role",
+        "messages.list.element.content",
+        "messages.list.element.tool_calls.list.element.id",
+        "messages.list.element.tool_calls.list.element.function.name",
+        "messages.list.element.tool_calls.list.element.function.arguments"
+      ],
+      "download_s": 175.0,
+      "downloaded_at": "2026-11-28T18:52:44+00:00",
+      "hf_id": "nvidia/Open-SWE-Traces",
+      "licence": "cc-by-4.0",
+      "licence_source": "dataset card metadata (license) at the pinned revision",
+      "local_bytes": 623349173,
+      "local_dir": "data/raw/open_swe",
+      "method": "stratified row-group sampling, then uniform rows (hf_download.py)",
+      "min_units_per_stratum": 3,
+      "revision": "4fa4c2ae9afc6b397bc50391d43450c79993c138",
+      "rows_sha256": "50d24a23c2096441206da75dcf112b273c47d6e181b985f940da74e8b4837a23",
+      "sample_size": 20000,
+      "sample_size_requested": 20000,
+      "seed": 0,
+      "strata": {
+        "claudecode": {
+          "files_in_stratum": 57,
+          "quota": 4000,
+          "rows": 4000,
+          "units": [
+            {
+              "file": "data/claudecode/qwen38_flash_next/swe-rebench-v2/thinking-low/train-00002-of-00008.parquet",
+              "local": "data__claudecode__qwen38_flash_next__swe-rebench-v2__thinking-low__train-00002-of-00008.rg0.parquet",
+              "local_bytes": 30773129,
+              "row_group": 0,
+              "rows_in_unit": 2500,
+              "rows_taken": 1665
+            },
+            {
+              "file": "data/claudecode/qwen38_flash_next/scale-swe/thinking-medium/train-00005-of-00006.parquet",
+              "local": "data__claudecode__qwen38_flash_next__scale-swe__thinking-medium__train-00005-of-00006.rg0.parquet",
+              "local_bytes": 12518312,
+              "row_group": 0,
+              "rows_in_unit": 1033,
+              "rows_taken": 692
+            },
+            {
+              "file": "data/claudecode/qwen38_27b/swe-rebench-v2/train-00003-of-00008.parquet",
+              "local": "data__claudecode__qwen38_27b__swe-rebench-v2__train-00003-of-00008.rg0.parquet",
+              "local_bytes": 68589639,
+              "row_group": 0,
+              "rows_in_unit": 2500,
+              "rows_taken": 1643
+            }
+          ]
+        },
+        "minisweagent": {
+          "files_in_stratum": 128,
+          "quota": 4000,
+          "rows": 4000,
+          "units": [
+            {
+              "file": "data/minisweagent/qwen38_flash_next/scale-swe/train-00004-of-00007.parquet",
+              "local": "data__minisweagent__qwen38_flash_next__scale-swe__train-00004-of-00007.rg0.parquet",
+              "local_bytes": 54490321,
+              "row_group": 0,
+              "rows_in_unit": 2500,
+              "rows_taken": 1791
+            },
+            {
+              "file": "data/minisweagent/qwen38_flash_next/scale-swe/thinking-low/train-00006-of-00007.parquet",
+              "local": "data__minisweagent__qwen38_flash_next__scale-swe__thinking-low__train-00006-of-00007.rg0.parquet",
+              "local_bytes": 6680121,
+              "row_group": 0,
+              "rows_in_unit": 560,
+              "rows_taken": 410
+            },
+            {
+              "file": "data/minisweagent/qwen36_27b/scale-swe/train-00009-of-00017.parquet",
+              "local": "data__minisweagent__qwen36_27b__scale-swe__train-00009-of-00017.rg0.parquet",
+              "local_bytes": 39018282,
+              "row_group": 0,
+              "rows_in_unit": 2500,
+              "rows_taken": 1799
+            }
+          ]
+        },
+        "opencode": {
+          "files_in_stratum": 59,
+          "quota": 4000,
+          "rows": 4000,
+          "units": [
+            {
+              "file": "data/opencode/qwen38_flash_next/scale-swe/thinking-low/train-00004-of-00006.parquet",
+              "local": "data__opencode__qwen38_flash_next__scale-swe__thinking-low__train-00004-of-00006.rg0.parquet",
+              "local_bytes": 24324317,
+              "row_group": 0,
+              "rows_in_unit": 2500,
+              "rows_taken": 1327
+            },
+            {
+              "file": "data/opencode/qwen38_27b/swe-rebench-v2/train-00005-of-00008.parquet",
+              "local": "data__opencode__qwen38_27b__swe-rebench-v2__train-00005-of-00008.rg0.parquet",
+              "local_bytes": 54219694,
+              "row_group": 0,
+              "rows_in_unit": 2500,
+              "rows_taken": 1336
+            },
+            {
+              "file": "data/opencode/qwen38_flash_next/swe-rebench-v2/train-00004-of-00009.parquet",
+              "local": "data__opencode__qwen38_flash_next__swe-rebench-v2__train-00004-of-00009.rg0.parquet",
+              "local_bytes": 33055910,
+              "row_group": 0,
+              "rows_in_unit": 2500,
+              "rows_taken": 1337
+            }
+          ]
+        },
+        "openhands": {
+          "files_in_stratum": 122,
+          "quota": 4000,
+          "rows": 4000,
+          "units": [
+            {
+              "file": "data/openhands/qwen36_27b/scale-swe/train-00000-of-00009.parquet",
+              "local": "data__openhands__qwen36_27b__scale-swe__train-00000-of-00009.rg0.parquet",
+              "local_bytes": 56179566,
+              "row_group": 0,
+              "rows_in_unit": 2500,
+              "rows_taken": 1340
+            },
+            {
+              "file": "data/openhands/qwen35_122b/swe-rebench-v2/train-00012-of-00017.parquet",
+              "local": "data__openhands__qwen35_122b__swe-rebench-v2__train-00012-of-00017.rg0.parquet",
+              "local_bytes": 52417001,
+              "row_group": 0,
+              "rows_in_unit": 2500,
+              "rows_taken": 1344
+            },
+            {
+              "file": "data/openhands/deepseek_v4_flash_0731/swe-rebench-v2/train-00007-of-00010.parquet",
+              "local": "data__openhands__deepseek_v4_flash_0731__swe-rebench-v2__train-00007-of-00010.rg0.parquet",
+              "local_bytes": 29300333,
+              "row_group": 0,
+              "rows_in_unit": 2500,
+              "rows_taken": 1316
+            }
+          ]
+        },
+        "sweagent": {
+          "files_in_stratum": 118,
+          "quota": 4000,
+          "rows": 4000,
+          "units": [
+            {
+              "file": "data/sweagent/qwen38_27b/scale-swe/train-00006-of-00007.parquet",
+              "local": "data__sweagent__qwen38_27b__scale-swe__train-00006-of-00007.rg0.parquet",
+              "local_bytes": 19571884,
+              "row_group": 0,
+              "rows_in_unit": 727,
+              "rows_taken": 533
+            },
+            {
+              "file": "data/sweagent/qwen36_27b/swe-rebench-v2/train-00000-of-00015.parquet",
+              "local": "data__sweagent__qwen36_27b__swe-rebench-v2__train-00000-of-00015.rg0.parquet",
+              "local_bytes": 73658916,
+              "row_group": 0,
+              "rows_in_unit": 2500,
+              "rows_taken": 1755
+            },
+            {
+              "file": "data/sweagent/qwen36_27b/scale-swe/train-00009-of-00017.parquet",
+              "local": "data__sweagent__qwen36_27b__scale-swe__train-00009-of-00017.rg0.parquet",
+              "local_bytes": 68551748,
+              "row_group": 0,
+              "rows_in_unit": 2500,
+              "rows_taken": 1712
+            }
+          ]
+        }
+      },
+      "url": "https://huggingface.co/datasets/nvidia/Open-SWE-Traces"
+    }
+  },
+  "manifest_version": 1
+}

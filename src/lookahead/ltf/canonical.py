@@ -17,6 +17,9 @@ Rules:
   ``extra_volatile``.
 * Line ranges in reads (``offset``/``limit`` etc.) are kept: they change the
   result.
+* Content-bearing fields (file bodies, edit strings: :data:`CONTENT_FIELDS`)
+  become ``{"sha256": ..., "bytes": ...}`` so LTF never stores file contents
+  (ADR 0002) while equal contents still give equal keys.
 """
 
 from __future__ import annotations
@@ -52,7 +55,38 @@ SHELL_FIELDS: frozenset[str] = frozenset({"command", "cmd"})
 
 #: Argument fields that hold a filesystem path.
 PATH_FIELDS: frozenset[str] = frozenset(
-    {"file_path", "path", "notebook_path", "filename", "dir", "directory", "cwd"}
+    {
+        "file_path",
+        "filePath",
+        "path",
+        "notebook_path",
+        "filename",
+        "dir",
+        "directory",
+        "cwd",
+        "workdir",
+    }
+)
+
+#: Argument fields that hold file contents, edit text or model prose
+#: (OpenHands ``think`` / ``finish``). Replaced by a digest.
+CONTENT_FIELDS: frozenset[str] = frozenset(
+    {
+        "content",
+        "file_text",
+        "old_string",
+        "new_string",
+        "oldString",
+        "newString",
+        "old_str",
+        "new_str",
+        "new_source",
+        "patch",
+        "patchText",
+        "body",
+        "thought",
+        "message",
+    }
 )
 
 #: Namespace for :func:`make_session_id` (uuid5). Fixed forever.
@@ -193,6 +227,12 @@ def split_simple_commands(tokens: Iterable[str]) -> list[list[str]]:
     return [c for c in cmds if c]
 
 
+def content_digest(text: str) -> dict[str, JsonValue]:
+    """Stand-in for content-bearing argument text: sha256 + UTF-8 size."""
+    data = text.encode("utf-8")
+    return {"sha256": sha256_hex(data), "bytes": len(data)}
+
+
 def canonical_json(
     value: JsonValue,
     repo_root: str | None = None,
@@ -209,7 +249,9 @@ def canonical_json(
             if k in VOLATILE_FIELDS or k in extra_volatile:
                 continue
             v = value[k]
-            if k in SHELL_FIELDS and isinstance(v, str):
+            if k in CONTENT_FIELDS and isinstance(v, str):
+                out[k] = content_digest(v)
+            elif k in SHELL_FIELDS and isinstance(v, str):
                 out[k] = canonical_shell(v)
             elif k in PATH_FIELDS and isinstance(v, str):
                 out[k] = canonical_path(v, repo_root)
