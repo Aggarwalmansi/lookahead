@@ -137,3 +137,17 @@ def test_first_run_under_60s_on_fixture(tmp_path: Path) -> None:
     assert proc.returncode == 0, proc.stderr
     assert elapsed < 60, elapsed
     assert (tmp_path / "lookahead" / "report.html").exists()
+
+
+def test_cache_audit_cli() -> None:
+    args = ["cache", "audit", "--projects-dir", str(FIX / "claude_code" / "projects")]
+    res = runner.invoke(app, args)
+    assert res.exit_code == 0, res.output
+    assert "cache hit rate" in res.stdout
+    res = runner.invoke(app, [*args, "--json"])
+    data = json.loads(res.stdout)
+    assert data["calls"] > 100
+    assert data["pricing_version"].startswith("2026-11-29+")
+    res = runner.invoke(app, ["cache", "audit", "--ltf", str(FIX / "ltf" / "exact.ltf.jsonl")])
+    assert res.exit_code == 0
+    assert runner.invoke(app, ["cache", "audit", "--since", "soon"]).exit_code == 2

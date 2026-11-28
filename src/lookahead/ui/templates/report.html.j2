@@ -40,7 +40,7 @@ generated {{ r.generated_at.strftime("%Y-%m-%d %H:%M UTC") }} · lookahead {{ r.
   <div class="card"><div class="v">{{ "%.1f" | format(r.headline.pct_tool_active) }}%</div><div class="k">of active time waiting on tools ({{ "%.1f" | format(r.headline.pct_tool) }}% of wall)</div></div>
   <div class="card"><div class="v">{{ "%.1f" | format(r.headline.pct_human) }}%</div><div class="k">of wall time waiting on you</div></div>
   <div class="card"><div class="v">{% if r.headline.cache_hit_rate is not none %}{{ "%.1f" | format(100 * r.headline.cache_hit_rate) }}%{% else %}–{% endif %}</div><div class="k">prompt-cache hit rate</div></div>
-  <div class="card"><div class="v">{% if r.headline.spend_usd is not none %}${{ "%.2f" | format(r.headline.spend_usd) }}{% else %}–{% endif %}</div><div class="k">spend (pricing not verified yet)</div></div>
+  <div class="card"><div class="v">{% if r.headline.spend_usd is not none %}${{ "%.2f" | format(r.headline.spend_usd) }}{% else %}–{% endif %}</div><div class="k">spend at list prices{% if r.headline.spend_inr is not none %} (₹{{ "{:,.0f}".format(r.headline.spend_inr) }}){% endif %}{% if r.headline.unpriced_calls %}; {{ r.headline.unpriced_calls }} calls unpriced{% endif %}</div></div>
   <div class="card"><div class="v">{{ "%.2f" | format(r.headline.amdahl.s_max) }}×</div><div class="k">Amdahl ceiling</div></div>
 </div>
 {% for w in r.warnings %}<p class="warn">{{ w }}</p>{% endfor %}
@@ -101,7 +101,18 @@ generated {{ r.generated_at.strftime("%Y-%m-%d %H:%M UTC") }} · lookahead {{ r.
 <section id="cache">
 <h2>Prompt cache</h2>
 <p>{{ r.headline.tokens.llm_calls_with_usage }} model calls with usage: {{ "{:,}".format(r.headline.tokens.input) }} uncached input, {{ "{:,}".format(r.headline.tokens.cache_read) }} cache-read, {{ "{:,}".format(r.headline.tokens.cache_write) }} cache-write and {{ "{:,}".format(r.headline.tokens.output) }} output tokens.</p>
-<p class="muted">Cache-break findings and money lost come with the cache analyzer.</p>
+{% if r.cache and r.cache.breaks %}
+<p>The cached prefix broke {{ r.cache.breaks }} times: {{ "{:,}".format(r.cache.missing_tokens) }} tokens written again{% if r.methodology.pricing_version %}, about ${{ "%.2f" | format(r.cache.usd_lost) }} more than cache reads would have cost{% endif %}.</p>
+<table>
+<tr><th>cause</th><th>breaks</th><th>tokens re-written</th><th>USD lost</th><th>fix</th></tr>
+{% for k in r.cache.by_kind %}
+<tr><td><code>{{ k.kind }}</code></td><td>{{ k.breaks }}</td><td>{{ "{:,}".format(k.missing_tokens) }}</td><td>{{ "%.2f" | format(k.usd_lost) }}</td><td style="text-align:left">{{ k.fix }}</td></tr>
+{% endfor %}
+</table>
+{% else %}
+<p class="muted">No cache breaks found.</p>
+{% endif %}
+<p class="muted">A break is a call whose cache read is below half of the previous call's prompt. Causes come from context only (usage numbers); system-prompt and tool-list changes need prefix-level traces.</p>
 </section>
 
 <section id="speculation">

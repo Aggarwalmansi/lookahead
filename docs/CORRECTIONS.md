@@ -110,3 +110,37 @@ Each entry: what the PRD says, what was found, what the code does, date.
     prices are verified on day 5 (PRD 11.3). Day 4 shows token counts and
     the cache hit rate; spend reads "not priced" and the pricing version is
     `none`.
+
+## 2026-11-29 (day 5)
+
+20. **Prices verified.** `cachelens/pricing.yaml` holds the Anthropic,
+    OpenAI and Google prices exactly as quoted on their official pages on
+    2026-11-29 (URLs in the file). The PRD gives no figures to correct.
+    Notes for readers:
+    - Opus 5.5 and Sonnet 5.5 cache reads are 0.05x input, not the usual
+      0.1x.
+    - Haiku 5.5 is priced by prompt length (more than 100,000 tokens costs
+      more).
+    - Gemini 4 Carbon prices double on 2026-12-01.
+21. **Claude Code uses the 1-hour cache TTL.** The PRD treats cache writes
+    as one number. The owner's logs show 18,078,802 tokens written at
+    1 hour against 53,892 at 5 minutes. LTF gains the optional
+    `LLMCall.cache_write_1h_tokens`, filled from
+    `usage.cache_creation.ephemeral_1h_input_tokens`. This is a
+    backward-compatible schema addition; `docs/ltf/schema.json` is
+    regenerated.
+22. **No `tiktoken`.** PRD 3 and 11.2 name `tiktoken`, but it downloads
+    its vocabulary over the network on first use (Section 0 rule 7). Token
+    counts for prefix blocks use a local regex split, labelled an estimate
+    (ADR 0015).
+23. **Redactor keeps the cache TTL split.** `ingest/redact.py` now keeps the
+    two integer fields of `usage.cache_creation`. The 3 real fixtures were
+    re-redacted from the same source logs. Records, timestamps and
+    structure are unchanged; only the random keyed stand-ins differ (a new
+    key each run). The leak test still passes.
+24. **Study scope on day 5.** F1–F3 and F6 use the owner's Claude Code
+    sessions only, which have approximate timing; there are no exact-timing
+    sessions yet. F3's simulated ceilings for the datasets need the day-11
+    latency models. Figures are hand-written SVG (CORRECTIONS 18). F4
+    reports plug-in entropy, which is biased low for sparse contexts; the
+    Miller-Madow values are in `docs/study/study.json`.

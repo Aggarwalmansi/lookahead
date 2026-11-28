@@ -1,6 +1,6 @@
 [project]
 name = "lookahead-agent"
-version = "0.0.1.dev0"
+dynamic = ["version"]
 description = "Speculative execution, prediction and caching for AI coding agents"
 readme = "README.md"
 license = "Apache-2.0"
@@ -14,8 +14,10 @@ classifiers = [
     "Programming Language :: Python :: 3.13",
     "Operating System :: POSIX :: Linux",
     "Operating System :: MacOS",
+    "Development Status :: 3 - Alpha",
 ]
-# Licences: pydantic (MIT), structlog (MIT/Apache-2.0), typer (MIT), rich (MIT)
+# Licences: pydantic (MIT), structlog (MIT/Apache-2.0), typer (MIT), rich (MIT), pyarrow (Apache-2.0),
+# huggingface-hub (Apache-2.0), jinja2 (BSD-3-Clause), pyyaml (MIT)
 dependencies = [
     "pydantic>=2.7,<3",
     "structlog>=24.1",
@@ -24,7 +26,11 @@ dependencies = [
     "pyarrow>=26.0.1",
     "huggingface-hub>=2.5.0",
     "jinja2>=3.1",
+    "pyyaml>=6.0",
 ]
+
+[project.urls]
+Repository = "https://github.com/Aggarwalmansi/lookahead"
 
 [project.scripts]
 lookahead = "lookahead.ui.cli:main"
@@ -41,11 +47,15 @@ dev = [
     "ruff>=0.6",
     "mypy>=1.11",
     "pre-commit>=3.7",
+    "types-pyyaml>=6.0",
 ]
 
 [build-system]
 requires = ["hatchling>=1.26"]
 build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "src/lookahead/__init__.py"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/lookahead"]

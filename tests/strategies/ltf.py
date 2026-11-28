@@ -104,6 +104,7 @@ def llm_calls(draw: st.DrawFn, step_idx: int, timed: bool) -> LLMCall:
         input_tokens=draw(tok),
         cache_read_tokens=draw(tok),
         cache_write_tokens=draw(tok),
+        cache_write_1h_tokens=None,
         output_tokens=draw(tok),
         cost_usd=draw(st.none() | nonneg),
         pricing_version=draw(st.none() | small_text),

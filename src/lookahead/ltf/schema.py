@@ -168,6 +168,9 @@ class LLMCall(_Model):
     input_tokens: NonNegInt | None = None
     cache_read_tokens: NonNegInt | None = None
     cache_write_tokens: NonNegInt | None = None
+    #: Part of ``cache_write_tokens`` written with a 1-hour TTL (Anthropic
+    #: ``cache_creation.ephemeral_1h_input_tokens``); the rest used the default TTL.
+    cache_write_1h_tokens: NonNegInt | None = None
     output_tokens: NonNegInt | None = None
     cost_usd: NonNegFloat | None = None
     pricing_version: str | None = None
@@ -177,6 +180,10 @@ class LLMCall(_Model):
 
     @model_validator(mode="after")
     def _times(self) -> Self:
+        if self.cache_write_1h_tokens is not None and self.cache_write_1h_tokens > (
+            self.cache_write_tokens or 0
+        ):
+            raise ValueError("cache_write_1h_tokens exceeds cache_write_tokens")
         _check_interval(self.t_request, self.t_first_token, "llm t_request..t_first_token")
         _check_interval(self.t_first_token, self.t_end, "llm t_first_token..t_end")
         _check_interval(self.t_request, self.t_end, "llm t_request..t_end")

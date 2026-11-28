@@ -51,8 +51,26 @@ def test_cache_hit_rate_and_tokens() -> None:
     assert t.input + t.cache_read + t.cache_write > 0
     want = t.cache_read / (t.input + t.cache_read + t.cache_write)
     assert r.headline.cache_hit_rate == pytest.approx(want)
-    assert r.headline.spend_usd is None  # pricing.yaml arrives on day 5
+    assert r.headline.spend_usd is None  # no price table given
     assert r.methodology.pricing_version is None
+    assert r.cache is not None
+    assert r.cache.calls == r.headline.tokens.llm_calls_with_usage
+
+
+def test_spend_priced_from_table() -> None:
+    from lookahead.cachelens.pricing import call_cost, load_pricing
+
+    pricing = load_pricing()
+    r = build_report(exact(), VirtualClock(wall_origin=NOW), pricing=pricing, inr_per_usd=90.0)
+    calls = [st.llm_call for s in exact() for st in s.steps if st.llm_call]
+    priced = [c for c in calls if call_cost(c, pricing) is not None]
+    assert r.headline.priced_calls == len(priced) > 0
+    assert r.headline.unpriced_calls == len(calls) - len(priced)  # "fixture-model" is unknown
+    want = sum(call_cost(c, pricing) or 0 for c in priced)
+    assert r.headline.spend_usd == pytest.approx(want)
+    assert r.headline.spend_inr == pytest.approx(want * 90.0)
+    assert r.methodology.pricing_version == pricing.label
+    assert any("90 INR per USD" in n for n in r.methodology.notes)
 
 
 def test_amdahl_and_distribution() -> None:

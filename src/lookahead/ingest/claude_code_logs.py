@@ -363,6 +363,7 @@ def parse_file(path: str | Path, projects_root: str | Path | None = None) -> Ing
             input_tokens=_int(u.get("input_tokens")),
             cache_read_tokens=_int(u.get("cache_read_input_tokens")),
             cache_write_tokens=_int(u.get("cache_creation_input_tokens")),
+            cache_write_1h_tokens=_cache_1h(u),
             output_tokens=_int(u.get("output_tokens")),
             model=msg.model,
             stop_reason=msg.stop_reason if isinstance(msg.stop_reason, str) else None,
@@ -438,6 +439,18 @@ def parse_file(path: str | Path, projects_root: str | Path | None = None) -> Ing
             orphans=len(stats.orphan_result_ids),
         )
     return IngestResult(session=session, stats=stats)
+
+
+def _cache_1h(usage: dict[str, Any]) -> int | None:
+    """1-hour cache writes from ``usage.cache_creation`` (newer logs only)."""
+    cc = usage.get("cache_creation")
+    if not isinstance(cc, dict):
+        return None
+    h = _int(cc.get("ephemeral_1h_input_tokens"))
+    total = _int(usage.get("cache_creation_input_tokens"))
+    if h is None or total is None:
+        return None
+    return min(h, total)
 
 
 def _int(v: object) -> int | None:

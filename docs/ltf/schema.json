@@ -117,6 +117,19 @@
           "default": null,
           "title": "Cache Read Tokens"
         },
+        "cache_write_1h_tokens": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cache Write 1H Tokens"
+        },
         "cache_write_tokens": {
           "anyOf": [
             {

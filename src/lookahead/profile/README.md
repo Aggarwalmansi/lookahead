@@ -13,10 +13,13 @@ user-facing opportunity report. Design: ADR 0014.
 | `amdahl` | `amdahl(f, s=inf)`, `hideable_s(session)`, `ceiling(session, decomposition) -> Ceiling`, `combine(ceilings)` |
 | `tools` | `tool_profiles(sessions) -> list[ToolProfile]`, `fit_lognormal(xs)`, `ks_statistic`, `quantile`, `duration(call)` |
 | `repeats` | `repeat_reads(session)`, `runs_after_edits(session)`, `invalidates(writer, read_path)` |
-| `report` | `build_report(sessions, clock, source) -> ProfileReport` (pydantic, JSON round-trips), `share_text(report)` |
+| `report` | `build_report(sessions, clock, source, pricing, inr_per_usd) -> ProfileReport` (pydantic, JSON round-trips), `share_text(report)`, `cache_summary(sessions, pricing)` |
+| `sequences` | `entropy_profile(sequences, ks)` (plug-in + Miller-Madow), `transitions(sequences)`, `row_normalised(counts, labels)` |
+| `study` | `load_parquet_source(name, dir)`, `build_study(timed, name, datasets, pricing, provenance) -> StudyResult`, `render(result, name, figures_dir) -> markdown` |
 
 CLI: `lookahead profile [--since 7d] [--project PATH] [--ltf FILE] [--out DIR] [--json]`,
-`lookahead report [--from profile.json] [--open] [--share]`.
+`lookahead report [--from profile.json] [--open] [--share]`. Study:
+`make study` (`scripts/build_study.py`) -> `docs/study/`.
 
 ## Invariants
 

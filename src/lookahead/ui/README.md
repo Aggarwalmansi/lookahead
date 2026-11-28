@@ -13,12 +13,14 @@
   - `splits make|check`
   - `profile`
   - `report`
+  - `cache audit`
 - `cli.parse_since("7d")` and `cli.encode_project(path)` are helpers.
 - `html_report.render_html(report) -> str` and
   `write_report(report, path)` produce the single-file report. Its template
   is `templates/report.html.j2`.
-- `svg.stacked_bar`, `svg.session_bars` and `svg.cdf` are small inline-SVG
-  charts with no plotting dependency.
+- `svg.stacked_bar`, `svg.session_bars`, `svg.cdf`, `svg.cdf_multi`,
+  `svg.lines` and `svg.heatmap` are small SVG charts with no plotting
+  dependency. `svg.standalone()` embeds CSS for standalone figure files.
 
 **Invariants.**
 

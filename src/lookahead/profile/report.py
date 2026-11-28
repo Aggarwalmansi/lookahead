@@ -16,6 +16,8 @@ from datetime import UTC, datetime
 from pydantic import BaseModel, ConfigDict
 
 from lookahead import __version__
+from lookahead.cachelens.pricing import Pricing, call_cost
+from lookahead.cachelens.usage import audit_sessions
 from lookahead.clock import Clock, MonotonicClock
 from lookahead.ltf.schema import CanonicalTool, Session, TimingQuality
 from lookahead.profile.amdahl import Ceiling, ceiling, combine
@@ -88,6 +90,9 @@ class Headline(_M):
     cache_hit_rate: float | None
     tokens: Tokens
     spend_usd: float | None
+    spend_inr: float | None = None
+    priced_calls: int = 0
+    unpriced_calls: int = 0
     amdahl: CeilingM
 
 
@@ -199,6 +204,26 @@ class Opportunity(_M):
 class Methodology(_M):
     pricing_version: str | None
     notes: list[str]
+    inr_per_usd: float | None = None
+
+
+class CacheKind(_M):
+    kind: str
+    breaks: int
+    missing_tokens: int
+    usd_lost: float
+    fix: str
+
+
+class CacheSummary(_M):
+    """Usage-level prompt-cache audit (``lookahead.cachelens.usage``)."""
+
+    calls: int
+    hit_rate: float | None
+    breaks: int
+    missing_tokens: int
+    usd_lost: float
+    by_kind: list[CacheKind]
 
 
 class ProfileReport(_M):
@@ -214,6 +239,7 @@ class ProfileReport(_M):
     warnings: list[str]
     methodology: Methodology
     next_step: str
+    cache: CacheSummary | None = None
 
 
 def is_subagent(s: Session) -> bool:
@@ -360,8 +386,62 @@ def _opportunities(
     )
 
 
+USAGE_FIXES: dict[str, str] = {
+    "model_switch": "Keep one model per conversation; switching models starts a new cache.",
+    "history_rewritten": "Compaction rewrites history; compact less often or earlier in a "
+    "long task.",
+    "ttl_expiry": "The cache expired during a pause; long pauses cost a full re-write.",
+    "unknown": "Cause not visible in usage numbers (system prompt or tool list changed?); "
+    "prefix-level traces are needed to tell.",
+}
+
+
+def cache_summary(sessions: Sequence[Session], pricing: Pricing | None) -> CacheSummary:
+    audit = audit_sessions(sessions, pricing)
+    return CacheSummary(
+        calls=audit.calls,
+        hit_rate=audit.hit_rate,
+        breaks=len(audit.breaks),
+        missing_tokens=sum(b.missing_tokens for b in audit.breaks),
+        usd_lost=sum(b.usd_lost or 0.0 for b in audit.breaks),
+        by_kind=[
+            CacheKind(
+                kind=k,
+                breaks=int(v["breaks"]),
+                missing_tokens=int(v["missing_tokens"]),
+                usd_lost=v["usd_lost"],
+                fix=USAGE_FIXES[k],
+            )
+            for k, v in audit.by_kind().items()
+        ],
+    )
+
+
+def _spend(sessions: Sequence[Session], pricing: Pricing | None) -> tuple[float | None, int, int]:
+    if pricing is None:
+        return None, 0, 0
+    total, priced, unpriced = 0.0, 0, 0
+    for s in sessions:
+        on = s.started_at.date() if s.started_at else None
+        for step in s.steps:
+            lc = step.llm_call
+            if lc is None or lc.input_tokens is None:
+                continue
+            c = call_cost(lc, pricing, on)
+            if c is None:
+                unpriced += 1
+            else:
+                priced += 1
+                total += c
+    return (total if priced else None), priced, unpriced
+
+
 def build_report(
-    sessions: Sequence[Session], clock: Clock | None = None, source: str = "ltf"
+    sessions: Sequence[Session],
+    clock: Clock | None = None,
+    source: str = "ltf",
+    pricing: Pricing | None = None,
+    inr_per_usd: float | None = None,
 ) -> ProfileReport:
     clk = clock or MonotonicClock()
     timed = [s for s in sessions if s.timing_quality != TimingQuality.NONE]
@@ -415,6 +495,7 @@ def build_report(
     profiles = tool_profiles(sessions)
     opps, repeats = _opportunities(timed, decs, profiles)
 
+    spend, priced, unpriced = _spend(sessions, pricing)
     by_timing = Counter(s.timing_quality.value for s in sessions)
     warnings: list[str] = []
     n_over = sum(r.overhead_frac > OVERHEAD_WARN_FRAC for r in rows)
@@ -438,8 +519,17 @@ def build_report(
         "/ active time (wall minus waiting on you).",
         "AskUserQuestion and ExitPlanMode wait for you, so their time is counted as "
         "waiting on you, not tool time.",
-        "Spend in USD is not shown yet: model prices are verified with dates on day 5.",
     ]
+    if pricing is None:
+        notes.append("Spend is not shown: no price table was given.")
+    else:
+        notes.append(
+            f"Spend uses pricing.yaml {pricing.label} (prices read from the providers' pages "
+            f"on the dates listed there); {unpriced} model calls with an unknown model are "
+            "not priced."
+        )
+    if inr_per_usd:
+        notes.append(f"INR at a user-supplied rate of {inr_per_usd:g} INR per USD.")
     if by_timing.get(TimingQuality.APPROXIMATE.value):
         notes.append(
             "approximate timing comes from Claude Code log timestamps: permission-prompt "
@@ -494,7 +584,10 @@ def build_report(
             critical_path_s=cp_total,
             cache_hit_rate=tokens.cache_read / denom if denom else None,
             tokens=tokens,
-            spend_usd=None,
+            spend_usd=spend,
+            spend_inr=spend * inr_per_usd if spend is not None and inr_per_usd else None,
+            priced_calls=priced,
+            unpriced_calls=unpriced,
             amdahl=CeilingM.of(combine(top_ceilings)),
         ),
         sessions=rows,
@@ -503,7 +596,12 @@ def build_report(
         repeats=repeats,
         opportunities=opps,
         warnings=warnings,
-        methodology=Methodology(pricing_version=None, notes=notes),
+        methodology=Methodology(
+            pricing_version=pricing.label if pricing else None,
+            notes=notes,
+            inr_per_usd=inr_per_usd,
+        ),
+        cache=cache_summary(sessions, pricing) if tokens.llm_calls_with_usage else None,
         next_step=next_step,
     )
 

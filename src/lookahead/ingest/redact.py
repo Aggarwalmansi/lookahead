@@ -44,6 +44,24 @@ USAGE_KEYS = (
     "cache_read_input_tokens",
     "output_tokens",
 )
+#: Integer sub-fields of ``usage.cache_creation`` kept (TTL split, day 5).
+CACHE_CREATION_KEYS = ("ephemeral_5m_input_tokens", "ephemeral_1h_input_tokens")
+
+
+def _usage(usage: dict[str, Any]) -> dict[str, Any]:
+    out: dict[str, Any] = {k: usage[k] for k in USAGE_KEYS if k in usage}
+    cc = usage.get("cache_creation")
+    if isinstance(cc, dict):
+        kept = {
+            k: cc[k]
+            for k in CACHE_CREATION_KEYS
+            if isinstance(cc.get(k), int) and not isinstance(cc.get(k), bool)
+        }
+        if kept:
+            out["cache_creation"] = kept
+    return out
+
+
 _COMMON_KEYS = (
     "type",
     "uuid",
@@ -200,7 +218,7 @@ class Redactor:
             "role": "assistant",
             "model": m.get("model"),
             "stop_reason": m.get("stop_reason"),
-            "usage": {k: usage[k] for k in USAGE_KEYS if k in usage},
+            "usage": _usage(usage),
             "content": blocks,
         }
         return out

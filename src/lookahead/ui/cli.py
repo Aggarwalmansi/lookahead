@@ -329,7 +329,18 @@ def _print_panel(report: Any, out_html: Path | None) -> None:
         "Cache hit rate",
         f"{100 * h.cache_hit_rate:.1f}%" if h.cache_hit_rate is not None else "unknown",
     )
-    t.add_row("Spend", "not priced yet (USD/INR need verified prices)")
+    if h.spend_usd is not None:
+        inr = f" (INR {h.spend_inr:,.0f})" if h.spend_inr is not None else ""
+        extra = f"; {h.unpriced_calls} calls unpriced" if h.unpriced_calls else ""
+        t.add_row("Spend", f"${h.spend_usd:,.2f} at list prices{inr}{extra}")
+    else:
+        t.add_row("Spend", "unknown (no priced model calls)")
+    if report.cache is not None and report.cache.breaks:
+        t.add_row(
+            "Cache breaks",
+            f"{report.cache.breaks}, {report.cache.missing_tokens:,} tokens re-written "
+            f"(~${report.cache.usd_lost:,.2f})",
+        )
     t.add_row(
         "Amdahl ceiling",
         f"{h.amdahl.s_max:.2f}x  (even perfect speculation caps your speedup here)",
@@ -342,6 +353,41 @@ def _print_panel(report: Any, out_html: Path | None) -> None:
     if out_html is not None:
         console.print(f"Report: {out_html}")
     console.print(f"Next: {report.next_step}")
+
+
+def _load_sessions(
+    ltf: list[Path] | None,
+    projects_dir: Path | None,
+    project: Path | None,
+    spool_dir: Path | None,
+    since_s: float | None,
+) -> tuple[list[Any], str]:
+    """Sessions from LTF files, or from Claude Code logs merged with the spool."""
+    import time
+
+    from lookahead.paths import claude_home
+    from lookahead.paths import spool_dir as default_spool
+
+    sessions: list[Any] = []
+    if ltf:
+        from lookahead.ltf.io import read_sessions
+
+        for f in ltf:
+            sessions.extend(read_sessions(f))
+        return sessions, "ltf"
+    from lookahead.ingest.claude_code_hooks import merge_spool, read_spool
+    from lookahead.ingest.claude_code_logs import ingest_dir
+
+    root = projects_dir or claude_home() / "projects"
+    proj = encode_project(project) if project is not None else None
+    cutoff = time.time() - since_s if since_s is not None else None
+    spool = spool_dir or default_spool()
+    for r in ingest_dir(root, cutoff, proj):
+        s = r.session
+        if spool.is_dir():
+            s = merge_spool(s, read_spool(spool, str(s.meta.get("source_session_id", ""))))
+        sessions.append(s)
+    return sessions, "claude_code_project" if proj else "claude_code"
 
 
 @app.command()
@@ -358,15 +404,16 @@ def profile(
     out: Path | None = typer.Option(None, "--out", help="Output dir. Default: ~/.lookahead."),
     as_json: bool = typer.Option(False, "--json", help="Print the report as JSON."),
     verbose: bool = typer.Option(False, "--verbose", help="Show ingest log messages."),
+    inr_per_usd: float | None = typer.Option(
+        None, "--inr-per-usd", help="Also show spend in INR at this rate (you supply it)."
+    ),
 ) -> None:
     """Profile Claude Code sessions (read-only): print a summary, write report.html."""
     import logging
-    import time
 
     from lookahead import log
-    from lookahead.ltf.schema import Session
-    from lookahead.paths import claude_home, lookahead_home
-    from lookahead.paths import spool_dir as default_spool
+    from lookahead.cachelens.pricing import load_pricing
+    from lookahead.paths import lookahead_home
     from lookahead.profile.report import build_report
     from lookahead.ui.html_report import write_report
 
@@ -375,28 +422,8 @@ def profile(
         since_s = parse_since(since) if since else None
     except ValueError as e:
         raise typer.BadParameter(str(e), param_hint="--since") from e
-    sessions: list[Session] = []
-    if ltf:
-        from lookahead.ltf.io import read_sessions
-
-        for f in ltf:
-            sessions.extend(read_sessions(f))
-        source = "ltf"
-    else:
-        from lookahead.ingest.claude_code_hooks import merge_spool, read_spool
-        from lookahead.ingest.claude_code_logs import ingest_dir
-
-        root = projects_dir or claude_home() / "projects"
-        proj = encode_project(project) if project is not None else None
-        source = "claude_code_project" if proj else "claude_code"
-        cutoff = time.time() - since_s if since_s is not None else None
-        spool = spool_dir or default_spool()
-        for r in ingest_dir(root, cutoff, proj):
-            s = r.session
-            if spool.is_dir():
-                s = merge_spool(s, read_spool(spool, str(s.meta.get("source_session_id", ""))))
-            sessions.append(s)
-    report = build_report(sessions, source=source)
+    sessions, source = _load_sessions(ltf, projects_dir, project, spool_dir, since_s)
+    report = build_report(sessions, source=source, pricing=load_pricing(), inr_per_usd=inr_per_usd)
     out_dir = out or lookahead_home()
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "profile.json").write_text(report.model_dump_json(indent=2), encoding="utf-8")
@@ -435,6 +462,50 @@ def report(
         import webbrowser
 
         webbrowser.open(html.resolve().as_uri())
+
+
+cache_app = typer.Typer(no_args_is_help=True, help="Prompt-cache analysis.")
+app.add_typer(cache_app, name="cache")
+
+
+@cache_app.command("audit")
+def cache_audit(
+    since: str | None = typer.Option(None, "--since", help="Only sessions changed in e.g. 7d."),
+    project: Path | None = typer.Option(None, "--project"),
+    projects_dir: Path | None = typer.Option(None, "--projects-dir"),
+    ltf: list[Path] | None = typer.Option(None, "--ltf", exists=True, dir_okay=False),
+    as_json: bool = typer.Option(False, "--json"),
+) -> None:
+    """Prompt-cache findings with tokens and money lost, and a fix for each (read-only)."""
+    import json
+    import logging
+
+    from lookahead import log
+    from lookahead.cachelens.pricing import load_pricing
+    from lookahead.profile.report import cache_summary
+
+    log.configure(level=logging.ERROR, force=True)
+    try:
+        since_s = parse_since(since) if since else None
+    except ValueError as e:
+        raise typer.BadParameter(str(e), param_hint="--since") from e
+    sessions, _ = _load_sessions(ltf, projects_dir, project, None, since_s)
+    pricing = load_pricing()
+    summary = cache_summary(sessions, pricing)
+    if as_json:
+        typer.echo(json.dumps({"pricing_version": pricing.label, **summary.model_dump()}, indent=2))
+        return
+    hr = f"{100 * summary.hit_rate:.1f}%" if summary.hit_rate is not None else "unknown"
+    typer.echo(
+        f"{len(sessions)} sessions, {summary.calls} model calls, cache hit rate {hr}, "
+        f"{summary.breaks} breaks, {summary.missing_tokens:,} tokens re-written "
+        f"(~${summary.usd_lost:,.2f} at pricing {pricing.label})"
+    )
+    for k in summary.by_kind:
+        typer.echo(
+            f"- {k.kind}: {k.breaks} breaks, {k.missing_tokens:,} tokens, ${k.usd_lost:,.2f}. "
+            f"Fix: {k.fix}"
+        )
 
 
 def main() -> None:
