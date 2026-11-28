@@ -1,0 +1,49 @@
+# Data (never committed; see data/MANIFEST.json produced by scripts)
+data/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Virtual environments
+.venv/
+venv/
+
+# Model files
+models/
+*.pkl
+*.joblib
+*.pt
+*.pth
+*.onnx
+*.safetensors
+*.ckpt
+*.lgb
+*.bin
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+coverage.xml
+htmlcov/
+
+# Docs build
+site/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+
+# Hardware sim outputs
+hw/**/*.vcd
+hw/**/out.hex
