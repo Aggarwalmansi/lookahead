@@ -6,6 +6,42 @@ All notable changes to this project. Format follows
 
 ## [Unreleased]
 
+## [0.1.0a1] — 2026-11-29 (day 5, profiler alpha; not yet published)
+
+### Added
+
+- `lookahead.cachelens`, the prompt-cache analyzer:
+  - `pricing.yaml` and `pricing.py`: prices verified on the official pages
+    on 2026-11-29, each with a source URL. Supports prompt-length tiers and
+    dated price changes.
+  - `radix.py`: chained 64-token blocks and a radix tree, using a local
+    estimate tokenizer.
+  - `providers.py`: Anthropic, OpenAI and Gemini cache policies.
+  - `breakers.py`: prefix-level classification of 5 breaker types plus a
+    real system-prompt edit.
+  - `usage.py`: usage-level audit from provider usage numbers.
+- `lookahead cache audit`. `lookahead profile` now shows spend at list
+  prices (INR only when you pass `--inr-per-usd`), cache breaks and their
+  cost. The HTML report has a priced cache section.
+- `lookahead.profile.sequences`: next-tool conditional entropy (plug-in and
+  Miller-Madow) and transition matrices.
+- `lookahead.profile.study` with `scripts/build_study.py` and `make study`:
+  T1 and F1–F6 written to `docs/study/` (Markdown, standalone SVG, JSON).
+  `make data` runs the day-3 download and ingest.
+- `.github/workflows/release.yml`: tag-triggered build, then TestPyPI, a
+  pipx check, then PyPI, using trusted publishing. Steps are in
+  `docs/RELEASING.md`.
+- LTF: optional `LLMCall.cache_write_1h_tokens` (1-hour TTL cache writes).
+- Dependencies: `pyyaml` (MIT); dev: `types-pyyaml` (Apache-2.0).
+- ADR 0015; CORRECTIONS 20–24.
+
+### Changed
+
+- The version is single-sourced from `lookahead.__version__` (hatch
+  dynamic version), now `0.1.0a1`.
+- The redactor keeps the integer TTL split of `usage.cache_creation`, and
+  the 3 real fixtures were re-redacted.
+
 ### Added — day 4 (2026-11-29)
 
 - `lookahead.profile`:

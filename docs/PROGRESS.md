@@ -270,3 +270,94 @@ Tests: 411 passed. Coverage is 97% overall and 95–100% on `profile/`.
   inflate tool stall until it is added.
 - Opportunity estimates for "pre-run while the model thinks" ignore
   prediction accuracy. They are ceilings until the day-6 predictor exists.
+
+## Day 5 — 2026-11-29: cache analyzer, study, 0.1.0a1
+
+### Done
+
+- `lookahead.cachelens`:
+  - pricing verified on the official pages, each entry with a source URL
+    and date;
+  - chained-block radix tree;
+  - Anthropic, OpenAI and Gemini cache policies;
+  - prefix-level breaker classification;
+  - usage-level audit.
+- `lookahead cache audit`; spend and cache findings in `lookahead profile`
+  and the HTML report.
+- Study builder: `profile/sequences.py`, `profile/study.py`,
+  `scripts/build_study.py`, `make study`, with output in `docs/study/`.
+- LTF `cache_write_1h_tokens`; the redactor keeps the TTL split; the
+  fixtures were re-redacted.
+- Release: version `0.1.0a1`, `.github/workflows/release.yml` (trusted
+  publishing), `docs/RELEASING.md`.
+- ADR 0015; CORRECTIONS 20–24.
+
+### Acceptance criteria
+
+| Criterion | Result | Evidence |
+| --- | --- | --- |
+| Planted-breaker test 100% detection | PASS: 5 types × 200 seeded conversations each = 1,000/1,000 detected at the right prompt with the right cause, plus the Hypothesis property (500 examples under `ci`); 0 false breaks on stable append-only conversations (property, and the Anthropic policy simulation agrees that every call reads the whole previous prompt); a wording change to the system prompt is classified `system_edited`, not volatile | `tests/unit/test_cachelens.py::test_planted_detection_rate_table`, `::test_planted_breakers_detected`, `::test_stable_conversations_have_zero_breaks`, `::test_system_edit_is_not_volatile` |
+| Usage-level analysis runs on Claude Code fixtures | PASS | `::test_usage_level_runs_on_claude_code_fixtures`; `lookahead cache audit --projects-dir tests/fixtures/claude_code/projects` |
+| Prices verified with dates | PASS: 12 models (8 Anthropic, 2 OpenAI, 2 Google), each with `source_url` and `verified_on: 2026-11-29`; the report shows `2026-11-29+d83e5fc1` | `src/lookahead/cachelens/pricing.yaml`; `::test_prices_match_official_pages` |
+| `make study` builds from scratch | PASS: with `data/ltf/parquet/`, `docs/study/` and the results deleted, `make study` rebuilt everything in 41.0 s wall (38.83 s in the builder, including Parquet compaction); also tested end to end on a miniature data dir in CI | `tests/unit/test_study.py::test_make_study_from_scratch`; `docs/study/study.json` provenance (`git_commit 81eadf6`, `build_s 38.83`) |
+| Alpha installs with pipx | PASS locally: `uv build` produced `lookahead_agent-0.1.0a1` (wheel 118 KB, sdist 593 KB); `uvx pipx install dist/*.whl` into a throwaway PIPX_HOME exposes `lookahead` and `lookahead-hook`; `lookahead version` prints `0.1.0a1`; `profile` and `cache audit` run on the fixtures. **Publishing to TestPyPI and PyPI waits for the owner** (trusted-publisher setup, then the `v0.1.0a1` tag) | `docs/RELEASING.md`; `.github/workflows/release.yml` repeats the pipx check from TestPyPI before PyPI |
+
+### Numbers measured
+
+The study is in `docs/study/study.md`, with all values in
+`docs/study/study.json`, built at commit `81eadf6`.
+
+- T1:
+  - Claude Code (owner): 7 sessions, 1,217 tool calls, approximate timing.
+  - nebius: 20,000 sessions, 535,584 tool calls.
+  - Open-SWE: 20,000 sessions, 1,196,297 tool calls.
+  - Neither dataset has timing.
+- F1 (owner, 4 top-level sessions): 94.9% of wall time was waiting on the
+  owner. Of active time: model 48.9%, tools 45.9%, other 5.2%. "Other" is
+  above the 5% the PRD asks to investigate; see open issues.
+- F3: the Amdahl ceiling is 1.026x–1.153x, median 1.107x.
+- F4, H(next tool | last k), in bits:
+
+  | source | k=0 | k=4 |
+  |---|---|---|
+  | nebius | 2.604 | 1.276 |
+  | Open-SWE (all) | 2.765 | 2.037 |
+  | Open-SWE mini-swe-agent | 1.545 | 1.280 |
+  | Open-SWE OpenHands | 2.946 | 2.129 |
+  | Owner's Claude Code | 2.208 | 0.928 |
+
+  The owner's value is unreliable: only 1,217 events over 400 contexts, so
+  the estimate is biased low.
+- F6, owner's sessions:
+  - per-session cache hit rate: median 81.8%, p10 51.1%, p90 98.4%;
+  - token-weighted hit rate: 98.2%;
+  - 17 breaks (ttl_expiry 10, history_rewritten 6, model_switch 1);
+    3,405,693 tokens were written again, about $25.47 at list prices.
+- `lookahead profile` on the owner's logs: $98.77 spend at list prices over
+  7 sessions (1,201 priced model calls).
+- Tests: 436 passed; coverage 96.86%; `mypy --strict` reports no issues
+  in 42 files.
+
+### Deviations
+
+- No `tiktoken`: it downloads its vocabulary on first use. A local
+  estimate tokenizer is used instead (CORRECTIONS 22).
+- New LTF field `cache_write_1h_tokens`, because Claude Code caches with a
+  1-hour TTL (CORRECTIONS 21).
+- F1–F3 and F6 use only the owner's approximate-timing sessions. F3 has no
+  simulated dataset ceilings until day 11 (CORRECTIONS 24).
+- The release is prepared and verified locally but **not published**:
+  publishing is public and irreversible, so the tag push waits for the
+  owner.
+
+### Open issues
+
+- The owner's sessions spend 5.2% of active time on "other" (unattributed
+  gaps). The likely causes are compaction and client-side processing
+  between a tool result and the next request; this needs checking against
+  exact timing.
+- Prefix-level analysis has been run only on synthetic prompts. Real
+  prefix data arrives with the reference agent on day 12.
+- Gemini's implicit-cache TTL is undocumented, so callers must supply it.
+- `pricing.yaml` needs re-verifying before every release. Gemini 4 prices
+  change on 2026-12-01.
