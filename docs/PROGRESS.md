@@ -138,7 +138,7 @@ macOS 27.2.1 arm64, Python 3.11.15 (fresh process per run, spawn + start-up incl
 | --- | --- | --- |
 | 20,000 + 20,000 trajectories ingested under 10 min each | PASS: nebius 20,000 sessions in 83.9 s; Open-SWE 20,000 sessions in 268.1 s (budget 600 s); 0 rows failed; both files pass `ltf validate` | `uv run python scripts/ingest_datasets.py --seed 0 --extra-ltf data/ltf/claude_code.ltf.jsonl` → `data/results/day3_ingest.json` (2026-11-28T18:57:57Z UTC, macOS 27.2.1 arm64, 8 CPUs, Python 3.11.15) |
 | Splits saved | PASS: `data/splits/{repo,sessions,model,scaffold}.json`, seed 0 | same script |
-| Zero repo overlap test | PASS: 0 overlapping repos on the real data; property test over random repo/session sets | `lookahead splits check`; `tests/unit/test_splits.py::test_zero_repo_overlap_property` |
+| Zero repo overlap test | PASS: 0 overlapping repos on the real data; property test over random repo/session sets; CI 6/6 green ([run 46180032601](https://github.com/Aggarwalmansi/lookahead/actions/runs/46180032601)) | `lookahead splits check`; `tests/unit/test_splits.py::test_zero_repo_overlap_property` |
 
 ### Numbers measured
 
