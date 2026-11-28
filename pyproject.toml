@@ -1,0 +1,85 @@
+[project]
+name = "lookahead-agent"
+version = "0.0.1.dev0"
+description = "Speculative execution, prediction and caching for AI coding agents"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "Lookahead contributors" }]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS",
+]
+# Licences: pydantic (MIT), structlog (MIT/Apache-2.0), typer (MIT), rich (MIT)
+dependencies = [
+    "pydantic>=2.7,<3",
+    "structlog>=24.1",
+    "typer>=0.12",
+    "rich>=13.7",
+]
+
+[project.scripts]
+lookahead = "lookahead.ui.cli:main"
+
+[dependency-groups]
+# Licences: pytest (MIT), hypothesis (MPL-2.0), pytest-cov (MIT), pytest-randomly (MIT),
+# ruff (MIT), mypy (MIT), pre-commit (MIT)
+dev = [
+    "pytest>=8",
+    "hypothesis>=6.100",
+    "pytest-cov>=5",
+    "pytest-randomly>=3.15",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "pre-commit>=3.7",
+]
+
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/lookahead"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "T20", "PT"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["typer.Option", "typer.Argument"]
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/*" = ["T20"]
+"tests/*" = ["T20"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+plugins = ["pydantic.mypy"]
+mypy_path = "src"
+files = ["src/lookahead"]
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+    "perf: performance measurements (may be slower)",
+]
+
+[tool.coverage.run]
+source = ["lookahead"]
+branch = true

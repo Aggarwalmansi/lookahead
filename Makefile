@@ -1,0 +1,29 @@
+.PHONY: install lint format typecheck test test-ci check schema clean
+
+install:
+	uv sync
+
+lint:
+	uv run ruff check .
+	uv run ruff format --check .
+
+format:
+	uv run ruff check --fix .
+	uv run ruff format .
+
+typecheck:
+	uv run mypy
+
+test:
+	uv run pytest -q --cov=lookahead --cov-report=term-missing --cov-fail-under=85
+
+test-ci:
+	HYPOTHESIS_PROFILE=ci uv run pytest -q --cov=lookahead --cov-report=term --cov-fail-under=85
+
+check: lint typecheck test
+
+schema:
+	uv run lookahead ltf schema --out docs/ltf/schema.json
+
+clean:
+	rm -rf .pytest_cache .mypy_cache .ruff_cache .coverage htmlcov dist build

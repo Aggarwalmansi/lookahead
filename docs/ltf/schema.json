@@ -1,0 +1,795 @@
+{
+  "$defs": {
+    "CanonicalTool": {
+      "description": "Canonical tool vocabulary (PRD Section 4).",
+      "enum": [
+        "read_file",
+        "list_dir",
+        "search_text",
+        "search_files",
+        "edit_file",
+        "write_file",
+        "run_tests",
+        "run_build",
+        "run_lint",
+        "run_shell_read",
+        "run_shell_write",
+        "git_read",
+        "git_write",
+        "web_fetch",
+        "web_search",
+        "mcp_read",
+        "mcp_write",
+        "todo",
+        "subagent",
+        "submit",
+        "other"
+      ],
+      "title": "CanonicalTool",
+      "type": "string"
+    },
+    "Effect": {
+      "description": "Effect class recorded at ingest (PRD Section 7.1).\n\nPolicy order is E0 < E1 < E2 < E3 < E4 < E5 = UNKNOWN. The lattice logic\nitself lives in ``lookahead.effects.lattice`` (day 8); this enum is only\nthe serialised label.",
+      "enum": [
+        "E0_LOCAL_READ",
+        "E1_HERMETIC_COMPUTE",
+        "E2_NET_READ_TRUSTED",
+        "E3_NET_READ_UNTRUSTED",
+        "E4_LOCAL_WRITE",
+        "E5_EXTERNAL_EFFECT",
+        "UNKNOWN"
+      ],
+      "title": "Effect",
+      "type": "string"
+    },
+    "Event": {
+      "additionalProperties": false,
+      "properties": {
+        "call_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Call Id"
+        },
+        "data": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Data",
+          "type": "object"
+        },
+        "kind": {
+          "$ref": "#/$defs/EventKind"
+        },
+        "t": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "T"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "Event",
+      "type": "object"
+    },
+    "EventKind": {
+      "enum": [
+        "user_prompt",
+        "permission_request",
+        "permission_decision",
+        "compaction",
+        "session_start",
+        "session_end",
+        "subagent_start",
+        "subagent_stop"
+      ],
+      "title": "EventKind",
+      "type": "string"
+    },
+    "JsonValue": {},
+    "LLMCall": {
+      "additionalProperties": false,
+      "properties": {
+        "cache_read_tokens": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cache Read Tokens"
+        },
+        "cache_write_tokens": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cache Write Tokens"
+        },
+        "cost_usd": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cost Usd"
+        },
+        "input_tokens": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Input Tokens"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model"
+        },
+        "output_tokens": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Tokens"
+        },
+        "pricing_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pricing Version"
+        },
+        "prompt_segments": {
+          "items": {
+            "$ref": "#/$defs/PromptSegment"
+          },
+          "title": "Prompt Segments",
+          "type": "array"
+        },
+        "step_idx": {
+          "minimum": 0,
+          "title": "Step Idx",
+          "type": "integer"
+        },
+        "stop_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Stop Reason"
+        },
+        "t_end": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "T End"
+        },
+        "t_first_token": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "T First Token"
+        },
+        "t_request": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "T Request"
+        }
+      },
+      "required": [
+        "step_idx"
+      ],
+      "title": "LLMCall",
+      "type": "object"
+    },
+    "Outcome": {
+      "enum": [
+        "resolved",
+        "unresolved",
+        "unknown",
+        "aborted"
+      ],
+      "title": "Outcome",
+      "type": "string"
+    },
+    "PromptSegment": {
+      "additionalProperties": false,
+      "description": "One segment of a prompt, stored as a hash (never content).",
+      "properties": {
+        "bytes": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bytes"
+        },
+        "kind": {
+          "$ref": "#/$defs/SegmentKind"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "tokens_est": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tokens Est"
+        }
+      },
+      "required": [
+        "kind",
+        "sha256"
+      ],
+      "title": "PromptSegment",
+      "type": "object"
+    },
+    "SegmentKind": {
+      "enum": [
+        "system",
+        "tools",
+        "history",
+        "user",
+        "assistant",
+        "tool_result",
+        "other"
+      ],
+      "title": "SegmentKind",
+      "type": "string"
+    },
+    "Source": {
+      "enum": [
+        "claude_code_log",
+        "claude_code_hook",
+        "nebius_swe_agent",
+        "open_swe_traces",
+        "mini_swe_agent_live",
+        "simulated"
+      ],
+      "title": "Source",
+      "type": "string"
+    },
+    "SpecInfo": {
+      "additionalProperties": false,
+      "description": "Speculation outcome for one real tool call.",
+      "properties": {
+        "outcome": {
+          "$ref": "#/$defs/SpecOutcome"
+        },
+        "predicted_p": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Predicted P"
+        },
+        "saved_s": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Saved S"
+        },
+        "squash_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Squash Reason"
+        },
+        "wasted_cpu_s": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Wasted Cpu S"
+        }
+      },
+      "required": [
+        "outcome"
+      ],
+      "title": "SpecInfo",
+      "type": "object"
+    },
+    "SpecOutcome": {
+      "enum": [
+        "hit",
+        "partial",
+        "miss",
+        "squash",
+        "not_eligible"
+      ],
+      "title": "SpecOutcome",
+      "type": "string"
+    },
+    "Step": {
+      "additionalProperties": false,
+      "properties": {
+        "llm_call": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LLMCall"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "step_idx": {
+          "minimum": 0,
+          "title": "Step Idx",
+          "type": "integer"
+        },
+        "tool_calls": {
+          "items": {
+            "$ref": "#/$defs/ToolCall"
+          },
+          "title": "Tool Calls",
+          "type": "array"
+        }
+      },
+      "required": [
+        "step_idx"
+      ],
+      "title": "Step",
+      "type": "object"
+    },
+    "TimingQuality": {
+      "enum": [
+        "exact",
+        "approximate",
+        "none"
+      ],
+      "title": "TimingQuality",
+      "type": "string"
+    },
+    "ToolCall": {
+      "additionalProperties": false,
+      "properties": {
+        "args_canonical": {
+          "$ref": "#/$defs/JsonValue"
+        },
+        "args_key": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Args Key",
+          "type": "string"
+        },
+        "batch_idx": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Batch Idx",
+          "type": "integer"
+        },
+        "call_id": {
+          "minLength": 1,
+          "title": "Call Id",
+          "type": "string"
+        },
+        "effect": {
+          "$ref": "#/$defs/Effect",
+          "default": "UNKNOWN"
+        },
+        "output_bytes": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Bytes"
+        },
+        "output_features": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Output Features",
+          "type": "object"
+        },
+        "output_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Sha256"
+        },
+        "output_tokens_est": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Tokens Est"
+        },
+        "server": {
+          "default": "builtin",
+          "title": "Server",
+          "type": "string"
+        },
+        "spec": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SpecInfo"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "status": {
+          "$ref": "#/$defs/ToolStatus"
+        },
+        "step_idx": {
+          "minimum": 0,
+          "title": "Step Idx",
+          "type": "integer"
+        },
+        "t_end": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "T End"
+        },
+        "t_issue": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "T Issue"
+        },
+        "t_start": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "T Start"
+        },
+        "tool": {
+          "$ref": "#/$defs/CanonicalTool"
+        },
+        "tool_raw": {
+          "title": "Tool Raw",
+          "type": "string"
+        },
+        "wait_human_s": {
+          "default": 0.0,
+          "minimum": 0.0,
+          "title": "Wait Human S",
+          "type": "number"
+        }
+      },
+      "required": [
+        "call_id",
+        "step_idx",
+        "tool_raw",
+        "tool",
+        "args_canonical",
+        "args_key",
+        "status"
+      ],
+      "title": "ToolCall",
+      "type": "object"
+    },
+    "ToolStatus": {
+      "enum": [
+        "ok",
+        "error",
+        "timeout",
+        "cancelled",
+        "denied"
+      ],
+      "title": "ToolStatus",
+      "type": "string"
+    }
+  },
+  "$id": "https://github.com/Aggarwalmansi/lookahead/ltf/1.0/schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "agent": {
+      "title": "Agent",
+      "type": "string"
+    },
+    "agent_version": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Agent Version"
+    },
+    "ended_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Ended At"
+    },
+    "events": {
+      "items": {
+        "$ref": "#/$defs/Event"
+      },
+      "title": "Events",
+      "type": "array"
+    },
+    "licence": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Licence"
+    },
+    "ltf_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Ltf Version",
+      "type": "string"
+    },
+    "meta": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "title": "Meta",
+      "type": "object"
+    },
+    "model": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Model"
+    },
+    "outcome": {
+      "$ref": "#/$defs/Outcome",
+      "default": "unknown"
+    },
+    "parent_session_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Parent Session Id"
+    },
+    "provider": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Provider"
+    },
+    "repo_id": {
+      "title": "Repo Id",
+      "type": "string"
+    },
+    "session_id": {
+      "minLength": 1,
+      "title": "Session Id",
+      "type": "string"
+    },
+    "source": {
+      "$ref": "#/$defs/Source"
+    },
+    "started_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Started At"
+    },
+    "steps": {
+      "items": {
+        "$ref": "#/$defs/Step"
+      },
+      "title": "Steps",
+      "type": "array"
+    },
+    "task_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Task Id"
+    },
+    "timing_quality": {
+      "$ref": "#/$defs/TimingQuality"
+    }
+  },
+  "required": [
+    "session_id",
+    "source",
+    "agent",
+    "repo_id",
+    "timing_quality"
+  ],
+  "title": "Lookahead Trace Format v1.0 session",
+  "type": "object"
+}
