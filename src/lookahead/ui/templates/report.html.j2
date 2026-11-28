@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lookahead profile</title>
+<style>
+  :root { --fg:#1d2430; --muted:#5b6577; --line:#d9dee7; --bg:#ffffff; --card:#f6f8fb;
+          --llm:#3b6fd8; --tool:#e8833a; --human:#58a55c; --over:#b9c0cc; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fg:#e6e9ef; --muted:#9aa3b2; --line:#343b48; --bg:#14181f; --card:#1c222b; }
+  }
+  body { font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--fg);
+         background: var(--bg); max-width: 960px; margin: 0 auto; padding: 24px; }
+  h1 { font-size: 24px; margin: 0 0 4px; } h2 { font-size: 18px; margin: 32px 0 8px; }
+  .muted { color: var(--muted); } code { font-size: 13px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+  .card { background: var(--card); border-radius: 8px; padding: 12px 14px; }
+  .card .v { font-size: 22px; font-weight: 600; } .card .k { color: var(--muted); font-size: 13px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { text-align: right; padding: 4px 8px; border-bottom: 1px solid var(--line); }
+  th:first-child, td:first-child { text-align: left; }
+  ol li { margin-bottom: 8px; } .fix { color: var(--muted); }
+  .warn { border-left: 3px solid var(--tool); padding: 4px 10px; background: var(--card); }
+  svg text { font-size: 12px; fill: var(--fg); }
+  .c-llm { fill: var(--llm); } .c-tool { fill: var(--tool); }
+  .c-human { fill: var(--human); } .c-over { fill: var(--over); }
+  .axis { stroke: var(--muted); } .line { fill: none; stroke: var(--llm); stroke-width: 2; }
+</style>
+</head>
+<body>
+<h1>Lookahead profile</h1>
+<p class="muted">{{ r.inputs.sessions }} sessions ({% for k, v in r.inputs.by_timing.items() %}{{ k }} timing: {{ v }}{% if not loop.last %}, {% endif %}{% endfor %}{% if r.inputs.subagent_sessions %}; {{ r.inputs.subagent_sessions }} subagents{% endif %}) ·
+generated {{ r.generated_at.strftime("%Y-%m-%d %H:%M UTC") }} · lookahead {{ r.lookahead_version }}</p>
+
+<section id="headline">
+<h2>Headline</h2>
+<div class="cards">
+  <div class="card"><div class="v">{{ r.headline.wall_s | fmt_s }}</div><div class="k">agent wall time ({{ r.headline.active_s | fmt_s }} active)</div></div>
+  <div class="card"><div class="v">{{ "%.1f" | format(r.headline.pct_tool_active) }}%</div><div class="k">of active time waiting on tools ({{ "%.1f" | format(r.headline.pct_tool) }}% of wall)</div></div>
+  <div class="card"><div class="v">{{ "%.1f" | format(r.headline.pct_human) }}%</div><div class="k">of wall time waiting on you</div></div>
+  <div class="card"><div class="v">{% if r.headline.cache_hit_rate is not none %}{{ "%.1f" | format(100 * r.headline.cache_hit_rate) }}%{% else %}–{% endif %}</div><div class="k">prompt-cache hit rate</div></div>
+  <div class="card"><div class="v">{% if r.headline.spend_usd is not none %}${{ "%.2f" | format(r.headline.spend_usd) }}{% else %}–{% endif %}</div><div class="k">spend (pricing not verified yet)</div></div>
+  <div class="card"><div class="v">{{ "%.2f" | format(r.headline.amdahl.s_max) }}×</div><div class="k">Amdahl ceiling</div></div>
+</div>
+{% for w in r.warnings %}<p class="warn">{{ w }}</p>{% endfor %}
+</section>
+
+<section id="breakdown">
+<h2>Where the time went</h2>
+{{ charts.breakdown }}
+<p class="muted">Model {{ r.headline.llm_s | fmt_s }} · tools {{ r.headline.tool_stall_s | fmt_s }} · waiting on you {{ r.headline.human_s | fmt_s }} (permission prompts {{ r.headline.human_permission_s | fmt_s }}) · other {{ r.headline.overhead_s | fmt_s }}. Critical path {{ r.headline.critical_path_s | fmt_s }}.</p>
+</section>
+
+<section id="opportunities">
+<h2>Top recoverable items</h2>
+{% if r.opportunities %}
+<ol>
+{% for o in r.opportunities %}
+  <li><strong>{{ o.title }}</strong> — about {{ o.seconds | fmt_s }}<br><span class="fix">{{ o.fix }}</span></li>
+{% endfor %}
+</ol>
+{% else %}
+<p class="muted">Nothing measurable yet.</p>
+{% endif %}
+<p>Next step: {{ r.next_step }}</p>
+</section>
+
+<section id="amdahl">
+<h2>Amdahl ceiling</h2>
+<p>Even perfect speculation caps your speedup at <strong>{{ "%.2f" | format(r.headline.amdahl.s_max) }}×</strong>: at most {{ r.headline.amdahl.hideable_s | fmt_s }} ({{ "%.1f" | format(100 * r.headline.amdahl.f) }}% of the {{ r.headline.amdahl.active_s | fmt_s }} active time) of tool time could have overlapped the model's own time.</p>
+{% if r.amdahl_distribution %}
+<p class="muted">Per session: median {{ "%.2f" | format(r.amdahl_distribution.p50) }}×, p90 {{ "%.2f" | format(r.amdahl_distribution.p90) }}×, max {{ "%.2f" | format(r.amdahl_distribution.max) }}× over {{ r.amdahl_distribution.n }} sessions.</p>
+{% endif %}
+{{ charts.amdahl }}
+</section>
+
+<section id="tools">
+<h2>Tool latency</h2>
+<table>
+<tr><th>tool</th><th>calls</th><th>timed</th><th>p50</th><th>p90</th><th>p99</th><th>total</th><th>output p50</th><th>error rate</th><th>log-normal KS D</th></tr>
+{% for t in r.tools %}
+<tr><td><code>{{ t.tool }}</code></td><td>{{ t.count }}</td><td>{{ t.timed }}</td><td>{{ t.p50_s | fmt_s }}</td><td>{{ t.p90_s | fmt_s }}</td><td>{{ t.p99_s | fmt_s }}</td><td>{{ t.total_s | fmt_s }}</td><td>{{ t.output_bytes_p50 | fmt_bytes }}</td><td>{{ "%.1f" | format(100 * t.error_rate) }}%</td><td>{% if t.fit %}{{ "%.3f" | format(t.fit.ks_d) }}{% else %}–{% endif %}</td></tr>
+{% endfor %}
+</table>
+<p class="muted">{{ r.repeats.repeat_reads }} of {{ r.repeats.read_calls }} reads repeated an earlier read with no write in between ({{ r.repeats.repeat_s | fmt_s }}). {{ r.repeats.tests_after_edits }} test runs followed an edit ({{ r.repeats.tests_after_edits_s | fmt_s }}).</p>
+</section>
+
+<section id="timeline">
+<h2>Sessions</h2>
+<p class="muted">The {{ timeline_rows }} longest sessions, each bar 100% of its own wall time.</p>
+{{ charts.timeline }}
+<table>
+<tr><th>started</th><th>model</th><th>timing</th><th>steps</th><th>tool calls</th><th>wall</th><th>critical path</th><th>S_max</th></tr>
+{% for s in r.sessions if not s.is_subagent %}
+<tr><td>{% if s.started_at %}{{ s.started_at.strftime("%Y-%m-%d %H:%M") }}{% else %}–{% endif %}</td><td>{{ s.model or "–" }}</td><td>{{ s.timing_quality.value }}</td><td>{{ s.n_steps }}</td><td>{{ s.n_tool_calls }}</td><td>{{ s.wall_s | fmt_s }}</td><td>{{ s.critical_path_s | fmt_s }}</td><td>{{ "%.2f" | format(s.s_max) }}×</td></tr>
+{% endfor %}
+</table>
+</section>
+
+<section id="cache">
+<h2>Prompt cache</h2>
+<p>{{ r.headline.tokens.llm_calls_with_usage }} model calls with usage: {{ "{:,}".format(r.headline.tokens.input) }} uncached input, {{ "{:,}".format(r.headline.tokens.cache_read) }} cache-read, {{ "{:,}".format(r.headline.tokens.cache_write) }} cache-write and {{ "{:,}".format(r.headline.tokens.output) }} output tokens.</p>
+<p class="muted">Cache-break findings and money lost come with the cache analyzer.</p>
+</section>
+
+<section id="speculation">
+<h2>Speculation</h2>
+<p class="muted">No speculation results yet: nothing in these traces ran through the Lookahead engine.</p>
+</section>
+
+<section id="methodology">
+<h2>Methodology</h2>
+<ul>
+{% for n in r.methodology.notes %}<li>{{ n }}</li>{% endfor %}
+<li>Pricing version: {{ r.methodology.pricing_version or "none" }}.</li>
+</ul>
+</section>
+</body>
+</html>

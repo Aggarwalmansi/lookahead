@@ -27,6 +27,7 @@ raised. No content is stored (ADR 0002).
 
 from __future__ import annotations
 
+import glob
 import math
 import re
 from collections import Counter
@@ -526,13 +527,16 @@ def _tool_call(
     )
 
 
-def discover(projects_root: str | Path, since_mtime: float | None = None) -> list[Path]:
-    """Session logs under ``projects_root``: each main log, then its subagents."""
+def discover(
+    projects_root: str | Path, since_mtime: float | None = None, project: str | None = None
+) -> list[Path]:
+    """Session logs under ``projects_root``: each main log, then its subagents.
+    ``project`` limits the search to one encoded project directory."""
     root = Path(projects_root)
     if not root.is_dir():
         return []
     out: list[Path] = []
-    for main in sorted(root.glob("*/*.jsonl")):
+    for main in sorted(root.glob(f"{glob.escape(project) if project else '*'}/*.jsonl")):
         subs = sorted((main.parent / main.stem / "subagents").glob("*.jsonl"))
         for p in [main, *subs]:
             if since_mtime is None or p.stat().st_mtime >= since_mtime:
@@ -540,9 +544,11 @@ def discover(projects_root: str | Path, since_mtime: float | None = None) -> lis
     return out
 
 
-def ingest_dir(projects_root: str | Path, since_mtime: float | None = None) -> list[IngestResult]:
+def ingest_dir(
+    projects_root: str | Path, since_mtime: float | None = None, project: str | None = None
+) -> list[IngestResult]:
     """Ingest every session under ``projects_root``, linking subagents to parents."""
-    results = [parse_file(p, projects_root) for p in discover(projects_root, since_mtime)]
+    results = [parse_file(p, projects_root) for p in discover(projects_root, since_mtime, project)]
     by_id = {r.session.session_id: r for r in results}
     for r in results:
         s = r.session

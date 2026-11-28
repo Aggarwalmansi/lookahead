@@ -88,3 +88,25 @@ Each entry: what the PRD says, what was found, what the code does, date.
     N]`), mini-swe-agent (`returncode`) and Claude Code (`<tool_use_error>`);
     SWE-agent (both datasets) and OpenCode have none, recorded as
     `status_source = "none"`.
+
+## 2026-11-29 (day 4)
+
+16. **Amdahl ceiling denominator.** PRD 6.2 defines the hideable fraction f
+    without fixing the base. Over wall time, the owner's real sessions
+    (95.1% of 122.9 h spent waiting for the user) give a ceiling of 1.00x
+    regardless of the tools. The profiler uses **active time** (wall −
+    waiting on you) as the base and still reports wall-time shares
+    (ADR 0014).
+17. **Interactive tools are human time.** `AskUserQuestion` and
+    `ExitPlanMode` block on the user; in the real logs one call took
+    7,098 s. They are counted as waiting on you, not tool stall, and are
+    never hideable (`profile/decompose.py: HUMAN_TOOLS`).
+18. **Report charts without matplotlib.** PRD 3/14.3 name matplotlib for
+    inline SVG. Its runtime dependency Pillow is licensed MIT-CMU, which is
+    not on the Section 0 list, and numpy + matplotlib imports would take
+    part of the first-run budget. The report uses small hand-written SVG
+    (`ui/svg.py`) instead; output is still one offline file (ADR 0014).
+19. **Spend in the day-4 report.** PRD 6.4 lists spend in the headline, but
+    prices are verified on day 5 (PRD 11.3). Day 4 shows token counts and
+    the cache hit rate; spend reads "not priced" and the pricing version is
+    `none`.

@@ -2,9 +2,28 @@
 
 **Purpose.** User-facing entry points (PRD Section 14).
 
-**Public API.** `cli.app` (Typer), `cli.main()` — the `lookahead` console
-script. Day 1 commands: `version`, `ltf validate`, `ltf schema`.
+**Public API.**
 
-**Invariants.** Read-only commands never change user setup; commands that do
-(from day 2: `hooks install`) back up first and have a tested undo. Heavy
-imports happen inside commands, not at module import.
+- `cli.app` (Typer) and `cli.main()` are the `lookahead` console script.
+  Commands so far:
+  - `version`
+  - `ltf validate|schema|compact`
+  - `ingest claude-code|nebius|open-swe`
+  - `hooks install|uninstall|status`
+  - `splits make|check`
+  - `profile`
+  - `report`
+- `cli.parse_since("7d")` and `cli.encode_project(path)` are helpers.
+- `html_report.render_html(report) -> str` and
+  `write_report(report, path)` produce the single-file report. Its template
+  is `templates/report.html.j2`.
+- `svg.stacked_bar`, `svg.session_bars` and `svg.cdf` are small inline-SVG
+  charts with no plotting dependency.
+
+**Invariants.**
+
+- Read-only commands never change user setup. Commands that do
+  (`hooks install`) back up first and have a tested undo.
+- The HTML report is self-contained: no `<script>`, no `<link>`, no
+  external URL. All trace strings are escaped.
+- Heavy imports happen inside commands, not at module import.

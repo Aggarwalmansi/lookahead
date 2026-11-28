@@ -6,7 +6,7 @@
 
 | Module | API |
 | --- | --- |
-| `claude_code_logs` | `parse_file(path, projects_root) -> IngestResult`, `ingest_dir(root, since_mtime)`, `discover(root)`, `output_features(text, repo_root)` |
+| `claude_code_logs` | `parse_file(path, projects_root) -> IngestResult`, `ingest_dir(root, since_mtime, project)`, `discover(root, since_mtime, project)`, `output_features(text, repo_root)` |
 | `claude_code_hooks` | `install / uninstall / status(settings_path, home, ...)`, `settings_path(scope, cwd, claude_dir)`, `hook_command(event)`, `read_spool(dir, session_id)`, `merge_spool(session, records)` |
 | `hook_entry` | `main()` (the hook process), `build_record`, `run`, `spool_path`, `input_hash` |
 | `redact` | `Redactor`, `redact_file(src, dst)` — real logs → shareable fixtures |

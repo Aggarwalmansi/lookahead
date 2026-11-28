@@ -6,6 +6,41 @@ All notable changes to this project. Format follows
 
 ## [Unreleased]
 
+### Added — day 4 (2026-11-29)
+
+- `lookahead.profile`:
+  - `decompose`: a sweep-line split of wall time into model time, tool
+    stall, waiting on you (prompts and permission waits) and overhead.
+  - `critical_path`: the step DAG and its longest path.
+  - `amdahl`: hideable time and the Amdahl ceiling.
+  - `tools`: per-tool p50/p90/p99, output size, error rate, and a
+    log-normal fit with its KS D.
+  - `repeats`: repeat reads with no write in between, and test runs after
+    edits.
+  - `report`: the `ProfileReport` model, ranked opportunities and
+    `--share` text.
+- `lookahead.ui.html_report` with `ui/svg.py` and `ui/templates/`: one
+  self-contained, offline HTML report with inline SVG and no JavaScript.
+- New commands:
+  - `lookahead profile [--since] [--project] [--ltf] [--out] [--json]`
+    prints a summary panel and writes `report.html` and `profile.json` to
+    `~/.lookahead`.
+  - `lookahead report [--from] [--open] [--share]`.
+- `ingest_dir` / `discover` accept `project=` to read one project directory.
+- Exact-timing fixtures `tests/fixtures/ltf/exact.ltf.jsonl` (generator
+  `make_exact.py`) and a property test of the sweep against an
+  interval-union reference.
+- `scripts/measure_first_run.py` times a fresh-process first run on the
+  fixture and on a 500-session home, writing
+  `data/results/day4_first_run.json`.
+- Dependency: `jinja2` (BSD-3-Clause; pulls `markupsafe`, BSD-3-Clause).
+- ADR 0014 (profiler time model); CORRECTIONS 16–19.
+
+### Changed — day 4
+
+- `lookahead.log.configure(..., force=True)` can lower verbosity after
+  import. `lookahead profile` logs errors only unless `--verbose` is given.
+
 ### Added — day 3 (2026-11-29)
 
 - `lookahead.ingest.hf_download` + `scripts/download_datasets.py`: seeded,

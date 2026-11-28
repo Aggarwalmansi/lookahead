@@ -11,10 +11,11 @@ import structlog
 _configured = False
 
 
-def configure(level: int = logging.INFO, json: bool = True) -> None:
-    """Configure structlog once. Safe to call repeatedly."""
+def configure(level: int = logging.INFO, json: bool = True, force: bool = False) -> None:
+    """Configure structlog once. Safe to call repeatedly; ``force`` reconfigures
+    (e.g. a CLI command lowering verbosity after modules configured defaults)."""
     global _configured
-    if _configured:
+    if _configured and not force:
         return
     processors: list[Any] = [
         structlog.contextvars.merge_contextvars,

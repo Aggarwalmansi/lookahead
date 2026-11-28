@@ -181,3 +181,92 @@ Tests: 352 passed; coverage 97.29% (`make check`).
 - The whole-file `ltf validate` loads all sessions; peak RSS of the ingest +
   validate run was 2.8 GB. Make validation stream before larger samples.
 - Local Claude Code data: only 5 sessions in the splits.
+
+## Day 4 — 2026-11-29: profiler + HTML report
+
+### Done
+
+- `lookahead.profile`:
+  - `decompose`: a priority sweep line over model, tool, permission and
+    prompt intervals.
+  - `critical_path`: the step DAG and its longest path.
+  - `amdahl`: hideable time and the ceiling.
+  - `tools`: quantiles, a log-normal maximum-likelihood fit and its KS D.
+  - `repeats`: repeat reads with no write in between, and test runs after
+    edits.
+  - `report`: the `ProfileReport` model, ranked opportunities and share
+    text.
+- `ui/html_report.py`, `ui/svg.py` and `ui/templates/report.html.j2`: one
+  offline HTML file with inline SVG, no JavaScript and no external URLs.
+- CLI `lookahead profile` and `lookahead report`.
+- Exact-timing fixtures in `tests/fixtures/ltf/` with hand-worked
+  decompositions, plus a property test of the sweep against an
+  interval-union reference.
+- ADR 0014; CORRECTIONS 16–19.
+
+### Acceptance criteria
+
+| Criterion | Result | Evidence |
+| --- | --- | --- |
+| Decomposition invariant on exact fixtures | PASS: all 5 exact sessions sum to `T_wall` within 1 ms; 3 hand-built timelines match hand-computed components exactly | `tests/unit/test_decompose.py` (`test_decomposition_invariant_on_exact_fixtures`, `test_seq_by_hand`, `test_par_parallel_union_and_permission`, `test_overlap_llm_has_priority_and_missing_counted`); `tests/property/test_decompose_property.py` (sweep = independent union reference, 500 examples under `ci`) |
+| Report renders offline | PASS: no `<script>`, `<link>`, `<iframe>`, external `src`/`href`, `url(http…)` or `@import`; the only URL is the SVG XML namespace; all 9 sections and 3 inline SVGs present; trace strings escaped | `tests/unit/test_profile_report.py::test_report_renders_offline`, `::test_html_escapes_untrusted_strings`; checked visually in a browser (light/dark CSS) |
+| First run under 60 s on fixture | PASS: median 0.477 s, max 0.561 s (fresh process, fixture `~/.claude`) | `tests/unit/test_cli_profile.py::test_first_run_under_60s_on_fixture` (runs on every CI job); `uv run python scripts/measure_first_run.py --runs 3` |
+
+### Numbers measured
+
+First run, `scripts/measure_first_run.py --runs 3`, 2026-11-28T21:24:53Z
+(UTC), Darwin 27.2.0 arm64, Python 3.11.15. Each run is a new
+`python -m lookahead.ui.cli profile` process that ingests, profiles and
+writes `report.html` (`data/results/day4_first_run.json`):
+
+| case | files | MB | sessions | runs | median s | max s | < 60 s |
+|---|---|---|---|---|---|---|---|
+| fixture (3 redacted sessions) | 3 | 2.9 | 3 | 3 | 0.477 | 0.561 | True |
+| 500 sessions (fixtures copied round-robin) | 500 | 477.3 | 500 | 3 | 17.352 | 18.936 | True |
+
+The 500-session row also covers the PRD 6 target (500 sessions in under
+60 s).
+
+Owner's real logs, `uv run lookahead profile --out data/results/day4_local_profile`
+then `lookahead report --from …/profile.json --share`. The sessions are the
+day-1 to day-4 build sessions of this repo plus three others, so the
+numbers describe this build, not a typical user:
+
+- 5 sessions (1 subagent), all `approximate` timing.
+- 122.95 h wall, of which 6.01 h active; 95.1% of wall time was waiting
+  on the user.
+- Of active time, the model took 47.7% and tools 46.9%. Most tool time is
+  long write-effect shell runs (dataset download and ingest, test suites),
+  which are not speculable.
+- Prompt-cache hit rate 98.1%.
+- Amdahl ceiling 1.097× (f = 8.83% of active time). Per session: median
+  1.105×, max 1.153×, across 4 top-level sessions.
+- No session has overhead above 5%. One tool call has no result.
+
+Tests: 411 passed. Coverage is 97% overall and 95–100% on `profile/`.
+`mypy --strict` reports no issues in 34 files.
+
+### Deviations
+
+- The Amdahl ceiling uses active time (wall minus waiting on you), not
+  wall time. Over wall time every real session gives 1.00× (CORRECTIONS 16).
+- `AskUserQuestion` and `ExitPlanMode` count as waiting on you, not as tool
+  stall. They were found by running on real logs (CORRECTIONS 17).
+- Charts are hand-written inline SVG, not matplotlib (CORRECTIONS 18).
+- Spend is not priced until `pricing.yaml` is verified on day 5. Token
+  counts and the cache hit rate are shown (CORRECTIONS 19).
+- The "% waiting on tools" headline is a share of active time, shown next
+  to its share of wall time.
+- Exact-timing data exists only as fixtures. The hooks recorder has not
+  been installed on the owner's machine (it needs the owner's go-ahead).
+
+### Open issues
+
+- Every real session so far has approximate timing, so permission-prompt
+  waits sit inside tool time (PRD 5.1 bias). Exact numbers need
+  `lookahead hooks install`.
+- The local Claude Code sample is small (5 sessions).
+- `HUMAN_TOOLS` is a fixed list. Any new tool that blocks on the user would
+  inflate tool stall until it is added.
+- Opportunity estimates for "pre-run while the model thinks" ignore
+  prediction accuracy. They are ceilings until the day-6 predictor exists.

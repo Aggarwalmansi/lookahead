@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
+from typing import Any
 
 import typer
 
@@ -287,5 +289,157 @@ def hooks_status(project: bool = typer.Option(False, "--project/--user")) -> Non
     typer.echo(f"spool: {st.spool_files} files, {st.spool_bytes} bytes")
 
 
+# ------------------------------------------------------------------ profile
+
+_SINCE_UNITS = {"d": 86400, "h": 3600, "m": 60, "s": 1}
+
+
+def parse_since(text: str) -> float:
+    """``7d`` / ``12h`` / ``30m`` / ``90s`` / ``90`` -> seconds."""
+    m = re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*([dhms]?)\s*", text)
+    if not m:
+        raise ValueError(f"not a duration: {text!r} (use e.g. 7d, 12h, 30m)")
+    return float(m[1]) * _SINCE_UNITS[m[2] or "s"]
+
+
+def encode_project(path: Path) -> str:
+    """Claude Code's project directory name for a working directory: every
+    character outside ``[A-Za-z0-9]`` becomes ``-``."""
+    return re.sub(r"[^A-Za-z0-9]", "-", str(path.expanduser().absolute()))
+
+
+def _print_panel(report: Any, out_html: Path | None) -> None:
+    from rich.console import Console
+    from rich.panel import Panel
+    from rich.table import Table
+
+    from lookahead.ui.html_report import fmt_s
+
+    h = report.headline
+    console = Console()
+    t = Table.grid(padding=(0, 2))
+    t.add_column(style="bold")
+    t.add_column()
+    timing = ", ".join(f"{k} {v}" for k, v in report.inputs.by_timing.items()) or "none"
+    t.add_row("Sessions", f"{report.inputs.sessions} (timing: {timing})")
+    t.add_row("Agent time", f"{fmt_s(h.wall_s)} wall, {fmt_s(h.active_s)} active")
+    t.add_row("Waiting on tools", f"{h.pct_tool_active:.1f}% of active time")
+    t.add_row("Waiting on you", f"{h.pct_human:.1f}% of wall time")
+    t.add_row(
+        "Cache hit rate",
+        f"{100 * h.cache_hit_rate:.1f}%" if h.cache_hit_rate is not None else "unknown",
+    )
+    t.add_row("Spend", "not priced yet (USD/INR need verified prices)")
+    t.add_row(
+        "Amdahl ceiling",
+        f"{h.amdahl.s_max:.2f}x  (even perfect speculation caps your speedup here)",
+    )
+    for i, o in enumerate(report.opportunities[:3], 1):
+        t.add_row(f"Opportunity {i}", f"{o.title} (~{fmt_s(o.seconds)})")
+    for w in report.warnings:
+        t.add_row("Warning", w)
+    console.print(Panel(t, title="Lookahead profile", expand=False))
+    if out_html is not None:
+        console.print(f"Report: {out_html}")
+    console.print(f"Next: {report.next_step}")
+
+
+@app.command()
+def profile(
+    since: str | None = typer.Option(None, "--since", help="Only sessions changed in e.g. 7d."),
+    project: Path | None = typer.Option(None, "--project", help="Only this project's sessions."),
+    projects_dir: Path | None = typer.Option(
+        None, "--projects-dir", help="Default: ~/.claude/projects."
+    ),
+    spool_dir: Path | None = typer.Option(None, "--spool-dir", help="Default: ~/.lookahead/spool."),
+    ltf: list[Path] | None = typer.Option(
+        None, "--ltf", exists=True, dir_okay=False, help="Profile LTF files instead of logs."
+    ),
+    out: Path | None = typer.Option(None, "--out", help="Output dir. Default: ~/.lookahead."),
+    as_json: bool = typer.Option(False, "--json", help="Print the report as JSON."),
+    verbose: bool = typer.Option(False, "--verbose", help="Show ingest log messages."),
+) -> None:
+    """Profile Claude Code sessions (read-only): print a summary, write report.html."""
+    import logging
+    import time
+
+    from lookahead import log
+    from lookahead.ltf.schema import Session
+    from lookahead.paths import claude_home, lookahead_home
+    from lookahead.paths import spool_dir as default_spool
+    from lookahead.profile.report import build_report
+    from lookahead.ui.html_report import write_report
+
+    log.configure(level=logging.INFO if verbose else logging.ERROR, force=True)
+    try:
+        since_s = parse_since(since) if since else None
+    except ValueError as e:
+        raise typer.BadParameter(str(e), param_hint="--since") from e
+    sessions: list[Session] = []
+    if ltf:
+        from lookahead.ltf.io import read_sessions
+
+        for f in ltf:
+            sessions.extend(read_sessions(f))
+        source = "ltf"
+    else:
+        from lookahead.ingest.claude_code_hooks import merge_spool, read_spool
+        from lookahead.ingest.claude_code_logs import ingest_dir
+
+        root = projects_dir or claude_home() / "projects"
+        proj = encode_project(project) if project is not None else None
+        source = "claude_code_project" if proj else "claude_code"
+        cutoff = time.time() - since_s if since_s is not None else None
+        spool = spool_dir or default_spool()
+        for r in ingest_dir(root, cutoff, proj):
+            s = r.session
+            if spool.is_dir():
+                s = merge_spool(s, read_spool(spool, str(s.meta.get("source_session_id", ""))))
+            sessions.append(s)
+    report = build_report(sessions, source=source)
+    out_dir = out or lookahead_home()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "profile.json").write_text(report.model_dump_json(indent=2), encoding="utf-8")
+    html = write_report(report, out_dir / "report.html")
+    if as_json:
+        typer.echo(report.model_dump_json(indent=2))
+    else:
+        _print_panel(report, html)
+
+
+@app.command()
+def report(
+    from_: Path | None = typer.Option(
+        None, "--from", help="profile.json to render. Default: ~/.lookahead/profile.json."
+    ),
+    out: Path | None = typer.Option(None, "--out", help="Default: report.html next to it."),
+    open_: bool = typer.Option(False, "--open", help="Open the report in a browser."),
+    share: bool = typer.Option(False, "--share", help="Print an anonymised text summary."),
+) -> None:
+    """Regenerate the HTML report from the last `lookahead profile` run."""
+    from lookahead.paths import lookahead_home
+    from lookahead.profile.report import ProfileReport, share_text
+    from lookahead.ui.html_report import write_report
+
+    src = from_ or lookahead_home() / "profile.json"
+    if not src.is_file():
+        typer.echo(f"no profile at {src}; run `lookahead profile` first", err=True)
+        raise typer.Exit(code=2)
+    rep = ProfileReport.model_validate_json(src.read_text(encoding="utf-8"))
+    if share:
+        typer.echo(share_text(rep))
+        return
+    html = write_report(rep, out or src.with_name("report.html"))
+    typer.echo(f"Report: {html}")
+    if open_:  # pragma: no cover - opens a browser
+        import webbrowser
+
+        webbrowser.open(html.resolve().as_uri())
+
+
 def main() -> None:
     app()
+
+
+if __name__ == "__main__":
+    main()
