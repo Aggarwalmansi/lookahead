@@ -300,7 +300,7 @@ Tests: 411 passed. Coverage is 97% overall and 95–100% on `profile/`.
 | Usage-level analysis runs on Claude Code fixtures | PASS | `::test_usage_level_runs_on_claude_code_fixtures`; `lookahead cache audit --projects-dir tests/fixtures/claude_code/projects` |
 | Prices verified with dates | PASS: 12 models (8 Anthropic, 2 OpenAI, 2 Google), each with `source_url` and `verified_on: 2026-11-29`; the report shows `2026-11-29+d83e5fc1` | `src/lookahead/cachelens/pricing.yaml`; `::test_prices_match_official_pages` |
 | `make study` builds from scratch | PASS: with `data/ltf/parquet/`, `docs/study/` and the results deleted, `make study` rebuilt everything in 41.0 s wall (38.83 s in the builder, including Parquet compaction); also tested end to end on a miniature data dir in CI | `tests/unit/test_study.py::test_make_study_from_scratch`; `docs/study/study.json` provenance (`git_commit 81eadf6`, `build_s 38.83`) |
-| Alpha installs with pipx | PASS locally: `uv build` produced `lookahead_agent-0.1.0a1` (wheel 118 KB, sdist 593 KB); `uvx pipx install dist/*.whl` into a throwaway PIPX_HOME exposes `lookahead` and `lookahead-hook`; `lookahead version` prints `0.1.0a1`; `profile` and `cache audit` run on the fixtures. **Publishing to TestPyPI and PyPI waits for the owner** (trusted-publisher setup, then the `v0.1.0a1` tag) | `docs/RELEASING.md`; `.github/workflows/release.yml` repeats the pipx check from TestPyPI before PyPI |
+| Alpha installs with pipx | PASS: published by [Release run 46200660983](https://github.com/Aggarwalmansi/lookahead/actions/runs/46200660983) (build → TestPyPI → pipx install from TestPyPI → PyPI, all green) from tag `v0.1.0a1` (`fcdc633`); then `uvx pipx install lookahead-agent==0.1.0a1` from PyPI into a throwaway PIPX_HOME runs `lookahead version` (0.1.0a1) and `profile` on the fixtures. Before that, locally: `uv build` produced `lookahead_agent-0.1.0a1` (wheel 118 KB, sdist 593 KB); `uvx pipx install dist/*.whl` into a throwaway PIPX_HOME exposes `lookahead` and `lookahead-hook`; `lookahead version` prints `0.1.0a1`; `profile` and `cache audit` run on the fixtures. CI on `fcdc633`: [run 46198762206](https://github.com/Aggarwalmansi/lookahead/actions/runs/46198762206), 6/6 green | `docs/RELEASING.md`; `.github/workflows/release.yml` repeats the pipx check from TestPyPI before PyPI |
 
 ### Numbers measured
 
@@ -346,9 +346,9 @@ The study is in `docs/study/study.md`, with all values in
   1-hour TTL (CORRECTIONS 21).
 - F1–F3 and F6 use only the owner's approximate-timing sessions. F3 has no
   simulated dataset ceilings until day 11 (CORRECTIONS 24).
-- The release is prepared and verified locally but **not published**:
-  publishing is public and irreversible, so the tag push waits for the
-  owner.
+- The release was published only after the owner set up the trusted
+  publishers and approved the tag push. It is live at
+  https://pypi.org/project/lookahead-agent/0.1.0a1/.
 
 ### Open issues
 

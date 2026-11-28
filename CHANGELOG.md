@@ -6,7 +6,9 @@ All notable changes to this project. Format follows
 
 ## [Unreleased]
 
-## [0.1.0a1] — 2026-11-29 (day 5, profiler alpha; not yet published)
+## [0.1.0a1] — 2026-11-29 (day 5, profiler alpha)
+
+Published to PyPI as `lookahead-agent` 0.1.0a1.
 
 ### Added
 

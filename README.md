@@ -6,8 +6,8 @@ Lookahead treats a coding agent as a stalling in-order processor: it measures
 where the agent waits, predicts the next tool call, runs safe calls early, and
 commits results only when the agent actually asks for them.
 
-> **Status: pre-alpha (build day 5 of 15).** Nothing here is ready to install
-> yet. The plan and every requirement are in [PRD.md](PRD.md); progress is in
+> **Status: alpha (build day 5 of 15).** Only the read-only profiler is
+> usable: `pipx install lookahead-agent==0.1.0a1`, then `lookahead profile`. The plan and every requirement are in [PRD.md](PRD.md); progress is in
 > [docs/PROGRESS.md](docs/PROGRESS.md).
 
 ## Development
