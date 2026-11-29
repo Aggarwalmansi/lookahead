@@ -122,7 +122,7 @@ def p1_markdown(res: Mapping[str, Any], llm: Mapping[str, Any] | None = None) ->
             lines.append(
                 f"| {name} | {_ci(r['name_top1'])} | {_ci(r['name_top3'])} | "
                 f"{r.get('answered', r['points'])}/{r['points']} | "
-                f"{r.get('latency_ms_p50', float('nan')):.1f} |"
+                + (f"{r['latency_ms_p50']:.1f} |" if "latency_ms_p50" in r else "n/a |")
             )
         lines.append("")
     lines += [

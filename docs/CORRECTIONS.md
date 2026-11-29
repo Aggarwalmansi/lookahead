@@ -187,3 +187,47 @@ Each entry: what the PRD says, what was found, what the code does, date.
     exact-call accuracy. This is a negative result to report (PRD 17.4).
     It is also why the engine's edit → test case (`run_tests` repeats) is
     the main opportunity.
+29. **Isotonic calibration is keyed by agent and candidate rank.** PRD 8.4
+    asks for "isotonic regression on the final candidate probability". A
+    single map fitted on every candidate calibrated the list as a whole,
+    but not its top. On the synthetic corpus, top-candidate ECE stayed at
+    0.22, because at equal raw p the first candidate hits far more often
+    than the fourth. The shipped calibrator keeps one isotonic map per
+    `agent|rank`, rank in {1, 2, 3+}. Keys with fewer than 2,000
+    validation candidates fall back to the per-rank and then the pooled
+    map. Each value is capped at the rank above it, so the order never
+    changes. It is still isotonic regression on the final probability,
+    with a context key (ADR 0017).
+30. **M3 GRU in NumPy, and its ship rule.** The PRD suggests CPU or Kaggle
+    training. M3 is written in NumPy, with BPTT checked by finite
+    differences, so it adds no framework dependency, and it trains in
+    38 s on the M-series CPU. The PRD's "must beat M2 to ship" was fixed
+    before results were read as: name top-1 above M2 with non-overlapping
+    repo-bootstrap CIs. It does not: 0.551 [0.537, 0.564] against
+    0.565 [0.551, 0.578]. So M3 stays in the bundle for comparison and
+    MIX ships.
+31. **ECE confidence intervals reuse the full-sample bins.** Each item
+    keeps the equal-mass bin it has in the full sample, and a repo
+    resample re-weights the per-repo bin sums. The point estimate is exact.
+    Re-binning every resample would cost about 100 s per model and slice
+    over a million candidates, and would make the CI slightly wider.
+32. **LLM drafter: a local 1B model and a second prompt.**
+    - The model is `gemma3:1b` via a local Ollama, not an 8B model on a
+      free hosted tier. That keeps the run free of network egress and
+      keys; the owner chose it on day 7.
+    - The first prompt numbered the history lines. Only 104 of the 500
+      replies contained a valid tool name, giving name top-1 0.030
+      [0.015, 0.047] (`data/results/llm_drafter_prompt_v1.json`). In 6
+      replies inspected by hand, 3 were lists of line numbers
+      (`{"next": [2, 6, 8]}`).
+    - Prompt v2 uses bullets and says "use action names exactly as
+      listed". That fixes the format, not the model's judgement. It is the
+      only prompt change, it was made before seeing v2's results, and both
+      versions are reported.
+33. **Transfer matrix scope.** Rows are M2 plus the argument ranker,
+    trained per source; per-source M1/MIX rows are not included. Columns
+    use at most 400 seeded test sessions per source to bound run time. The
+    owner's column covers all 7 of their sessions, from 4 repos, so its CIs
+    are wide. Open-SWE's Claude Code, mini-swe-agent and OpenCode traces
+    are test-only columns: the scaffold split trains on no single one of
+    them.

@@ -16,6 +16,7 @@ from collections.abc import Sequence
 from lookahead.predict.events import CLASSES, END, Call
 
 HISTORY = 16
+PROMPT_VERSION = 2
 END_LABEL = "end_turn"
 TOOLS: tuple[str, ...] = (*tuple(c for c in CLASSES if c != END), END_LABEL)
 
@@ -25,16 +26,18 @@ def _label(tool: str) -> str:
 
 
 def prompt(history: Sequence[Call], agent: str) -> str:
+    # bullets, not numbers: a 1B model answered with line numbers (CORRECTIONS 32)
     lines = [
-        f"{i + 1}. {_label(c.tool)}" + ("" if c.status == "ok" or c.is_end else f" ({c.status})")
-        for i, c in enumerate(history[-HISTORY:])
+        f"- {_label(c.tool)}" + ("" if c.status == "ok" or c.is_end else f" ({c.status})")
+        for c in history[-HISTORY:]
     ]
     shown = "\n".join(lines) if lines else "(no calls yet)"
     return (
         f"You predict the next action of a coding agent ({agent}).\n"
         f"Possible actions: {', '.join(TOOLS)}.\n"
         f"Most recent actions, oldest first:\n{shown}\n"
-        'Answer with JSON only: {"next": [three most likely next actions, most likely first]}'
+        "Answer with JSON only, using action names exactly as listed above: "
+        '{"next": [three most likely next actions, most likely first]}'
     )
 
 

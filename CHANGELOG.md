@@ -6,6 +6,51 @@ All notable changes to this project. Format follows
 
 ## [Unreleased]
 
+### Added — day 7 (2026-11-29)
+
+- Calibration (`predict.calibrate`):
+  - temperature scaling for M2, M3 and M4;
+  - isotonic (PAV) maps of the final candidate probability, keyed by
+    agent and candidate rank, with fallbacks; capped so the ranker's order
+    is kept.
+  - All of it is fitted on validation repos only.
+- New name models:
+  - M3: a one-layer, 128-unit GRU in NumPy with hand-written BPTT,
+    checked against finite differences (`predict.gru`).
+  - M4: a hashed-history perceptron with 8-bit saturating weights and
+    Jiménez's margin rule, learning online (`predict.perceptron`).
+  - MIX: a Hedge + fixed-share mixture of M1, M2 and M4, with weights per
+    user (`predict.mix`). MIX is now the default model.
+- `evaluate`:
+  - records every returned candidate;
+  - reports ECE and Brier for the top candidate and for all candidates,
+    raw and calibrated;
+  - adds reliability bins.
+  - `run(..., calibrators=)` applies calibration as the runtime does.
+- Bundles also carry M3/M4 weights (`.npy`), temperatures, MIX
+  parameters and calibrators. `Bundle.predictor()` defaults to calibrated
+  MIX, and `Candidate.p_raw` keeps the uncalibrated value.
+- P1–P3 reports (`predict.report`, `ui.svg.bars_ci`, `heatmap_rect`,
+  `reliability`):
+  - `docs/predict/p1.md`, `p2.md`;
+  - `docs/predict/figures/p1_accuracy.svg`, `p2_transfer_{name,exact}.svg`
+    and `p3_reliability_<model>.svg`.
+- `scripts/transfer_matrix.py`: a transfer matrix trained per source, now
+  part of `make predict`.
+- `scripts/llm_drafter.py` and `make llm-baseline`: a gemma3:1b baseline
+  via a local Ollama, on 127.0.0.1 only (`predict.drafter` builds the
+  prompt and parses the answer).
+- Ablations in `make predict`:
+  - M1 history length;
+  - online adaptation on and off for M1, M4 and MIX;
+  - M2 without output features.
+- ADR 0017; CORRECTIONS 29–33.
+
+### Changed — day 7
+
+- `make predict` writes `data/results/predict.json`; day 6 wrote
+  `predict_day6.json`. `SessionState` gains `uid`, and `Call` gains `code`.
+
 ### Added — day 6 (2026-11-29)
 
 - `lookahead.predict`, the next-tool predictor:

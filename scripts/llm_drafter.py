@@ -29,7 +29,7 @@ from typing import Any
 
 import numpy as np
 
-from lookahead.predict.drafter import parse, prompt
+from lookahead.predict.drafter import PROMPT_VERSION, parse, prompt
 from lookahead.predict.evaluate import ModelRecords, Records, run, summarise
 from lookahead.predict.events import CLASSES, Seq, stream_seqs
 from lookahead.predict.report import write_all
@@ -157,11 +157,13 @@ def main() -> None:
         "model": a.model,
         "model_digest": digest,
         "ollama_version": version,
+        "prompt_version": PROMPT_VERSION,
         "points": len(pts),
         "sessions": len(seqs),
         "seed": a.seed,
         "note": (
-            f"{a.model} via local Ollama {version} (digest {digest[:12]}), temperature 0, "
+            f"{a.model} via local Ollama {version} (digest {digest[:12]}), "
+            f"prompt v{PROMPT_VERSION}, temperature 0, "
             f"on {len(pts)} seeded points from {len(seqs)} public test sessions; the prompt holds "
             "the last 16 canonical tools and statuses only. M1/M2/MIX are scored on the same "
             "points. Name accuracy only (the drafter proposes no arguments); a reply with no "

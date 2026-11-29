@@ -432,3 +432,112 @@ All test repos, point estimates with [95% CI]; the full tables are in
   smaller in these datasets than in a fixed `pytest` loop.
 - M1 online updates run over one global stream of test sessions. The
   per-user and per-repo variants are day-7 ablations.
+
+## Day 7 — 2026-11-29: calibration, M3/M4/MIX, transfer, LLM baseline
+
+### Done
+
+- Calibration:
+  - temperatures for M2, M3 and M4;
+  - isotonic maps per agent and candidate rank, capped so the order is
+    kept.
+  - All of it is fitted on 1,505 seeded validation sessions.
+- New models:
+  - M3: a NumPy GRU.
+  - M4: a hashed 8-bit perceptron that learns online.
+  - MIX: a Hedge + fixed-share mixture of M1, M2 and M4, with weights per
+    user. MIX is the shipped, default model.
+- Evaluation now scores every candidate and produces reliability bins and
+  ablations.
+- Outputs:
+  - `docs/predict/p1.md` (P1);
+  - `docs/predict/p2.md` (transfer matrix);
+  - figures P1, P2 (name and exact) and P3 (one reliability diagram per
+    model).
+- `make predict` = `train_predictors.py` + `transfer_matrix.py`.
+  `make llm-baseline` runs gemma3:1b on a local Ollama (127.0.0.1).
+- ADR 0017; CORRECTIONS 29–33.
+
+### Acceptance criteria
+
+| Criterion | Result | Evidence |
+| --- | --- | --- |
+| ECE below 0.05 | PASS. Shipped model (MIX), all 503 test repos, 231,916 points: top-candidate ECE 0.014 [0.011, 0.019] (0.065 raw) and all-candidate ECE 0.004 [0.003, 0.005] (0.017 raw). Every model is below 0.05 on both. Per slice, MIX top-candidate ECE: nebius 0.041, Open-SWE 0.020, owner's Claude Code 0.006. The criterion (MIX, all test repos, both definitions) was fixed before the run. | `docs/predict/p1.md`; `data/results/predict.json` → `acceptance` |
+| P1–P3 figures generated | PASS. `p1_accuracy.svg`, `p2_transfer_name.svg`, `p2_transfer_exact.svg` and `p3_reliability_{M0,M1,M2,M3,M4,MIX}.svg`, all rendered from results files; a test checks that the SVGs parse. | `docs/predict/figures/`; `tests/unit/test_predict_day7.py` |
+
+### Numbers measured
+
+All test repos, [95% CI over repos] (commit `5440366`, bundle `8bb8d21b9143b076`):
+
+| model | name top-1 | exact top-1 | ECE top (cal.) | p99 ms |
+|---|---|---|---|---|
+| M1 | 0.525 [0.513, 0.537] | 0.102 [0.082, 0.123] | 0.015 | 0.478 |
+| M2 | 0.565 [0.551, 0.578] | 0.112 [0.090, 0.135] | 0.013 | 0.834 |
+| M3 GRU | 0.551 [0.537, 0.564] | 0.111 [0.089, 0.133] | 0.013 | 0.465 |
+| M4 perceptron | 0.503 [0.487, 0.519] | 0.107 [0.084, 0.129] | 0.015 | 0.457 |
+| **MIX** | **0.572 [0.556, 0.586]** | **0.116 [0.093, 0.140]** | **0.014** | **0.995** |
+
+- **MIX has the highest point estimates**, but its CIs overlap M2's. On
+  nebius it reaches name top-1 0.695 against M2's 0.674.
+- **M3 does not beat M2**, so it does not ship.
+- **M2 still does not beat M1 on exact calls** with separated CIs. That is
+  the PRD's trigger for shipping MIX.
+- **MIX settings.** Tuned on validation: eta 0.5, alpha 0.01, prior
+  M1 0.038, M2 0.798, M4 0.164.
+- **Calibration lowers Brier score** for MIX: 0.090 → 0.071 for the top
+  candidate.
+- **Ablations** (1,000 test sessions; accuracy only):
+  - M1 history length k = 1, 2, 3, 4: name top-1 0.436, 0.511, 0.524,
+    0.536.
+  - Online updates: M4 0.514 online against 0.430 static. M1 0.536 either
+    way. MIX 0.580 against 0.576, with overlapping CIs.
+  - M2 without output features: 0.563 against 0.577, with overlapping CIs.
+- **Transfer (P2, M2 name top-1).**
+  - In-source: nebius 0.691, Open-SWE SWE-agent 0.494, Open-SWE
+    OpenHands 0.478.
+  - nebius → Open-SWE SWE-agent drops to 0.298, even though it is the same
+    agent family. Open-SWE SWE-agent → nebius gets 0.471.
+  - The pooled model is best or within the CIs of the best on every
+    column except Open-SWE SWE-agent, where the in-source model leads
+    (0.494 against 0.478).
+  - On the owner's Claude Code, the best single source is 0.553 and pooled
+    is 0.554.
+  - Exact-call accuracy barely transfers: off-diagonal at most 0.135, and
+    under 0.01 on the Claude Code column.
+- **LLM drafter** (gemma3:1b, 500 paired points from 250 public test
+  sessions):
+  - Name top-1: 0.234 [0.186, 0.285], against M1 0.524, M2 0.574 and
+    MIX 0.574 on the same points.
+  - Median latency 595 ms per call, against MIX's 0.995 ms p99.
+  - Its top-3 equals its top-1 (0.234), because it seldom returns three
+    distinct valid names.
+  - The first prompt scored 0.030 (CORRECTIONS 32).
+- **Reproducible.** A second `train_predictors.py` run from the committed
+  tree reproduced every result, ablation, calibration and reliability
+  number exactly; only latencies differ. The pipeline took 872 s and
+  peaked at 2.0 GB RSS. The transfer matrix took 485 s and the LLM
+  baseline about 5 min.
+- **Checks.** 464 tests pass, coverage is 96%, and `mypy --strict` is
+  clean.
+
+### Deviations
+
+- Calibration is keyed by agent and rank (CORRECTIONS 29).
+- M3 uses NumPy instead of a framework (CORRECTIONS 30).
+- ECE CIs reuse the full-sample bins (CORRECTIONS 31).
+- The LLM drafter is a local 1B model, run with prompt v2
+  (CORRECTIONS 32).
+- Transfer is reported for M2 only, on sampled columns (CORRECTIONS 33).
+
+### Open issues
+
+- M4's training accuracy stays near 0.50 across epochs (0.499, 0.500,
+  0.500). The 4,096-row hashed table and 8-bit saturation probably cap it.
+  Online learning lifts it to 0.503 on test, but it is the weakest learned
+  model. Day 14 (Verilog) will revisit table size against cell count.
+- On nebius, MIX's top-candidate ECE is 0.041, close to the 0.05 line.
+- The owner's sessions have no validation data of their own: their
+  calibration comes from Open-SWE's Claude Code map. A per-user
+  calibrator from shadow-mode logs is a later step.
+- Exact-call accuracy is still capped by candidate recall (the
+  `args_ceiling` metric, unchanged from day 6).
