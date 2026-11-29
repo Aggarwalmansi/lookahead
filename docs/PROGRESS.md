@@ -361,3 +361,74 @@ The study is in `docs/study/study.md`, with all values in
 - Gemini's implicit-cache TTL is undocumented, so callers must supply it.
 - `pricing.yaml` needs re-verifying before every release. Gemini 4 prices
   change on 2026-12-01.
+
+## Day 6 — 2026-11-29: next-tool predictors + causal evaluation
+
+### Done
+
+- `lookahead.predict`:
+  - M0 (frequency), M1 (interpolated Kneser-Ney, order 4, online) and M2
+    (LightGBM multiclass, 18 features).
+  - Argument candidates from four sources (repeat, output mention, edited
+    file, popular), ranked by LightGBM lambdarank.
+  - `Predictor` runtime with content-addressed bundles.
+  - A causal evaluation harness with repo-bootstrap CIs.
+- `make predict` (`scripts/train_predictors.py`) writes
+  `docs/predict/p1.md` and `data/results/predict_day6.json`.
+- ADR 0016; CORRECTIONS 25–28.
+
+### Acceptance criteria
+
+| Criterion | Result | Evidence |
+| --- | --- | --- |
+| Metrics table on test repos with bootstrap CIs | PASS: 503 test repos, 231,916 prediction points, plus per-source tables and the owner's Claude Code sessions (never trained on); 95% CIs from 1,000 resamples of repos | `docs/predict/p1.md` (commit `67f5f46`, bundle `cb86a99894a2c69e`); `tests/unit/test_predict.py` |
+| Inference p99 under 2 ms | PASS: per-step `predict` (name model + candidates + ranker), 5,000 test points each: M0 0.272 ms, M1 0.575 ms, M2 0.813 ms | `data/results/predict_day6.json` → `latency` |
+
+### Numbers measured
+
+All test repos, point estimates with [95% CI]; the full tables are in
+`docs/predict/p1.md`:
+
+| model | name top-1 | name top-3 | exact top-1 | exact top-3 |
+|---|---|---|---|---|
+| M0 | 0.320 [0.298, 0.342] | 0.622 | 0.055 [0.044, 0.066] | 0.089 |
+| M1 | 0.525 [0.513, 0.537] | 0.835 | 0.102 [0.082, 0.123] | 0.141 |
+| M2 | 0.565 [0.551, 0.578] | 0.867 | 0.112 [0.090, 0.135] | 0.147 |
+
+- **M2 beats M1 on tool name**, with non-overlapping CIs on every dataset
+  source. On exact-call top-1, M2 is ahead but the CIs overlap (0.112
+  against 0.102), so the PRD 8 condition "non-overlapping CIs" is **not**
+  met. As the PRD allows, this is reported honestly, and MIX (day 7) is
+  the model meant to ship.
+- **The exact call is capped by the candidates.** The true call is among
+  the candidates for 46.7% of nebius steps, 8.7% of Open-SWE steps and
+  2.2% of the owner's Claude Code steps. Shell-heavy agents rarely repeat
+  an exact command. On the owner's sessions, exact top-1 is 0.001 for
+  every model, while name top-1 is 0.55.
+- nebius exact top-1: M2 0.304 [0.279, 0.329]; Open-SWE: 0.036.
+- Training: 398,594 M2 rows and 58,626 ranker groups (sampled 35% / 25%
+  of train steps). Fit took 87.9 s; the full `make predict` run took
+  624 s and peaked at 1.7 GB RSS. LightGBM is deterministic, so the run
+  reproduced identical numbers.
+- Tests: 448 passed; coverage 96.56%; `mypy --strict` reports no issues.
+
+### Deviations
+
+- Prediction points are the first event of each step. A hit is a match
+  with any call of that step (ADR 0016).
+- No "fraction of session elapsed" feature, and no candidates that need
+  path text (CORRECTIONS 25).
+- M2 hyperparameters were picked on validation repos under the latency
+  budget (CORRECTIONS 27).
+- LightGBM and numpy are an optional extra (CORRECTIONS 26).
+
+### Open issues
+
+- Probabilities are uncalibrated. Top-candidate ECE is 0.063 for M2 on all
+  test repos and 0.193 on nebius; day 7 fits temperature and isotonic
+  calibration on validation repos.
+- `run_tests` candidate recall is 8% in training. Dataset agents vary
+  their test commands (scripts, flags), so the edit → test opportunity is
+  smaller in these datasets than in a fixed `pytest` loop.
+- M1 online updates run over one global stream of test sessions. The
+  per-user and per-repo variants are day-7 ablations.

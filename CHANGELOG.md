@@ -6,6 +6,28 @@ All notable changes to this project. Format follows
 
 ## [Unreleased]
 
+### Added — day 6 (2026-11-29)
+
+- `lookahead.predict`, the next-tool predictor:
+  - `events`: streaming LTF → per-step call sequences, and hashed-path
+    call signatures.
+  - `features`: causal `SessionState` and the M2 features.
+  - `ngram`: M0 frequency prior and M1 interpolated Kneser-Ney (order 4,
+    online updates).
+  - `gbdt`: M2 LightGBM multiclass and the lambdarank argument ranker.
+  - `args`: candidate generation (repeat, output mention, edited file,
+    popular).
+  - `runtime`: `Predictor.predict/update` and content-addressed bundles.
+  - `train`: two streaming passes and fitting.
+  - `evaluate`: causal replay; name and exact-call top-1/top-3/MRR,
+    exact-call ceiling, coverage and precision at thresholds, ECE, Brier
+    and latency, with 95% CIs from a 1,000-resample bootstrap over repos.
+- `scripts/train_predictors.py` and `make predict` produce
+  `docs/predict/p1.md` and `data/results/predict_day6.json`.
+- Optional extra `lookahead-agent[predict]` (`lightgbm`, MIT; `numpy`).
+  CI installs `libomp` on macOS.
+- ADR 0016; CORRECTIONS 25–28.
+
 ## [0.1.0a1] — 2026-11-29 (day 5, profiler alpha)
 
 Published to PyPI as `lookahead-agent` 0.1.0a1.
