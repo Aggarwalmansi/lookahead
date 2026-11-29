@@ -55,6 +55,12 @@ EXPECTED: dict[str, Effect | str] = {
     "cline:editor": E4,
     "cline:fetch_web_content": E3,
     "cline:run_commands": U,
+    # Lookahead's own built-in tool server (PRD 10.3)
+    **{
+        f"lookahead:{t}": E0
+        for t in ("read_file", "list_dir", "search_text", "git_status", "git_diff", "git_log")
+    },
+    "lookahead:run_tests": E1,
     # MCP filesystem
     **{
         f"filesystem:{t}": E0
@@ -153,7 +159,7 @@ def test_registry_matches_expected_table() -> None:
 
 @pytest.mark.parametrize("entry", REG.entries(), ids=lambda e: e.key)
 def test_entry_has_source(entry: Any) -> None:
-    assert entry.source.startswith(("https://", "tests/fixtures/")), entry.key
+    assert entry.source.startswith(("https://", "tests/fixtures/", "PRD.md")), entry.key
 
 
 def _classify(c: Classifier, key: str, args: object) -> Effect:

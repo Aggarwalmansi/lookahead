@@ -1,4 +1,4 @@
-.PHONY: install lint format typecheck test test-ci check schema clean data study predict llm-baseline effects fuzz
+.PHONY: install lint format typecheck test test-ci check schema clean data study predict llm-baseline effects fuzz engine shadow
 
 install:
 	uv sync
@@ -45,6 +45,12 @@ effects:  # needs `make data` once; effect-class coverage of real traces (~35 s)
 
 fuzz:  # shell-classifier fuzz at 10,000 examples (nightly profile)
 	HYPOTHESIS_PROFILE=nightly uv run pytest -q tests/property/test_shell_fuzz.py
+
+engine:  # engine overhead on this repo (miss and hit paths) -> docs/engine/overhead.md
+	uv run python scripts/engine_overhead.py
+
+shadow:  # needs `make predict`; 50-session shadow replay with real tools (~25 min)
+	uv run python scripts/shadow_replay.py --sessions 50 --steps 40 --think-min 0.2 --think-max 1.0
 
 clean:
 	rm -rf .pytest_cache .mypy_cache .ruff_cache .coverage htmlcov dist build

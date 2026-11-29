@@ -58,12 +58,15 @@ class BudgetMeter:
         self.running = 0
         self.disk_bytes = 0
         self._cpu: deque[tuple[float, float]] = deque()
+        self._cpu_sum = 0.0
 
     def cpu_last_minute(self) -> float:
         now = self.clock.monotonic()
         while self._cpu and self._cpu[0][0] <= now - WINDOW_S:
-            self._cpu.popleft()
-        return sum(s for _, s in self._cpu)
+            self._cpu_sum -= self._cpu.popleft()[1]
+        if not self._cpu:
+            self._cpu_sum = 0.0  # no float drift once the window is empty
+        return max(0.0, self._cpu_sum)
 
     def refusal(self, effect: Effect) -> str | None:
         b = self.budgets
@@ -82,7 +85,9 @@ class BudgetMeter:
         if self.running <= 0:
             raise RuntimeError("finish() without start()")
         self.running -= 1
-        self._cpu.append((self.clock.monotonic(), max(0.0, cpu_seconds)))
+        if cpu_seconds > 0:
+            self._cpu.append((self.clock.monotonic(), cpu_seconds))
+            self._cpu_sum += cpu_seconds
 
     def set_disk(self, nbytes: int) -> None:
         self.disk_bytes = max(0, nbytes)

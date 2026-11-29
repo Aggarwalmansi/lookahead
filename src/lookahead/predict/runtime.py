@@ -231,6 +231,7 @@ class Candidate:
     p_args: float
     sources: tuple[str, ...]
     p_raw: float = -1.0  # before calibration (-1: not calibrated)
+    path: str | None = None  # hash of the primary path argument (lets a runtime concretize it)
 
 
 @dataclass
@@ -266,7 +267,16 @@ def combine(
         tool = CLASSES[i]
         for c, pa in args_for(tool):
             out.append(
-                Candidate(tool, c.tool_raw, c.sig, dist[i] * pa, dist[i], pa, tuple(sorted(c.srcs)))
+                Candidate(
+                    tool,
+                    c.tool_raw,
+                    c.sig,
+                    dist[i] * pa,
+                    dist[i],
+                    pa,
+                    tuple(sorted(c.srcs)),
+                    path=c.path,
+                )
             )
     out.sort(key=lambda c: -c.p)
     return out[:k]

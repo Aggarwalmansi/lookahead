@@ -58,6 +58,17 @@ agents:
     tools: {}
 
 mcp_servers:
+  lookahead:
+    source: PRD.md Section 10.3 (Lookahead's own built-in tool server; implemented in lookahead.engine.executor)
+    packages: ["lookahead-agent"]
+    tools:
+      read_file: {effect: E0}
+      list_dir: {effect: E0}
+      search_text: {effect: E0}
+      git_status: {effect: E0}
+      git_diff: {effect: E0}
+      git_log: {effect: E0}
+      run_tests: {effect: E1}
   filesystem:
     source: https://github.com/modelcontextprotocol/servers/blob/main/src/filesystem/README.md
     packages: ["@modelcontextprotocol/server-filesystem", "mcp-server-filesystem"]
