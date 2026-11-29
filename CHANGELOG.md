@@ -6,6 +6,44 @@ All notable changes to this project. Format follows
 
 ## [Unreleased]
 
+### Added — day 9 (2026-11-29)
+
+- `lookahead.engine`, the speculation engine (PRD 9):
+  - `engine`: a synchronous per-call state machine (hit, partial hit or
+    miss; fences; admission; begin and finish; shadow comparisons).
+  - `aio.Runner`: an asyncio runner with worker threads and the watcher.
+  - `buffer`: the speculative result buffer (legal transitions only, 16
+    entries / 64 MB, 30 s TTL for E2).
+  - `ev_gate`: the PRD 9.3 formula.
+  - `select`: an exact knapsack up to 12 candidates, greedy beyond.
+  - `scheduler`: EV priority with aging, per-upstream limits, and a token
+    bucket with a speculative reserve.
+  - `arc`: ARC, LRU and LFU caches, byte-bounded.
+- Coherence:
+  - `coherence`: stamps for files, directories, trees and E1 content; the
+    commit snoop; and the racy-timestamp rule, which defers speculation
+    while mtimes are too recent to trust.
+  - `merkle`: an incremental tree.
+  - `watcher`: generation counters from watchdog.
+- `sandbox`: a warm copy of the git-listed files, symlinked venvs and
+  `node_modules`, a content root of the copied bytes, and limits on runs.
+- `executor`: the 7 built-in tools of PRD 10.3, registered as the
+  `lookahead` server in the effect registry.
+- `predictor.BundleSource`: the day-7 MIX predictor as the engine's
+  candidate source. `predict.runtime.Candidate` gains a `path` field.
+- Scripts:
+  - `make engine`: miss and hit overhead;
+  - `make shadow`: a 50-session shadow replay with real tools.
+- Tests:
+  - the coherence property test, against a non-speculative oracle, with a
+    check that it catches broken coherence;
+  - the SRB state machine;
+  - engine flows and parts;
+  - integration tests with real git and pytest;
+  - a perf test of the miss path.
+- Dependency: `watchdog` (Apache-2.0).
+- ADRs 0004, 0006, 0007, 0010 and 0019; CORRECTIONS 38–42.
+
 ### Added — day 8 (2026-11-29)
 
 - `lookahead.effects`, the tool effect model and speculation safety

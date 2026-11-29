@@ -268,3 +268,39 @@ Each entry: what the PRD says, what was found, what the code does, date.
     `GIT_OPTIONAL_LOCKS=0`, which `effects.shell.SPECULATIVE_ENV` sets.
     The engine must run speculative shell commands with that environment,
     and `tests/property/test_shell_fuzz.py` pins the behaviour.
+38. **Stat stamps alone are not enough (racy timestamps).** PRD 7.3 stamps
+    each path with `(mtime_ns, size, inode, generation)` and trusts it at
+    commit.
+    - **The problem.** mtimes are coarse: Linux uses a jiffy-granular
+      clock, HFS+ whole seconds. So a same-size rewrite within one tick
+      leaves the stamp unchanged.
+    - **The evidence.** The day-9 property test serves a stale read when
+      the extra rule below is removed.
+    - **The fix.** git's racy-clean rule: a stat stamp is used only when
+      every stamped mtime is at least G (default 50 ms) older than the
+      stamping time, and the engine defers the speculation until then.
+      E1 is validated by content, not stat (ADR 0004).
+39. **What the "Merkle tree over tracked files" covers.**
+    - **E1** is stamped by the content root of exactly the bytes copied to
+      the sandbox: the files `git ls-files -co --exclude-standard` lists.
+      That is PRD 9.7's "tracked plus untracked-but-unignored", not
+      tracked files only.
+    - **Tree stamps** for `search_text` and git reads skip `.git/objects`
+      and the directories git ignores. `rg` and git never read them.
+      Walking `.venv` would cost 400 ms per stamp on this repo, against
+      12 ms without it.
+40. **A symlinked venv or `node_modules` is stamped by listings.** The
+    sandbox symlinks these directories rather than copying them. E1
+    stamps include the listings of `bin`, `lib` and `site-packages`, or
+    the top of `node_modules`. Installs and upgrades change those
+    listings; hand edits inside an installed package do not (ADR 0004).
+41. **Test output equivalence.** PRD 7.3 assumes deterministic tools.
+    `pytest` output contains durations and random seeds, and a sandbox
+    run prints the sandbox path. Paths are rewritten to the repo before
+    serving. Shadow mode compares `run_tests` output after masking
+    durations, seeds and the sandbox root (`normalize_test_output`); all
+    other tools are compared byte-for-byte.
+42. **Failed results are results.** A failing test run, or a read of a
+    missing file, is a deterministic function of the read-set. Squashing
+    such results (the first version did) dropped every failing test run
+    from speculation. Only a crash of the tool itself squashes.

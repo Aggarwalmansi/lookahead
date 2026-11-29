@@ -627,3 +627,83 @@ All test repos, [95% CI over repos] (commit `5440366`, bundle `8bb8d21b9143b076`
   writes only.
 - **Owner's sessions get little benefit.** Few of their commands are on the
   allowlist, so only 4.5% of their shell calls are E0.
+
+## Day 9 — 2026-11-29: speculation engine
+
+### Done
+
+- `lookahead.engine`:
+  - the per-call loop (`engine`) and its asyncio runner (`aio`);
+  - the speculative result buffer (`buffer`);
+  - the EV gate (`ev_gate`) and knapsack selection (`select`);
+  - the scheduler and token bucket (`scheduler`);
+  - ARC, LRU and LFU caches (`arc`);
+  - coherence (`coherence`, `merkle`, `watcher`);
+  - the E1 sandbox (`sandbox`) and the built-in tools (`executor`);
+  - the adapter to the day-7 predictor (`predictor`);
+  - metrics and shadow mode.
+- `make engine` and `make shadow`.
+- ADRs 0004, 0006, 0007, 0010 and 0019; CORRECTIONS 38–42.
+
+### Acceptance criteria
+
+| Criterion | Result | Evidence |
+| --- | --- | --- |
+| Property tests: zero stale results over 10,000 interleavings | PASS. `test_no_stale_result_is_ever_served`: 10,000 examples (nightly profile), each a sequence of 20–80 operations, all served results equal to a non-speculative execution. The operations are agent reads, listings, searches, git status and test runs; agent writes and unknown writes; external edits in the same 10 ms tick and of the same size, including ABA; watcher events that arrive late or never; speculative start/read/finish at random points; and turn ends. 55% of interleavings served at least one result. The shadow-mode variant (10,000 examples) found zero mismatches, and the SRB state machine had no illegal transition. The oracle is shown to bite: with the racy-timestamp rule or the commit snoop removed, Hypothesis finds a stale serve. | `tests/property/test_engine_coherence.py`, `tests/property/test_buffer_sm.py` |
+| Miss-path overhead under 1 ms p99 | PASS. 0.184 ms p50, 0.256 ms p99 over 10,000 misses on this repo: real file system, 5 candidates admitted per result, predictor inference and tool execution excluded. A hit (lookup plus commit snoop of a file read) costs 0.032 ms p99. | `docs/engine/overhead.md`; `tests/perf/test_engine_overhead.py` |
+| Shadow mode: zero mismatches over a 50-session replay (PRD 9.8) | PASS. 50 sessions × 40 steps with real tools, sandbox, watcher and the calibrated MIX predictor: 1,955 real calls, 1,508 speculations, 479 would-be hits compared with the real results, 0 mismatches. The agent and repo are synthetic. | `docs/engine/shadow.md`; `scripts/shadow_replay.py` |
+
+### Numbers measured
+
+- **Shadow replay** (1,635 s wall):
+  - 1,614 of the 1,955 real calls were eligible;
+  - comparisons by tool: `read_file` 214, `git_diff` 162, `git_status`
+    100, `list_dir` 2, `run_tests` 1;
+  - squashes by reason: fence 459, watcher 161, deferred (racy) 50,
+    changed during run 20, not started in time (shadow) 12;
+  - 201.6 CPU-seconds wasted.
+- **Sandbox** on this repo: first sync 75 ms, incremental 22 ms. Its
+  content root equals the repo's content index.
+- **Tree stamps.** A whole-tree stamp takes 12 ms with ignored
+  directories skipped, against 400 ms when `.venv` is walked.
+- **Tests.** 813 passed and 1 failed in the full run before the shadow fix
+  below; all engine tests pass after it. Coverage is 95% overall and 94%
+  for `engine.engine`.
+
+### Deviations
+
+- **The racy-timestamp rule** (git's racy-clean) is added to PRD 7.3's
+  stat stamps, and E1 is validated by content root (CORRECTIONS 38–39).
+- **Tree stamps skip directories git ignores.** Linked venv and
+  `node_modules` directories are covered by their listings
+  (CORRECTIONS 39–40).
+- **`run_tests` equivalence** masks durations, seeds and the sandbox path
+  (CORRECTIONS 41). Failed tool results are kept as valid results
+  (CORRECTIONS 42).
+- **Bugs found today by the tests:**
+  - The ARC cache counted bytes in O(n), which made the miss path 7.7 ms
+    at p99. It is now incremental.
+  - The CPU budget was summed in O(n) per check. It now keeps a running
+    sum.
+  - Shadow mode compared jobs that had not started before the real call,
+    so a later edit produced a false mismatch. Only in-flight jobs are
+    compared now. The replay was rerun on the fixed commit.
+- **The agent in the replay is scripted.** No real coding agent runs
+  through the engine until day 10's gateway.
+
+### Open issues
+
+- **E1 almost never pays off in the replay** (1 `run_tests` comparison).
+  The scripted agent runs tests right after each edit. The test
+  speculation proposed after an edit is fenced by the next edit, or is
+  still running when the real call comes. Lead time matters: think time
+  was 0.2–1.0 s here, while real model steps are longer.
+- **Waste is high.** 1,460 speculations finished for 479 useful ones. The
+  EV gate's latency priors and the CPU price are configured assumptions,
+  not fitted values.
+- **ARC's advantage is shown only on a synthetic scan pattern.** The
+  trace ablation is day 11.
+- **Residual coherence assumptions** (ADR 0004):
+  - the file-system and wall clocks agree within G = 50 ms;
+  - hand edits inside a linked venv are not seen;
+  - a `.gitignore` change arriving through a lagging watcher event.
