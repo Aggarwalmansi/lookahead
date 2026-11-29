@@ -29,6 +29,12 @@ dependencies = [
     "pyyaml>=6.0",
 ]
 
+[project.optional-dependencies]
+# Predictor training/evaluation (day 6). Licences: lightgbm (MIT), numpy (BSD-3-Clause
+# with bundled 0BSD/MIT/Zlib/CC0 parts), scipy (BSD-3-Clause), narwhals (MIT).
+# macOS needs OpenMP: `brew install libomp`.
+predict = ["lightgbm>=4.5", "numpy>=2.0"]
+
 [project.urls]
 Repository = "https://github.com/Aggarwalmansi/lookahead"
 
@@ -48,6 +54,8 @@ dev = [
     "mypy>=1.11",
     "pre-commit>=3.7",
     "types-pyyaml>=6.0",
+    "lightgbm>=4.5",
+    "numpy>=2.0",
 ]
 
 [build-system]
@@ -84,7 +92,7 @@ files = ["src/lookahead"]
 
 [[tool.mypy.overrides]]
 # pyarrow ships no type information; its calls are covered by tests.
-module = ["pyarrow", "pyarrow.*"]
+module = ["pyarrow", "pyarrow.*", "lightgbm", "lightgbm.*"]
 ignore_missing_imports = true
 
 [tool.pydantic-mypy]

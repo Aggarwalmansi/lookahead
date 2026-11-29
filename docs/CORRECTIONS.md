@@ -144,3 +144,46 @@ Each entry: what the PRD says, what was found, what the code does, date.
     latency models. Figures are hand-written SVG (CORRECTIONS 18). F4
     reports plug-in entropy, which is biased low for sparse contexts; the
     Miller-Madow values are in `docs/study/study.json`.
+
+## 2026-11-29 (day 6)
+
+25. **Predictor inputs that cannot exist offline.** Some PRD 8.2 and 8.3
+    inputs need information a causal model or a content-free trace cannot
+    have:
+    - "Fraction of session elapsed" needs the session's end time, which a
+      causal model does not have, so it is dropped.
+    - Two candidate sources need path text, which LTF stores only as
+      hashes: `list_dir` parents of mentioned paths, and files imported by
+      the last-read file. They are left for the runtime.
+    - The ranker cannot use path depth or extension, for the same reason.
+
+    Prediction points are the first event of each step (ADR 0016).
+26. **LightGBM packaging.** `lightgbm` and `numpy` are an optional extra,
+    `lookahead-agent[predict]`, and are in the dev group, so the profiler
+    install stays small. LightGBM's macOS wheel links Homebrew's `libomp`,
+    so CI runs `brew install libomp` on macOS. numpy's licence expression
+    includes bundled Zlib and CC0 parts alongside BSD-3-Clause, MIT and
+    0BSD. Both are more permissive than MIT, and the PRD's own stack
+    (LightGBM, scikit-learn) requires numpy, so it is accepted.
+27. **M2 hyperparameters chosen on validation repos.** The first M2 (learning
+    rate 0.1, 63 leaves, 50 rows per leaf) stopped improving on validation
+    after 20 rounds, at multi-log-loss 1.243. Of four settings tried, the
+    validation-best was learning rate 0.05, 31 leaves, 200 rows per leaf
+    and L2 regularisation 10: 534 rounds, log-loss 1.110, top-1 0.599
+    against 0.589. But its 534 × 22 trees put `predict` at p99 2.09 ms,
+    over the 2 ms budget, and latency is a hard requirement. The shipped
+    setting is the best one under that budget: learning rate 0.05, 63
+    leaves, 200 rows per leaf, `cat_smooth` 50, `max_cat_to_onehot` 32.
+    It ran 146 rounds on validation, with log-loss 1.116 and top-1 0.598.
+    Test repos were not used to choose. A categorical-code
+    bug (`-1` for "no previous call") was fixed at the same time. The run
+    log is kept in `data/results/predict_day6.log`.
+28. **Exact-call ceiling.** Before reading exact-call accuracy, note how
+    often the true call is among the candidates at all (`args_ceiling` in
+    P1). On validation repos this is 53.8% for nebius SWE-agent, 8.5% for
+    Open-SWE and 2.1% for the owner's Claude Code sessions: only 35 of
+    1,059 next calls there repeated an earlier call. Shell-heavy agents
+    rarely repeat exact commands, so history-based candidates cap
+    exact-call accuracy. This is a negative result to report (PRD 17.4).
+    It is also why the engine's edit → test case (`run_tests` repeats) is
+    the main opportunity.

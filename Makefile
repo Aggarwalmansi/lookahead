@@ -1,4 +1,4 @@
-.PHONY: install lint format typecheck test test-ci check schema clean data study
+.PHONY: install lint format typecheck test test-ci check schema clean data study predict
 
 install:
 	uv sync
@@ -32,6 +32,9 @@ data:  # network: downloads ~700 MB of public trajectories (pinned revisions)
 study:  # needs `make data` once; refreshes the local Claude Code LTF (read-only)
 	uv run lookahead ingest claude-code --out data/ltf/claude_code.ltf.jsonl
 	uv run python scripts/build_study.py
+
+predict:  # needs `make data` once; trains M0/M1/M2 + ranker, evaluates on test repos
+	uv run python scripts/train_predictors.py
 
 clean:
 	rm -rf .pytest_cache .mypy_cache .ruff_cache .coverage htmlcov dist build

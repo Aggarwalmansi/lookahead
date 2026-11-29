@@ -6,7 +6,7 @@ Lookahead treats a coding agent as a stalling in-order processor: it measures
 where the agent waits, predicts the next tool call, runs safe calls early, and
 commits results only when the agent actually asks for them.
 
-> **Status: alpha (build day 5 of 15).** Only the read-only profiler is
+> **Status: alpha (build day 6 of 15).** Only the read-only profiler is
 > usable: `pipx install lookahead-agent==0.1.0a1`, then `lookahead profile`. The plan and every requirement are in [PRD.md](PRD.md); progress is in
 > [docs/PROGRESS.md](docs/PROGRESS.md).
 
@@ -23,6 +23,7 @@ uv run lookahead hooks install --dry-run # preview the exact-timing recorder
 uv run python scripts/download_datasets.py --sample 20000 --seed 0  # public datasets -> data/raw/
 uv run python scripts/ingest_datasets.py # LTF + repo-level splits -> data/ltf/, data/splits/
 make study                               # measurement study -> docs/study/study.md (needs `make data` once)
+make predict                             # next-tool predictors + causal evaluation -> docs/predict/p1.md
 ```
 
 The measurement study (data, time breakdown, tool latency, Amdahl ceiling,

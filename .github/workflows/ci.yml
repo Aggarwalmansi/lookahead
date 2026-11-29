@@ -21,6 +21,9 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
+      - name: OpenMP for LightGBM (macOS)
+        if: runner.os == 'macOS'
+        run: brew install libomp
       - name: Install
         run: uv sync --locked --python ${{ matrix.python }}
       - name: Lint
