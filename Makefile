@@ -18,7 +18,7 @@ test:
 	uv run pytest -q --cov=lookahead --cov-report=term-missing --cov-fail-under=85
 
 test-ci:
-	HYPOTHESIS_PROFILE=ci uv run pytest -q --cov=lookahead --cov-report=term --cov-fail-under=85
+	HYPOTHESIS_PROFILE=ci uv run pytest -q -m "not perf" --cov=lookahead --cov-report=term --cov-fail-under=85
 
 check: lint typecheck test
 

@@ -707,3 +707,9 @@ All test repos, [95% CI over repos] (commit `5440366`, bundle `8bb8d21b9143b076`
   - the file-system and wall clocks agree within G = 50 ms;
   - hand edits inside a linked venv are not seen;
   - a `.gitignore` change arriving through a lagging watcher event.
+- **Perf checks moved to nightly.** CI run 46272822522: the miss-path
+  perf test measured 2.426 ms p99 on the shared `macos-latest` runner (py3.12),
+  against 0.256 ms locally; the other 813 tests passed. Push CI now skips
+  `-m perf`, and the nightly workflow runs it (PRD 16.3 puts perf
+  benchmarks in the nightly job). The acceptance number is the one in
+  `docs/engine/overhead.md`, measured on the build machine.

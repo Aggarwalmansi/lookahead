@@ -19,3 +19,5 @@ jobs:
         env:
           HYPOTHESIS_PROFILE: nightly
         run: uv run pytest -q tests/property
+      - name: Perf budgets (shared runners are noisy; the reported numbers come from scripts/)
+        run: uv run pytest -q -m perf tests/perf
