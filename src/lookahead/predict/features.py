@@ -21,6 +21,7 @@ end time, which no causal predictor knows (CORRECTIONS 25).
 
 from __future__ import annotations
 
+import itertools
 from collections import Counter
 from dataclasses import dataclass, field
 
@@ -54,11 +55,14 @@ FEATURE_NAMES: tuple[str, ...] = (
 )
 CATEGORICAL: tuple[int, ...] = (0, 1, 2, 3, 4, 14)
 BOS_CODE = len(CLASS_INDEX)  # one past the last class
+_UIDS = itertools.count(1)
 
 
 @dataclass
 class SessionState:
     agent_code: int = 0
+    #: unique per state object; keys per-point caches of the name models
+    uid: int = field(default_factory=lambda: next(_UIDS))
     calls: list[Call] = field(default_factory=list)
     tokens: list[str] = field(default_factory=list)
     files_read: set[str] = field(default_factory=set)

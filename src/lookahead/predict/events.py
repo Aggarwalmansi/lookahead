@@ -37,6 +37,10 @@ CLASS_INDEX: dict[str, int] = {c: i for i, c in enumerate(CLASSES)}
 #: generated without them (``read the whole file``).
 REGION_FIELDS = frozenset({"line", "offset", "limit", "view_range", "range", "start_line"})
 MAX_MENTIONS = 32
+#: Event codes for the sequence models (M3, M4): ``2 * tool + (status != ok)``,
+#: plus one begin-of-session code.
+N_EVENT_CODES = 2 * len(CLASSES)
+BOS_EVENT = N_EVENT_CODES
 
 
 @dataclass(slots=True)
@@ -56,6 +60,11 @@ class Call:
     @property
     def is_end(self) -> bool:
         return self.tool == END
+
+    @property
+    def code(self) -> int:
+        """Event code: tool class and an error bit (M3/M4 input)."""
+        return 2 * CLASS_INDEX[self.tool] + (self.status != "ok")
 
 
 @dataclass(slots=True)

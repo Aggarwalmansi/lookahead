@@ -9,26 +9,36 @@ memory:
 * :func:`second_pass` builds sampled M2 rows and argument-ranker groups for
   the train and validation splits, causally (features from the prefix only).
 
+Day 7 adds :func:`fit_m4` (perceptron), :func:`fit_m3` (GRU), temperature
+scaling (:func:`m2_temperature`, and inside the M3/M4 fits),
+:func:`expert_dists` + :func:`~lookahead.predict.mix.tune` for MIX, and
+:func:`fit_calibrators` (isotonic, from a validation replay).
+
 Only ``train`` repos are used for fitting; ``validation`` repos for early
-stopping (and day-7 calibration); ``test`` repos only by the evaluation.
+stopping, temperatures, MIX parameters and isotonic calibration; ``test``
+repos only by the evaluation.
 """
 
 from __future__ import annotations
 
 import random
 from collections import Counter
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
 
+from lookahead.predict import gru as gru_mod
 from lookahead.predict.args import Popular, candidates, labels, popular_from_counts, rank_features
-from lookahead.predict.events import CLASS_INDEX, Seq
+from lookahead.predict.calibrate import Calibrator, fit_temperature
+from lookahead.predict.events import BOS_EVENT, CLASS_INDEX, Seq
 from lookahead.predict.features import SessionState
 from lookahead.predict.gbdt import ArgRanker, NameGBDT
+from lookahead.predict.gru import GRU
 from lookahead.predict.ngram import FrequencyModel, KneserNey
-from lookahead.predict.runtime import ArgsModel
+from lookahead.predict.perceptron import Perceptron
+from lookahead.predict.runtime import M4, ArgsModel, NameModel, m4_inputs
 
 SplitOf = Callable[[Seq], str | None]
 
@@ -36,6 +46,8 @@ SplitOf = Callable[[Seq], str | None]
 @dataclass
 class FirstPass:
     train_tokens: list[list[str]] = field(default_factory=list)
+    #: (event codes, agent) per training session, for M3/M4
+    train_codes: list[tuple[bytes, str]] = field(default_factory=list)
     pop_counts: dict[tuple[str, str], Counter[str]] = field(default_factory=dict)
     pop_examples: dict[str, tuple[str, dict[str, Any]]] = field(default_factory=dict)
     agents: Counter[str] = field(default_factory=Counter)
@@ -50,16 +62,24 @@ class FirstPass:
         return {a: i + 1 for i, (a, _) in enumerate(sorted(self.agents.items()))}
 
 
-def first_pass(seqs: Iterable[Seq], split_of: SplitOf, keep: set[str]) -> FirstPass:
+def first_pass(
+    seqs: Iterable[Seq],
+    split_of: SplitOf,
+    keep: set[str],
+    keep_filter: Callable[[Seq, str], bool] | None = None,
+) -> FirstPass:
+    """``keep``: splits whose sequences are kept in memory (optionally only
+    those passing ``keep_filter(seq, split)``)."""
     fp = FirstPass()
     for s in seqs:
         split = split_of(s)
         fp.sessions_by_split[str(split)] += 1
-        if split in keep:
+        if split in keep and (keep_filter is None or keep_filter(s, split)):
             fp.kept.append(s)
         if split != "train":
             continue
         fp.train_tokens.append([c.tool for c in s.events])
+        fp.train_codes.append((bytes(c.code for c in s.events), s.agent))
         fp.agents[s.agent] += 1
         for c in s.events:
             if c.is_end:
@@ -143,3 +163,123 @@ def fit_all(fp: FirstPass, rows: dict[str, Rows], seed: int, order: int = 4) -> 
     recall = {t: tr.groups_covered[t] / n for t, n in tr.groups_total.items() if n}
     args = ArgsModel(ranker, fp.popular(), recall, fp.agent_codes())
     return Trained(m0, m1, m2, ranker, args)
+
+
+# -- day 7: M3, M4, temperatures, MIX, calibration ------------------------------------------
+
+
+def code_sessions(
+    codes: Iterable[tuple[bytes, str]], agent_codes: dict[str, int]
+) -> list[tuple[bytes, int]]:
+    return [(c, agent_codes.get(a, 0)) for c, a in codes]
+
+
+def seq_codes(seqs: Iterable[Seq], agent_codes: dict[str, int]) -> list[tuple[bytes, int]]:
+    return [(bytes(c.code for c in s.events), agent_codes.get(s.agent, 0)) for s in seqs]
+
+
+def _points(seqs: Iterable[Seq], agent_codes: dict[str, int]) -> Iterable[tuple[SessionState, Any]]:
+    """``(state before the point, true first event)``; the caller must feed
+    the step's events to ``state.update`` through the yielded callback."""
+    for s in sorted(seqs, key=lambda q: q.session_id):
+        state = SessionState(agent_code=agent_codes.get(s.agent, 0))
+        for i, step in s.targets():
+            yield state, (s.events[i], step)
+
+
+def fit_m4(
+    fp: FirstPass,
+    agent_codes: dict[str, int],
+    val: list[Seq],
+    seed: int,
+    epochs: int = 3,
+) -> tuple[Perceptron, list[float]]:
+    """Perceptron on training sessions; ``T`` fitted on validation points
+    (replayed online, as deployed)."""
+    m4 = Perceptron.empty()
+    acc = m4.fit(code_sessions(fp.train_codes, agent_codes), epochs=epochs, seed=seed)
+    probe = M4(_copy_perceptron(m4))
+    z, y = [], []
+    for state, (first, step) in _points(val, agent_codes):
+        z.append(probe.model.scores(m4_inputs(state, m4.bits)).astype(np.float64))
+        y.append(CLASS_INDEX[first.tool])
+        for c in step:
+            probe.observe(state, c)
+            state.update(c)
+    m4.temperature = fit_temperature(np.asarray(z), np.asarray(y))
+    return m4, acc
+
+
+def _copy_perceptron(m: Perceptron) -> Perceptron:
+    return Perceptron(m.w.copy(), m.bias.copy(), m.bits, m.temperature)
+
+
+def fit_m3(
+    fp: FirstPass,
+    agent_codes: dict[str, int],
+    val: list[Seq],
+    seed: int,
+    log: Callable[[str], None] | None = None,
+    **kw: Any,
+) -> tuple[GRU, list[dict[str, float]]]:
+    """GRU with early stopping on validation sessions; ``T`` fitted on the
+    validation prediction points."""
+    n_agents = max(agent_codes.values(), default=0) + 1
+    train = code_sessions(fp.train_codes, agent_codes)
+    val_codes = seq_codes(val, agent_codes)
+    model, hist = gru_mod.fit(train, val_codes, n_agents, seed=seed, log=log, **kw)
+    z, y = [], []
+    for s in sorted(val, key=lambda q: q.session_id):
+        a = agent_codes.get(s.agent, 0)
+        h = model.step(model.zero_state(), BOS_EVENT, a)
+        n = 0
+        for i, step in s.targets():
+            for c in s.events[n:i]:
+                h = model.step(h, c.code, a)
+            n = i
+            z.append(model.logits(h).astype(np.float64))
+            y.append(CLASS_INDEX[step[0].tool])
+    model.temperature = fit_temperature(np.asarray(z), np.asarray(y))
+    return model, hist
+
+
+def m2_temperature(m2: NameGBDT, rows: Rows, columns: Sequence[int] | None = None) -> float:
+    x = np.asarray(rows.x)
+    if columns is not None:
+        x = x[:, list(columns)]
+    return fit_temperature(m2.raw_batch(x), np.asarray(rows.y))
+
+
+def expert_dists(
+    seqs: list[Seq], experts: Sequence[NameModel], agent_codes: dict[str, int]
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Expert name distributions at every validation point (N x K x V), the
+    true class and the user key, with online experts updated as deployed."""
+    d, y, keys = [], [], []
+    for state, (first, step) in _points(seqs, agent_codes):
+        d.append([e.dist(state) for e in experts])
+        y.append(CLASS_INDEX[first.tool])
+        keys.append(state.agent_code)
+        for c in step:
+            for e in experts:
+                e.observe(state, c)
+            state.update(c)
+    return np.asarray(d), np.asarray(y), np.asarray(keys)
+
+
+def fit_calibrators(rec: Any, min_points: int = 2000) -> dict[str, Calibrator]:
+    """One isotonic calibrator per model from a validation replay
+    (:func:`lookahead.predict.evaluate.run` records, uncalibrated)."""
+    agents = np.asarray(rec.agent)
+    out = {}
+    for name, r in rec.models.items():
+        pts = np.asarray(r.cand_point, dtype=int)
+        ranks = np.ones(len(pts), dtype=int)
+        for j in range(1, len(pts)):  # candidates of a point are stored in rank order
+            if pts[j] == pts[j - 1]:
+                ranks[j] = ranks[j - 1] + 1
+        out[name] = Calibrator.fit(
+            np.asarray(r.cand_p_raw), np.asarray(r.cand_hit), agents[pts].tolist(), ranks,
+            min_points,
+        )  # fmt: skip
+    return out

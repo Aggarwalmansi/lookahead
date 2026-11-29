@@ -259,3 +259,141 @@ def heatmap(labels: Sequence[str], matrix: Sequence[Sequence[float]], title: str
                 f"<title>{escape(labels[i])} -> {escape(labels[j])}: {v:.2f}</title></rect>"
             )
     return _svg(size + 80, size, title, "".join(body))
+
+
+def bars_ci(
+    groups: Sequence[str],
+    series: Mapping[str, Sequence[tuple[float, float, float]]],
+    title: str,
+    y_label: str,
+    width: int = 720,
+    height: int = 300,
+) -> str:
+    """Grouped vertical bars on [0, 1] with 95% CI whiskers; ``series[name][g]``
+    is ``(value, lo, hi)`` for group ``g``."""
+    pad_l, pad_b, pad_t, pad_r = 44, 34, 10, 150
+    pw, ph = width - pad_l - pad_r, height - pad_t - pad_b
+    k = max(len(series), 1)
+    gw = pw / max(len(groups), 1)
+    bw = gw * 0.8 / k
+
+    def py(v: float) -> float:
+        return pad_t + ph * (1 - min(max(v, 0.0), 1.0))
+
+    body = [
+        f'<line class="axis" x1="{pad_l}" y1="{pad_t + ph}" x2="{pad_l + pw}" y2="{pad_t + ph}"/>',
+        f'<line class="axis" x1="{pad_l}" y1="{pad_t}" x2="{pad_l}" y2="{pad_t + ph}"/>',
+        f'<text x="4" y="{pad_t + 10}">1.0</text><text x="4" y="{pad_t + ph}">0</text>',
+        f'<text x="{pad_l + pw / 2}" y="{height - 4}" text-anchor="middle">'
+        f"{escape(y_label)}</text>",
+    ]
+    for t in (0.25, 0.5, 0.75):
+        body.append(
+            f'<line class="grid" x1="{pad_l}" y1="{_fmt(py(t))}" x2="{pad_l + pw}" '
+            f'y2="{_fmt(py(t))}"/>'
+        )
+    for g, lab in enumerate(groups):
+        cx = pad_l + gw * (g + 0.5)
+        body.append(
+            f'<text x="{_fmt(cx)}" y="{pad_t + ph + 14}" text-anchor="middle">{escape(lab)}</text>'
+        )
+        for i, (name, vals) in enumerate(series.items()):
+            if g >= len(vals):
+                continue
+            v, lo, hi = vals[g]
+            x = pad_l + gw * g + gw * 0.1 + i * bw
+            body.append(
+                f'<rect class="s{i % 8}" x="{_fmt(x)}" y="{_fmt(py(v))}" width="{_fmt(bw * 0.9)}" '
+                f'height="{_fmt(py(0) - py(v))}"><title>{escape(name)} {escape(lab)}: {v:.3f} '
+                f"[{lo:.3f}, {hi:.3f}]</title></rect>"
+            )
+            xm = x + bw * 0.45
+            body.append(
+                f'<line class="axis" x1="{_fmt(xm)}" y1="{_fmt(py(lo))}" x2="{_fmt(xm)}" '
+                f'y2="{_fmt(py(hi))}"/>'
+            )
+    body += _legend(list(series), width - pad_r + 16, pad_t + 12)
+    return _svg(width, height, title, "".join(body))
+
+
+def heatmap_rect(
+    rows: Sequence[str],
+    cols: Sequence[str],
+    matrix: Sequence[Sequence[float | None]],
+    title: str,
+    vmax: float = 1.0,
+) -> str:
+    """Rectangular heatmap with the value printed in each cell (``None`` =
+    not measured)."""
+    cw, chh, pad_l, pad_t = 86, 30, 170, 96
+    w = pad_l + cw * len(cols) + 10
+    h = pad_t + chh * len(rows) + 10
+    body = []
+    for j, lab in enumerate(cols):
+        x = pad_l + j * cw + cw / 2
+        body.append(
+            f'<text transform="translate({_fmt(x - 6)},{pad_t - 6}) rotate(-35)">'
+            f"{escape(lab)}</text>"
+        )
+    for i, lab in enumerate(rows):
+        y = pad_t + i * chh
+        body.append(
+            f'<text x="{pad_l - 6}" y="{y + chh / 2 + 4}" text-anchor="end">{escape(lab)}</text>'
+        )
+        for j, v in enumerate(matrix[i]):
+            x = pad_l + j * cw
+            if v is None:
+                body.append(
+                    f'<text x="{_fmt(x + cw / 2)}" y="{y + chh / 2 + 4}" '
+                    f'text-anchor="middle">n/a</text>'
+                )
+                continue
+            op = 0.06 + 0.9 * min(max(v / vmax, 0.0), 1.0)
+            ink = "#ffffff" if op > 0.55 else "#1d2430"
+            body.append(
+                f'<rect x="{x}" y="{y}" width="{cw - 2}" height="{chh - 2}" fill="#3b6fd8" '
+                f'fill-opacity="{_fmt(op)}"><title>{escape(lab)} -> {escape(cols[j])}: '
+                f'{v:.3f}</title></rect><text x="{_fmt(x + cw / 2)}" y="{y + chh / 2 + 4}" '
+                f'text-anchor="middle" style="fill:{ink}">{v:.3f}</text>'
+            )
+    return _svg(w, h, title, "".join(body))
+
+
+def reliability(
+    series: Mapping[str, Sequence[tuple[float, float]]],
+    title: str,
+    width: int = 420,
+    height: int = 400,
+    top: float = 1.0,
+) -> str:
+    """Reliability diagram: ``(mean predicted p, observed frequency)`` per bin
+    for each series, with the diagonal; both axes on [0, ``top``]."""
+    pad_l, pad_b, pad_t, pad_r = 44, 40, 10, 10
+    leg_h = 16 * len(series) + 8
+    ph = height - pad_t - pad_b - leg_h
+    pw = width - pad_l - pad_r
+    side = min(pw, ph)
+
+    def px(v: float) -> float:
+        return pad_l + side * min(max(v / top, 0.0), 1.0)
+
+    def py(v: float) -> float:
+        return pad_t + side * (1 - min(max(v / top, 0.0), 1.0))
+
+    body = [
+        f'<line class="axis" x1="{pad_l}" y1="{pad_t + side}" x2="{pad_l + side}" '
+        f'y2="{pad_t + side}"/>',
+        f'<line class="axis" x1="{pad_l}" y1="{pad_t}" x2="{pad_l}" y2="{pad_t + side}"/>',
+        f'<line class="grid" x1="{px(0)}" y1="{py(0)}" x2="{px(top)}" y2="{py(top)}"/>',
+        f'<text x="4" y="{pad_t + 10}">{top:g}</text><text x="4" y="{pad_t + side}">0</text>',
+        f'<text x="{pad_l + side}" y="{pad_t + side + 14}" text-anchor="end">{top:g}</text>',
+        f'<text x="{pad_l + side / 2}" y="{pad_t + side + 28}" text-anchor="middle">'
+        "predicted probability (bin mean)</text>",
+    ]
+    for i, pts in enumerate(series.values()):
+        poly = " ".join(f"{_fmt(px(x))},{_fmt(py(y))}" for x, y in pts)
+        body.append(f'<polyline class="s{i % 8}" points="{poly}"/>')
+        for x, y in pts:
+            body.append(f'<circle class="s{i % 8}" cx="{_fmt(px(x))}" cy="{_fmt(py(y))}" r="2.5"/>')
+    body += _legend(list(series), pad_l, pad_t + side + 46)
+    return _svg(width, height, title, "".join(body))

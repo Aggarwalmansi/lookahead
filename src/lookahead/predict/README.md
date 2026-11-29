@@ -2,7 +2,9 @@
 
 **Purpose.** PRD Section 8: predict the next tool call as a short list of
 complete calls with probabilities,
-`P(call) = P(tool | history) · P(args | tool, history)`. Design: ADR 0016.
+`P(call) = P(tool | history) · P(args | tool, history)`, calibrated so
+the EV gate can trust it. Design: ADR 0016 (models, candidates,
+evaluation) and ADR 0017 (calibration, M3, M4, MIX, LLM baseline).
 
 ## Public API
 
@@ -11,16 +13,25 @@ complete calls with probabilities,
 | `events` | `stream_seqs(ltf_path) -> Iterator[Seq]`, `seq_from_records`, `Seq.targets()`, `Call`, `CLASSES`, `END`, `signature`, `hash_paths`, `with_path` |
 | `features` | `SessionState` (`update(call)`, `name_features()`), `FEATURE_NAMES` |
 | `ngram` | `FrequencyModel` (M0), `KneserNey` (M1: `fit`, `predict`, `update_seq`) |
-| `gbdt` | `NameGBDT` (M2), `ArgRanker` (LightGBM lambdarank) |
+| `gbdt` | `NameGBDT` (M2; `predict_one(row, temperature)`, `raw_batch`), `ArgRanker` (LightGBM lambdarank) |
+| `gru` | `GRU` (M3: `step`, `logits`, `forward`/`backward`), `fit`, `make_batches` |
+| `perceptron` | `Perceptron` (M4: `fit`, `train_step`, `dist`), `inputs(codes, agent)` |
+| `mix` | `hedge_step`, `HedgeState`, `replay_loss`, `tune` |
+| `calibrate` | `fit_temperature`, `Isotonic` (PAV), `Calibrator` (per agent and rank: `apply`, `to_json`) |
+| `drafter` | `prompt(history, agent)`, `parse(reply)` (LLM baseline; no HTTP here) |
+| `report` | `write_all(docs_dir, results, transfer, llm)`: P1-P3 tables and figures |
 | `args` | `candidates(state, tool, agent, popular)`, `rank_features`, `labels`, `softmax` |
-| `runtime` | `Predictor` (`start`, `predict -> (dist, [Candidate])`, `update`), `M0`/`M1`/`M2` adapters, `ArgsModel`, `save_bundle`, `load_bundle` |
-| `train` | `first_pass`, `second_pass`, `fit_all` |
-| `evaluate` | `run(seqs, models, args) -> Records`, `summarise(records, mask, resamples, seed)`, `ece`, `non_overlapping` |
+| `runtime` | `Predictor` (`start`, `predict -> (dist, [Candidate])`, `update`; optional `calibrator`), adapters `M0`-`M4`, `MIX`, `calibrate`, `ArgsModel`, `save_bundle(..., Extras)`, `load_bundle`, `Bundle.predictor(model="MIX")` |
+| `train` | `first_pass`, `second_pass`, `fit_all`, `fit_m3`, `fit_m4`, `m2_temperature`, `expert_dists`, `fit_calibrators` |
+| `evaluate` | `run(seqs, models, args, calibrators=) -> Records`, `summarise(records, mask, resamples, seed)`, `ece`, `reliability_bins`, `non_overlapping` |
 
-`make predict` runs `scripts/train_predictors.py`, which writes
-`data/results/predict_day6.json`, `docs/predict/p1.md` and a bundle in
-`data/models/<hash>/`. This needs the `predict` extra (`lightgbm`, `numpy`;
-on macOS also `brew install libomp`).
+`make predict` runs `scripts/train_predictors.py` (writes
+`data/results/predict.json`, a bundle in `data/models/<hash>/`,
+`docs/predict/p1.md` and figures P1, P3) and `scripts/transfer_matrix.py`
+(`transfer.json`, `docs/predict/p2.md`, figure P2). `make llm-baseline`
+runs `scripts/llm_drafter.py` against a local Ollama on 127.0.0.1 only.
+This needs the `predict` extra (`lightgbm`, `numpy`; on macOS also
+`brew install libomp`). M3 and M4 need nothing beyond numpy.
 
 ## Invariants
 
@@ -38,4 +49,16 @@ on macOS also `brew install libomp`).
 - Fitting uses only `train` repos and early stopping uses `validation`
   repos; `test` repos and the owner's Claude Code sessions are evaluation
   only.
-- All randomness is seeded (`--seed`); bundles are content-addressed.
+- All randomness is seeded (`--seed`); bundles are content-addressed
+  (M3/M4 weights are `.npy`, whose bytes are deterministic).
+- **Calibration never reorders.** Isotonic maps are monotone and each
+  candidate's calibrated p is capped at the one ranked above, so top-k
+  accuracy is identical with and without calibration (tested).
+  Temperatures, MIX parameters and calibrators are fitted on validation
+  repos only.
+- **Shared experts are fed once.** In evaluation MIX reads the stand-alone
+  M1/M2/M4 objects (`shared=True`); per-point memos keyed by
+  `(state.uid, len(calls))` make that equal to a MIX with its own copies
+  (tested).
+- **M4 is hardware-shaped.** Integer weights saturate in [-128, 127];
+  inputs are a fixed multiplicative hash of event codes and the agent.

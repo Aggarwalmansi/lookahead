@@ -72,13 +72,18 @@ class NameGBDT(_Booster):
         y_val: np.ndarray,
         seed: int,
         rounds: int = 1000,
+        columns: Sequence[int] | None = None,
     ) -> NameGBDT:
+        """Fit on all features, or on ``columns`` only (ablations)."""
         params = {**M2_PARAMS, "seed": seed}
+        cols = list(columns) if columns is not None else list(range(len(FEATURE_NAMES)))
+        if columns is not None:
+            x, x_val = x[:, cols], x_val[:, cols]
         train = lgb.Dataset(
             x,
             y,
-            feature_name=list(FEATURE_NAMES),
-            categorical_feature=list(CATEGORICAL),
+            feature_name=[FEATURE_NAMES[i] for i in cols],
+            categorical_feature=[cols.index(i) for i in CATEGORICAL if i in cols],
             free_raw_data=False,
         )
         val = lgb.Dataset(x_val, y_val, reference=train)
@@ -99,9 +104,20 @@ class NameGBDT(_Booster):
         out = self.booster.predict(x, num_iteration=self.best_iteration, num_threads=1)
         return np.asarray(out)
 
-    def predict_one(self, row: Sequence[float]) -> list[float]:
-        out = self.predict_batch(np.asarray([row], dtype=np.float64))
-        return [float(v) for v in out[0]]
+    def raw_batch(self, x: np.ndarray) -> np.ndarray:
+        """Per-class raw scores (logits of the softmax)."""
+        out = self.booster.predict(
+            x, num_iteration=self.best_iteration, num_threads=1, raw_score=True
+        )
+        return np.asarray(out)
+
+    def predict_one(self, row: Sequence[float], temperature: float = 1.0) -> list[float]:
+        x = np.asarray([row], dtype=np.float64)
+        if temperature == 1.0:
+            return [float(v) for v in self.predict_batch(x)[0]]
+        z = self.raw_batch(x)[0] / temperature
+        e = np.exp(z - z.max())
+        return [float(v) for v in e / e.sum()]
 
 
 class ArgRanker(_Booster):
