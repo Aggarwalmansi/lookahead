@@ -6,6 +6,47 @@ All notable changes to this project. Format follows
 
 ## [Unreleased]
 
+### Added — day 8 (2026-11-29)
+
+- `lookahead.effects`, the tool effect model and speculation safety
+  (PRD 7):
+  - `lattice`: the PRD 7.1 classes, `join`/`leq`, and a speculation rule
+    for each class.
+  - `shell`: a rejecting lexer plus per-command flag allowlists. It
+    returns E0 for the PRD's read-only commands, E1 for test runners and
+    UNKNOWN for everything else. It also provides `SPECULATIVE_ENV` for
+    speculative runs.
+  - `registry.yaml` and `registry`: verified tool names for:
+    - Claude Code, Codex and Cline;
+    - the MCP filesystem, git and fetch reference servers;
+    - the GitHub MCP server.
+
+    MCP servers are matched by package identity.
+  - `annotations`: MCP `ToolAnnotations` hints can only raise a class.
+    Servers the user trusts get their class from the annotations.
+  - `classify`: overrides, then the registry, then shell, then
+    annotations, then UNKNOWN.
+  - `taint`: provenance labels with default-deny, taint carried through
+    predictor candidate sources, and secret-path checks.
+  - `policy`: per-class decisions, modes, the E2 host allowlist, and
+    budgets on the injected clock.
+  - `config`: `[effects]`, `[budgets]` and `mode` in
+    `~/.lookahead/config.toml`, overridden by the project's
+    `.lookahead.toml`.
+- CLI:
+  - `lookahead doctor` shows binaries, config, overrides and the class of
+    every registry tool.
+  - `lookahead effects shell "<cmd>"` classifies one command.
+- `scripts/effects_coverage.py` (`make effects`) writes class coverage of
+  the real traces and classifier latency to `docs/effects/coverage.md`.
+- `make fuzz`: the shell fuzz test at 10,000 examples.
+- Tests:
+  - `tests/property/test_shell_fuzz.py` has a grammar oracle and an
+    execution oracle (bash and zsh, a byte-identical tree afterwards).
+  - `tests/unit/test_effects_registry.py` checks every registry entry.
+  - `tests/unit/test_effects.py` and `tests/unit/test_cli_doctor.py`.
+- ADRs 0003, 0005 and 0018; CORRECTIONS 34–37.
+
 ### Added — day 7 (2026-11-29)
 
 - Calibration (`predict.calibrate`):

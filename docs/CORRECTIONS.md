@@ -231,3 +231,40 @@ Each entry: what the PRD says, what was found, what the code does, date.
     are wide. Open-SWE's Claude Code, mini-swe-agent and OpenCode traces
     are test-only columns: the scaffold split trains on no single one of
     them.
+34. **`bashlex` is GPL-3.0.** PRD 7.2 suggests `shlex` then `bashlex`.
+    `bashlex` is GPL-3.0-or-later, which the licence rule does not allow.
+    The shell classifier uses its own small rejecting lexer instead: it
+    refuses every construct it does not interpret (ADR 0018). It parses
+    less than `bashlex` would, which is the safe direction.
+35. **MCP annotation names and defaults checked.** Checked against MCP
+    schema 2025-11-25.
+    - The PRD's four hint names are correct: `readOnlyHint`,
+      `destructiveHint`, `idempotentHint`, `openWorldHint`.
+    - Defaults: readOnly false, destructive true, idempotent false,
+      openWorld true. The destructive and idempotent hints are meaningful
+      only when the tool is not read-only.
+    - The spec says clients must treat annotations as untrusted unless the
+      server is trusted. That is why annotations only raise a class, and
+      count fully only for servers the user lists.
+36. **Registry tool names differ from common assumptions.**
+    - **Codex** has no `shell` tool in current source. Its shell tool is
+      `exec_command`, and the command is the string argument `cmd`, not an
+      argv list.
+    - **Cline**'s current built-in names are ClineCore names (`read_files`,
+      `run_commands`, `apply_patch`, ...). The older XML-style names are
+      legacy.
+    - **Cursor**'s docs give only display names, so no Cursor tool is
+      registered, and all of them are `UNKNOWN`.
+    - **GitHub MCP** has consolidated its tools: `get_issue`,
+      `create_issue` and `update_issue` are now `issue_read` and
+      `issue_write`, each with a `method` argument.
+    - **Claude Code**'s tools reference no longer lists `LS`, `MultiEdit`
+      or `NotebookRead`. They stay registered as legacy names because the
+      owner's recorded sessions use them.
+    - Only names seen verbatim in the linked sources are registered.
+37. **`git status` is not read-only by default.** PRD 7.1 lists `git status`
+    as `E0`. Measured on day 8: when files are stat-dirty, plain
+    `git status` rewrites `.git/index`. It is `E0` only with
+    `GIT_OPTIONAL_LOCKS=0`, which `effects.shell.SPECULATIVE_ENV` sets.
+    The engine must run speculative shell commands with that environment,
+    and `tests/property/test_shell_fuzz.py` pins the behaviour.

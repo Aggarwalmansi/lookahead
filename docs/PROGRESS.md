@@ -541,3 +541,89 @@ All test repos, [95% CI over repos] (commit `5440366`, bundle `8bb8d21b9143b076`
   calibrator from shadow-mode logs is a later step.
 - Exact-call accuracy is still capped by candidate recall (the
   `args_ceiling` metric, unchanged from day 6).
+
+## Day 8 — 2026-11-29: effect lattice, registry, shell classifier, taint, policy
+
+### Done
+
+- `lookahead.effects` covers:
+  - the lattice;
+  - the shell classifier;
+  - the registry (`registry.yaml`, 73 entries);
+  - MCP annotations;
+  - classification;
+  - taint and secret paths;
+  - policy with budgets;
+  - config.
+
+  The lattice is exactly PRD 7.1; nothing in it was changed.
+- `lookahead doctor` and `lookahead effects shell`.
+- `make effects` writes coverage on real traces; `make fuzz` runs the fuzz
+  test at 10,000 examples.
+- ADRs 0003, 0005 and 0018; CORRECTIONS 34–37.
+
+### Acceptance criteria
+
+| Criterion | Result | Evidence |
+| --- | --- | --- |
+| Fuzz: zero unsafe E0/E1 classifications | PASS. Grammar oracle: the full product of 32 read commands × 49 write commands × 46 dangerous wrappers, plus Unicode lookalikes and invisible characters, is 72,771 commands, and none is E0/E1. Hypothesis-generated dangerous commands: 10,000 examples, none E0/E1. Execution oracle: every generated command classified E0 (10,000 examples each of dangerous, read and noisy commands) was run under bash and zsh in a git repo with files named `-delete`, `--output=pwned`, `--pre=sh`, ...; the tree, `.git` included, was byte-identical every time. The oracle's self-test catches 4 forced writes. Nightly profile: 12 tests passed in 280 s. | `tests/property/test_shell_fuzz.py`; `make fuzz` |
+| Every registry entry tested | PASS. `EXPECTED` in the test lists all 73 entries independently of the YAML. The test checks that the two agree exactly, that each entry has a source, and that the classifier returns the expected class for each entry (for the 2 shell tools: an E0, an E1, an UNKNOWN and a missing command). | `tests/unit/test_effects_registry.py` (154 tests) |
+
+### Numbers measured
+
+- **Tests.** 755 tests pass (CI profile), with 97% coverage. Every
+  `effects/` module is at 97–100%.
+- **Registry by class.** E0 25, E2 6, E3 4, E4 19, E5 11, UNKNOWN 6, and
+  shell-classified 2 (`lookahead doctor`).
+- **Real traces** (`docs/effects/coverage.md`; 1,016,960 shell commands
+  classified in 33 s).
+
+  | source | shell E0 | shell E1 | speculable (E0/E1/E2), all tool calls |
+  |---|---|---|---|
+  | nebius SWE-agent | 20.3% | 0.7% | 40.4% |
+  | Open-SWE, by scaffold | 8.8% (OpenHands) to 17.1% (Claude Code) | 0.0% | 15.7% to 33.0% |
+  | owner's sessions | 4.5% | 0.0% | 3.6% |
+
+- **Why commands are UNKNOWN** (Open-SWE):
+  - redirection: 35.1% of shell commands;
+  - a command starting with `cd`: 25.4%;
+  - an escape inside double quotes: 11.1%.
+- **What-if.** Allowing a leading `cd DIR &&` would raise the Open-SWE shell
+  E0 share from 14.3% to 23.4%. Also allowing `2>&1` and `>/dev/null` would
+  raise it to 25.4%. The classifier does neither.
+- **Latency.** `classify_shell` on real commands: p50 15.29 µs, p99
+  54.5 µs.
+- **`git status` writes.** Plain `git status` rewrites `.git/index` on a
+  stat-dirty tree; with `GIT_OPTIONAL_LOCKS=0` it does not (a test pins
+  this).
+
+### Deviations
+
+- **Own lexer instead of `bashlex`.** `bashlex` is GPL-3.0 (CORRECTIONS
+  34).
+- **Cursor has no registry entries.** Its docs give no tool API names.
+- **GitHub MCP reads only if confirmed.** Only reads confirmed verbatim in
+  the README are E2; others are UNKNOWN (CORRECTIONS 36).
+- **E2 is off by default.** The host allowlist is empty, so E2 is never
+  speculated until the user adds a host.
+- **`git status` needs an environment.** It is E0 only with
+  `SPECULATIVE_ENV` (CORRECTIONS 37). Engine day 9 must use it.
+- **Tests alongside the code, not first.** The classifier was sketched
+  before its tests were written; the acceptance tests were written next,
+  and they gate the day.
+
+### Open issues
+
+- **Decision needed: `cd DIR &&` and fd-dup/`/dev/null` redirections.**
+  These are outside PRD 7.2's allowlist rule. A leading `cd` also changes
+  the cwd of a persistent agent shell, so serving a result without running
+  it would differ from real execution. This needs the owner's decision
+  before any relaxation.
+- **Recursive reads can still touch secret files.** `grep -r`, `rg` and
+  `find` traverse whatever is in the directory. The result stays local and
+  tainted (ADR 0005).
+- **E1 is not hermetic.** Test runners can still do network or absolute-path
+  I/O from inside the tests themselves. The sandbox (day 9) bounds repo
+  writes only.
+- **Owner's sessions get little benefit.** Few of their commands are on the
+  allowlist, so only 4.5% of their shell calls are E0.
