@@ -76,7 +76,7 @@ class Perceptron:
 
     def dist(self, idx: Sequence[int]) -> list[float]:
         z = self.scores(idx).astype(np.float64) / self.temperature
-        z -= z.max()
+        z = z - np.max(z)
         e = np.exp(z)
         return [float(v) for v in e / e.sum()]
 

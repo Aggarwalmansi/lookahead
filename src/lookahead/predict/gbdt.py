@@ -116,7 +116,7 @@ class NameGBDT(_Booster):
         if temperature == 1.0:
             return [float(v) for v in self.predict_batch(x)[0]]
         z = self.raw_batch(x)[0] / temperature
-        e = np.exp(z - z.max())
+        e = np.exp(z - np.max(z))
         return [float(v) for v in e / e.sum()]
 
 

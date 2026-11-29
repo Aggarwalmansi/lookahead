@@ -101,7 +101,7 @@ class GRU:
 
     def dist(self, h: np.ndarray) -> list[float]:
         z = self.logits(h).astype(np.float64) / self.temperature
-        z -= z.max()
+        z = z - np.max(z)
         e = np.exp(z)
         return [float(v) for v in e / e.sum()]
 
