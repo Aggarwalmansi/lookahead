@@ -1,4 +1,4 @@
-.PHONY: install lint format typecheck test test-ci check schema clean data study predict llm-baseline
+.PHONY: install lint format typecheck test test-ci check schema clean data study predict llm-baseline effects fuzz
 
 install:
 	uv sync
@@ -39,6 +39,12 @@ predict:  # needs `make data` once; trains M0-M4 + MIX, calibrates, evaluates, t
 
 llm-baseline:  # needs `make predict` and a local Ollama (127.0.0.1) with gemma3:1b
 	uv run python scripts/llm_drafter.py
+
+effects:  # needs `make data` once; effect-class coverage of real traces (~35 s)
+	uv run python scripts/effects_coverage.py
+
+fuzz:  # shell-classifier fuzz at 10,000 examples (nightly profile)
+	HYPOTHESIS_PROFILE=nightly uv run pytest -q tests/property/test_shell_fuzz.py
 
 clean:
 	rm -rf .pytest_cache .mypy_cache .ruff_cache .coverage htmlcov dist build

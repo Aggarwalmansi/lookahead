@@ -1,0 +1,130 @@
+# Static effect registry (PRD Section 7.2 item 1, ADR 0018).
+#
+# Every entry is a tool name checked against the source linked in its group
+# (checked 2026-11-29). Names that could not be confirmed are left out, and a
+# tool that is not listed is UNKNOWN (never speculated). Every entry has an
+# expected class in tests/unit/test_effects_registry.py.
+#
+# effect: E0..E5 or UNKNOWN.
+# shell:  name of the argument holding a shell command string; the class is then
+#         the shell classifier's (E0, E1 or UNKNOWN).
+# MCP servers are matched by package identity, never by the name a user gave
+# the server: a server called "filesystem" that is not the reference package
+# gets no registry entry.
+version: 1
+checked: "2026-11-29"
+
+agents:
+  claude-code:
+    source: https://code.claude.com/docs/en/tools-reference
+    tools:
+      Read: {effect: E0}
+      Glob: {effect: E0}
+      Grep: {effect: E0}
+      Edit: {effect: E4}
+      Write: {effect: E4}
+      NotebookEdit: {effect: E4}
+      WebFetch: {effect: E3}
+      WebSearch: {effect: E3}
+      Bash: {shell: command}
+      PowerShell: {effect: UNKNOWN, note: "not parsed: the shell classifier speaks POSIX shells only"}
+      Monitor: {effect: UNKNOWN, note: "runs background commands"}
+      Agent: {effect: UNKNOWN, note: "subagent: arbitrary tools"}
+      TodoWrite: {effect: E4, note: "changes the agent's task list"}
+  claude-code-legacy:
+    source: tests/fixtures/claude_code (tool names in the owner's recorded sessions; no longer in the tools reference)
+    tools:
+      LS: {effect: E0}
+      NotebookRead: {effect: E0}
+      MultiEdit: {effect: E4}
+      Task: {effect: UNKNOWN, note: "subagent: arbitrary tools"}
+  codex:
+    source: https://github.com/openai/codex/blob/main/codex-rs/core/src/tools/handlers/shell_spec.rs
+    tools:
+      exec_command: {shell: cmd, note: "only with the default shell and no tty"}
+      write_stdin: {effect: UNKNOWN, note: "sends input to a running process"}
+  cline:
+    source: https://docs.cline.bot/exploring-clines-tools/cline-tools-guide
+    tools:
+      read_files: {effect: E0}
+      search_codebase: {effect: E0}
+      apply_patch: {effect: E4}
+      editor: {effect: E4}
+      fetch_web_content: {effect: E3}
+      run_commands: {effect: UNKNOWN, note: "argument shape not documented"}
+  cursor:
+    source: https://cursor.com/docs/agent/tools
+    note: "The docs give display names only (Read files, Run shell commands, ...), not tool API names, so no Cursor tool is registered."
+    tools: {}
+
+mcp_servers:
+  filesystem:
+    source: https://github.com/modelcontextprotocol/servers/blob/main/src/filesystem/README.md
+    packages: ["@modelcontextprotocol/server-filesystem", "mcp-server-filesystem"]
+    tools:
+      read_text_file: {effect: E0}
+      read_file: {effect: E0, note: "deprecated alias of read_text_file"}
+      read_media_file: {effect: E0}
+      read_multiple_files: {effect: E0}
+      list_directory: {effect: E0}
+      list_directory_with_sizes: {effect: E0}
+      directory_tree: {effect: E0}
+      search_files: {effect: E0}
+      get_file_info: {effect: E0}
+      list_allowed_directories: {effect: E0}
+      create_directory: {effect: E4}
+      write_file: {effect: E4}
+      append_file: {effect: E4}
+      edit_file: {effect: E4}
+      move_file: {effect: E4}
+      copy_file: {effect: E4}
+  git:
+    source: https://github.com/modelcontextprotocol/servers/blob/main/src/git/README.md
+    packages: ["mcp-server-git"]
+    tools:
+      git_status: {effect: E0}
+      git_diff_unstaged: {effect: E0}
+      git_diff_staged: {effect: E0}
+      git_diff: {effect: E0}
+      git_log: {effect: E0}
+      git_show: {effect: E0}
+      git_branch: {effect: E0}
+      git_remote: {effect: E0}
+      git_commit: {effect: E4}
+      git_add: {effect: E4}
+      git_reset: {effect: E4}
+      git_create_branch: {effect: E4}
+      git_checkout: {effect: E4}
+      git_merge: {effect: E4}
+  fetch:
+    source: https://github.com/modelcontextprotocol/servers/blob/main/src/fetch/README.md
+    packages: ["mcp-server-fetch"]
+    tools:
+      fetch: {effect: E3, note: "arbitrary URLs"}
+  github:
+    source: https://github.com/github/github-mcp-server/blob/main/README.md
+    packages: ["ghcr.io/github/github-mcp-server", "github-mcp-server", "https://api.githubcopilot.com/mcp/"]
+    # The API host each package talks to. E2 also needs that host on the
+    # user's allowlist, which is empty by default.
+    hosts:
+      "ghcr.io/github/github-mcp-server": ["api.github.com"]
+      "github-mcp-server": ["api.github.com"]
+      "https://api.githubcopilot.com/mcp/": ["api.githubcopilot.com"]
+    tools:
+      get_me: {effect: E2}
+      issue_read: {effect: E2}
+      list_issues: {effect: E2}
+      search_issues: {effect: E2}
+      get_label: {effect: E2}
+      list_issue_types: {effect: E2}
+      issue_write: {effect: E5}
+      add_issue_comment: {effect: E5}
+      sub_issue_write: {effect: E5}
+      create_pull_request: {effect: E5}
+      merge_pull_request: {effect: E5}
+      create_or_update_file: {effect: E5}
+      push_files: {effect: E5}
+      delete_file: {effect: E5}
+      create_branch: {effect: E5}
+      fork_repository: {effect: E5}
+      create_repository: {effect: E5}

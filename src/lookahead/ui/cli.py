@@ -508,6 +508,102 @@ def cache_audit(
         )
 
 
+effects_app = typer.Typer(no_args_is_help=True, help="Tool effect classes (read-only).")
+app.add_typer(effects_app, name="effects")
+
+
+@effects_app.command("shell")
+def effects_shell(command: str = typer.Argument(..., help="A shell command string.")) -> None:
+    """Classify a shell command (E0, E1 or UNKNOWN) and say why. Runs nothing."""
+    from lookahead.effects.shell import classify_shell
+
+    v = classify_shell(command)
+    typer.echo(f"{v.effect.value}: {v.reason}")
+
+
+def doctor_report(project: Path | None, global_config: Path | None) -> dict[str, Any]:
+    """Environment checks, effective config and every registry classification."""
+    import platform
+    import shutil
+    import sys
+    from collections import Counter
+
+    from lookahead.effects.classify import Classifier
+    from lookahead.effects.config import load_config
+
+    cfg = load_config(global_config, project)
+    c = Classifier(cfg)
+    tools = []
+    for e in c.registry.entries():
+        eff = "shell" if e.shell else (e.effect.value if e.effect else "")
+        o = cfg.overrides.get(f"{e.group.removesuffix('-legacy')}:{e.tool}")
+        tools.append(
+            {"group": e.group, "tool": e.tool, "effect": eff,
+             "override": o.value if o else None, "source": e.source}
+        )  # fmt: skip
+    return {
+        "python": sys.version.split()[0],
+        "platform": f"{platform.system()} {platform.machine()}",
+        "binaries": {b: shutil.which(b) for b in ("git", "rg", "bash", "zsh")},
+        "config_files": list(cfg.sources),
+        "mode": cfg.mode.value,
+        "allow_hosts": sorted(cfg.allow_hosts),
+        "trust_annotations": sorted(cfg.trust_annotations),
+        "servers": dict(cfg.servers),
+        "overrides": {k: v.value for k, v in sorted(cfg.overrides.items())},
+        "budgets": {
+            "max_concurrent": cfg.budgets.max_concurrent,
+            "cpu_seconds_per_minute": cfg.budgets.cpu_seconds_per_minute,
+            "sandbox_disk_bytes": cfg.budgets.sandbox_disk_bytes,
+        },
+        "registry_checked": c.registry.checked,
+        "registry_counts": dict(sorted(Counter(t["effect"] for t in tools).items())),
+        "tools": tools,
+    }
+
+
+@app.command()
+def doctor(
+    project: Path | None = typer.Option(None, "--project", help="Project with .lookahead.toml."),
+    config: Path | None = typer.Option(None, "--config", help="Global config file."),
+    tools: bool = typer.Option(False, "--tools", help="List every registry tool."),
+    as_json: bool = typer.Option(False, "--json"),
+) -> None:
+    """Check the environment and show config, overrides and tool classes. Changes nothing."""
+    import json
+
+    r = doctor_report(project, config)
+    if as_json:
+        typer.echo(json.dumps(r, indent=2))
+        return
+    typer.echo(f"Python {r['python']} on {r['platform']}")
+    for b, where in r["binaries"].items():
+        typer.echo(f"  {b}: {where or 'not found'}")
+    typer.echo(f"Config: {', '.join(r['config_files']) or 'none (defaults)'}")
+    typer.echo(f"Mode: {r['mode']}")
+    typer.echo(f"Allowlisted hosts (E2): {', '.join(r['allow_hosts']) or 'none'}")
+    typer.echo(f"Trusted MCP annotations: {', '.join(r['trust_annotations']) or 'none'}")
+    for name, pkg in r["servers"].items():
+        typer.echo(f"  server {name} = {pkg}")
+    if r["overrides"]:
+        typer.echo("User overrides (these may loosen a class):")
+        for k, v in r["overrides"].items():
+            typer.echo(f"  {k} -> {v}")
+    else:
+        typer.echo("User overrides: none")
+    b = r["budgets"]
+    typer.echo(
+        f"Budgets: {b['max_concurrent']} concurrent, {b['cpu_seconds_per_minute']:g} CPU-s/min, "
+        f"{b['sandbox_disk_bytes'] / 1024**3:g} GB sandbox"
+    )
+    counts = ", ".join(f"{k} {v}" for k, v in r["registry_counts"].items())
+    typer.echo(f"Registry (checked {r['registry_checked']}): {counts}; anything else is UNKNOWN")
+    if tools:
+        for t in r["tools"]:
+            extra = f" (override {t['override']})" if t["override"] else ""
+            typer.echo(f"  {t['group']}:{t['tool']}  {t['effect']}{extra}")
+
+
 def main() -> None:
     app()
 
