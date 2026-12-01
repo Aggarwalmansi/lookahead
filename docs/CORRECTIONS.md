@@ -304,3 +304,32 @@ Each entry: what the PRD says, what was found, what the code does, date.
     missing file, is a deterministic function of the read-set. Squashing
     such results (the first version did) dropped every failing test run
     from speculation. Only a crash of the tool itself squashes.
+43. **Agent MCP config locations (open question 19.2 #2).**
+    - **Claude Code**, checked against code.claude.com/docs/en/mcp:
+      - project scope is `.mcp.json` at the repo root, under
+        `mcpServers`;
+      - local and user scopes live in `~/.claude.json`;
+      - an entry with no `type` is stdio;
+      - `${VAR}` and `${VAR:-default}` are expanded;
+      - tools are named `mcp__<server>__<tool>`, with the full name at
+        most 128 characters.
+    - **Cline CLI**: `~/.cline/data/settings/cline_mcp_settings.json`. The
+      IDE extension's path is not documented.
+    - **Cursor** (its docs URL now redirects to another product) and
+      **Codex** (`docs/config.md` has no MCP section): not verified.
+    - `gateway wrap` therefore supports only Claude Code's project scope,
+      and refuses the other agents.
+    - PRD 10.2's "Claude Code: project `.mcp.json` and user config" is
+      narrowed: `~/.claude.json` is rewritten by Claude Code itself, so a
+      byte-exact unwrap could not be guaranteed.
+44. **Stdio upstreams only; no HTTP, pooling or 127.0.0.1 HTTP server.**
+    PRD 10.1 and 10.4 include HTTP upstreams, connection pooling and an
+    optional Streamable HTTP server. The owner chose stdio only for v0.1,
+    so Lookahead opens no outbound connections. HTTP/SSE servers stay
+    configured in the agent, and `/metrics` is not built.
+45. **Conformance is tested against the SDK, not the reference servers.**
+    PRD 10.1 asks for conformance tests against the SDK's reference
+    servers. The reference filesystem, git and fetch servers are fetched
+    by `npx`/`uvx` at run time, which is network egress in tests. The
+    tests use a fake upstream built on the SDK's own FastMCP server
+    instead, driven by the SDK's own client.

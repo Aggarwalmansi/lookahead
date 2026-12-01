@@ -713,3 +713,64 @@ All test repos, [95% CI over repos] (commit `5440366`, bundle `8bb8d21b9143b076`
   `-m perf`, and the nightly workflow runs it (PRD 16.3 puts perf
   benchmarks in the nightly job). The acceptance number is the one in
   `docs/engine/overhead.md`, measured on the build machine.
+
+## Day 10 — 2026-12-01: speculative MCP gateway
+
+### Done
+
+- `lookahead.gateway`:
+  - the stdio MCP server, which proxies stdio upstreams and offers the 7
+    built-in tools;
+  - the upstream pool (restart on crash, breaker, token bucket, hedging,
+    retries);
+  - wrap/unwrap for Claude Code's project `.mcp.json`;
+  - the LTF session log and metrics snapshot.
+- CLI: `gateway run|wrap|unwrap|status`, `mode`, `top`.
+- Prediction now runs after each reply instead of before it.
+- ADR 0020; CORRECTIONS 43–45; `tests/e2e/claude_code.md`.
+- **Owner's decision (day 10): stdio upstreams only.** Lookahead makes no
+  outbound connections, and HTTP/SSE servers stay configured in the agent.
+
+### Acceptance criteria
+
+| Criterion | Result | Evidence |
+| --- | --- | --- |
+| Conformance + integration tests pass | PASS. The official SDK client drives the real gateway process (and, in another test, the in-process gateway over memory streams), which proxies a FastMCP upstream. Covered: initialize, tools/list (aggregation, name-spacing, annotations and schemas passed through), tools/call (verbatim upstream errors, unknown tools), `${VAR}` env passthrough, non-idempotent calls never repeated, crash, restart and recovery, `tools/list_changed` forwarded, built-in tools, verified cache hits, an LTF trace with no contents, and `lookahead top`. Unit tests cover wrap/unwrap (byte-identical round trip; refusal of edited configs, unverified agents and bad files), modes, the breaker, hedging, retries and the rate limit. 826 tests pass (CI profile), with 91% coverage. | `tests/integration/test_gateway.py`, `tests/unit/test_gateway_parts.py` |
+| Overhead budget met (PRD 10.5) | PASS. 10,000 calls per configuration against a no-op upstream: added on a miss, p50 1.388 ms (budget 2) and p99 3.991 ms (budget 5). A hit inside the gateway takes 0.043 ms at p50 (budget 1); the client-side round trip is 1.177 ms, of which the SDK's own stdio cost is the bulk. RSS is 63.5 MB, or 124.8 MB with the predictor loaded (budget 150). | `docs/gateway/overhead.md` |
+| 30-minute real Claude Code session works | **PENDING.** It needs the owner: their Claude Code, their usage, a project they choose. The checklist is ready in `tests/e2e/claude_code.md`. | — |
+
+### Numbers measured
+
+- **SDK baseline.** The SDK's own stdio round trip, against an upstream
+  that does no work, takes 1.988 ms at p50.
+- **With the predictor.** With predictor inference after every call and
+  calls back to back (no model think time), the gateway adds 2.254 ms at
+  p50 and 3.035 ms at p99. That p50 is above the 2 ms budget, which is
+  met without the predictor.
+- **Memory.** Making numpy and LightGBM lazy imports cut the gateway's
+  RSS without a predictor from about 106 MB to 63.5 MB.
+
+### Deviations
+
+- **Narrower than the PRD:**
+  - stdio only (no HTTP upstreams, pooling, `/metrics` or 127.0.0.1 HTTP
+    server), CORRECTIONS 44;
+  - wrap supports only Claude Code's project scope, CORRECTIONS 43;
+  - conformance is tested against SDK-built servers, not the reference
+    servers fetched by `npx`/`uvx`, CORRECTIONS 45.
+- **Bugs found by the tests and fixed:**
+  - the SDK reports a dead upstream as `McpError(CONNECTION_CLOSED)`, so
+    it was never restarted;
+  - awaiting `list_tools` inside the notification handler deadlocked the
+    SDK's receive loop;
+  - `load_config` ignored `$LOOKAHEAD_HOME`.
+
+### Open issues
+
+- **The real Claude Code session (acceptance) is not done.** It is the
+  owner's to run.
+- **The predictor can delay back-to-back calls.** Its inference runs
+  between them; prediction is moved after the reply but still shares the
+  event loop.
+- **Tool names change after wrap** (`mcp__lookahead__…`). Existing
+  permission rules for wrapped servers stop matching. `wrap` warns.

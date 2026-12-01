@@ -6,6 +6,45 @@ All notable changes to this project. Format follows
 
 ## [Unreleased]
 
+### Added — day 10 (2026-12-01)
+
+- `lookahead.gateway`, the speculative MCP gateway (PRD 10):
+  - **server:** a stdio MCP server, `lookahead`, built on the official
+    `mcp` SDK. It offers the 7 built-in tools plus every upstream tool as
+    `<server>__<tool>`, with annotations passed through and
+    `tools/list_changed` forwarded. It fails open.
+  - **upstream:** a pool of stdio sessions, one owner task per server,
+    with restart on crash, a circuit breaker, a token bucket, hedging
+    after p95 (E0/E2) and retries with full jitter (idempotent only).
+  - **wrap / unwrap:** for Claude Code's project `.mcp.json`. It shows a
+    dry-run diff, restores byte-for-byte, and refuses if the file was
+    edited since. Upstreams go to `~/.lookahead/upstreams.toml` (0600),
+    with `${VAR}` expanded at launch.
+  - **session log:** one LTF step per call, with no contents, and a
+    metrics snapshot.
+- CLI:
+  - `lookahead gateway run|wrap|unwrap|status`;
+  - `lookahead mode off|shadow|on`, where `on` needs a clean shadow
+    record;
+  - `lookahead top [--once]`.
+- Engine:
+  - prediction and admission run after the reply (`Engine.predict_next`);
+  - upstream annotations feed classification;
+  - `Runner` passes a speculative flag to upstreams.
+- LTF: new source `lookahead_gateway`; `docs/ltf/schema.json`
+  regenerated.
+- `$LOOKAHEAD_HOME` relocates `~/.lookahead`, including `config.toml`.
+- `make gateway`: the PRD 10.5 overhead budget, written to
+  `docs/gateway/overhead.md`.
+- Tests:
+  - a fake FastMCP upstream (`tests/fixtures/mcp/fake_server.py`);
+  - conformance and integration through the real gateway process, and
+    in-process over memory streams;
+  - wrap/unwrap, modes, breaker, hedging, retries, rate limit and top.
+- `tests/e2e/claude_code.md`: the manual checklist for a real session.
+- Dependency: `mcp` 1.30 (MIT).
+- ADR 0020; CORRECTIONS 43–45.
+
 ### Added — day 9 (2026-11-29)
 
 - `lookahead.engine`, the speculation engine (PRD 9):
