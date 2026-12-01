@@ -151,6 +151,9 @@ class Engine:
         self._shadow_real: dict[int, tuple[str, str]] = {}  # entry -> (real digest, tool)
         self._pre: dict[str, tuple[ReadSpec, Stamp]] = {}  # real E0 calls, for the cache
         self._class: dict[str, Classification] = {}
+        self._pending_observe: tuple[ToolCall, ToolResult] | None = None
+        #: MCP ``Tool.annotations`` by ``(server, tool)``, as the upstream listed them.
+        self.annotations: dict[tuple[str, str], dict[str, object]] = {}
         self.tree_exclude: frozenset[str] = DEFAULT_EXCLUDE
         self.refresh_ignores()
 
@@ -178,7 +181,8 @@ class Engine:
         k = call.key
         c = self._class.get(k)
         if c is None:
-            c = self.classifier.mcp(ServerRef(call.server, call.package), call.tool, call.args)
+            ann = self.annotations.get((call.server, call.tool))
+            c = self.classifier.mcp(ServerRef(call.server, call.package), call.tool, call.args, ann)
             if len(self._class) > 4096:
                 self._class.clear()
             self._class[k] = c
@@ -204,6 +208,8 @@ class Engine:
     # -- 1. lookup ---------------------------------------------------------------
 
     def on_call(self, call: ToolCall) -> Lookup:
+        if self._pending_observe is not None:  # the previous result's prediction never ran
+            self.predict_next()
         now = self.clock.monotonic()
         if self._last_result_t is not None:
             self.lead.observe(now - self._last_result_t)
@@ -301,8 +307,16 @@ class Engine:
 
     # -- 2. after the real result ------------------------------------------------------
 
-    def on_result(self, call: ToolCall, result: ToolResult, executed: bool = True) -> list[Entry]:
-        """Record the real result; returns newly queued entries."""
+    def on_result(
+        self, call: ToolCall, result: ToolResult, executed: bool = True, admit: bool = True
+    ) -> list[Entry]:
+        """Record the real result; returns newly queued entries.
+
+        Fences, shadow comparison and caching happen here, before the result
+        is returned. With ``admit=False``, prediction and admission are left
+        to :meth:`predict_next`, which a runner calls after the reply is sent.
+        That keeps predictor inference off the agent's critical path.
+        """
         c = self.classify(call)
         key = call.key
         if executed:
@@ -324,9 +338,17 @@ class Engine:
             self._cache_put(key, result, pre[0], pre[1])
         if c.effect not in (Effect.LOCAL_READ, Effect.HERMETIC_COMPUTE, Effect.NET_READ_TRUSTED):
             self._fence(call, c)
-        if self.source is not None:
-            self.source.observe(call, result)
         self._last_result_t = self.clock.monotonic()
+        self._pending_observe = (call, result)
+        return self.predict_next() if admit else []
+
+    def predict_next(self) -> list[Entry]:
+        """Feed the last result to the candidate source and admit candidates."""
+        pending, self._pending_observe = self._pending_observe, None
+        if pending is None:
+            return []
+        if self.source is not None:
+            self.source.observe(*pending)
         return self._admit()
 
     def _fence(self, call: ToolCall, c: Classification) -> None:

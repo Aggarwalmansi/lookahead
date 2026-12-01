@@ -41,6 +41,7 @@ class Source(StrEnum):
     OPEN_SWE_TRACES = "open_swe_traces"
     MINI_SWE_AGENT_LIVE = "mini_swe_agent_live"
     SIMULATED = "simulated"
+    LOOKAHEAD_GATEWAY = "lookahead_gateway"  # live calls through the MCP gateway (day 10)
 
 
 class Outcome(StrEnum):

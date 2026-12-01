@@ -24,23 +24,21 @@ from __future__ import annotations
 
 from typing import Any
 
-from lookahead.engine.types import BUILTIN_PACKAGE, BUILTIN_SERVER, Proposal, ToolCall, ToolResult
+from lookahead.engine.types import (
+    BUILTIN_CANONICAL,
+    BUILTIN_PACKAGE,
+    BUILTIN_SERVER,
+    Proposal,
+    ToolCall,
+    ToolResult,
+)
+
+__all__ = ["BUILTIN_CANONICAL", "BundleSource"]
 from lookahead.ingest.claude_code_logs import _PATH_RE, output_features
 from lookahead.ltf.canonical import canonical_json, canonical_path, short_hash
 from lookahead.ltf.vocab import classify_mcp
 from lookahead.predict.events import MAX_MENTIONS, Call, hash_paths, signature
 from lookahead.predict.runtime import Predictor
-
-#: Canonical tool of each built-in (``ltf`` vocabulary).
-BUILTIN_CANONICAL: dict[str, str] = {
-    "read_file": "read_file",
-    "list_dir": "list_dir",
-    "search_text": "search_text",
-    "git_status": "git_read",
-    "git_diff": "git_read",
-    "git_log": "git_read",
-    "run_tests": "run_tests",
-}
 
 
 class BundleSource:

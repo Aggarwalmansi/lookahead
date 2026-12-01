@@ -12,6 +12,17 @@ from lookahead.ltf.canonical import args_key, canonical_json
 BUILTIN_SERVER = "lookahead"
 BUILTIN_PACKAGE = "lookahead-agent"
 
+#: Canonical tool (``ltf`` vocabulary) of each built-in.
+BUILTIN_CANONICAL: dict[str, str] = {
+    "read_file": "read_file",
+    "list_dir": "list_dir",
+    "search_text": "search_text",
+    "git_status": "git_read",
+    "git_diff": "git_read",
+    "git_log": "git_read",
+    "run_tests": "run_tests",
+}
+
 
 def call_key(server: str, tool: str, args: Any) -> str:
     return args_key(f"{server}/{tool}", canonical_json(args))

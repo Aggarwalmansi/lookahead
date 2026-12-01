@@ -349,7 +349,8 @@
         "nebius_swe_agent",
         "open_swe_traces",
         "mini_swe_agent_live",
-        "simulated"
+        "simulated",
+        "lookahead_gateway"
       ],
       "title": "Source",
       "type": "string"

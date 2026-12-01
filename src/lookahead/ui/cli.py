@@ -604,6 +604,141 @@ def doctor(
             typer.echo(f"  {t['group']}:{t['tool']}  {t['effect']}{extra}")
 
 
+gateway_app = typer.Typer(no_args_is_help=True, help="Speculative MCP gateway (PRD 10).")
+app.add_typer(gateway_app, name="gateway")
+
+
+@gateway_app.command("run")
+def gateway_run(
+    project: Path = typer.Option(..., "--project", help="Repository the agent works in."),
+    bundle: Path | None = typer.Option(None, "--bundle", help="Predictor bundle directory."),
+    test_command: str = typer.Option("pytest -q", "--test-command"),
+    no_builtin: bool = typer.Option(False, "--no-builtin", help="Only proxy upstream tools."),
+) -> None:
+    """Run the gateway as a stdio MCP server (the agent launches this)."""
+    import logging
+
+    from lookahead import log
+    from lookahead.gateway.server import GatewayOptions, run
+
+    log.configure(level=logging.ERROR, force=True)  # stdout is the MCP channel
+    run(GatewayOptions(project=project, bundle=bundle, test_command=test_command,
+                       builtin=not no_builtin, client="claude-code"))  # fmt: skip
+
+
+@gateway_app.command("wrap")
+def gateway_wrap(
+    project: Path = typer.Option(Path("."), "--project"),
+    agent: str = typer.Option("claude-code", "--agent"),
+    bundle: Path | None = typer.Option(None, "--bundle"),
+    dry_run: bool = typer.Option(False, "--dry-run", help="Show the change; write nothing."),
+) -> None:
+    """Route a project's stdio MCP servers through Lookahead (reversible)."""
+    from lookahead.gateway.wrap import WrapError, apply_wrap, plan_wrap
+
+    try:
+        plan = plan_wrap(project, bundle, agent)
+    except WrapError as e:
+        typer.echo(f"error: {e}", err=True)
+        raise typer.Exit(1) from e
+    typer.echo(plan.diff() or "(no change)")
+    typer.echo(
+        f"Moves {len(plan.moved)} stdio server(s) to Lookahead: "
+        f"{', '.join(sorted(plan.moved)) or 'none'}"
+    )
+    if plan.kept:
+        typer.echo(
+            f"Leaves {len(plan.kept)} non-stdio server(s) as they are: {', '.join(plan.kept)}"
+        )
+    if plan.moved:
+        typer.echo(
+            "Tool names change: mcp__<server>__<tool> becomes mcp__lookahead__<server>__<tool>; "
+            "permission rules naming the old tools will not match."
+        )
+    typer.echo("Claude Code will ask once to approve the new 'lookahead' project server.")
+    if dry_run:
+        typer.echo("(dry run: nothing written)")
+        return
+    apply_wrap(plan)
+    typer.echo(f"Wrapped {plan.path}. Undo with: lookahead gateway unwrap --project {plan.project}")
+
+
+@gateway_app.command("unwrap")
+def gateway_unwrap(
+    project: Path = typer.Option(Path("."), "--project"),
+    force: bool = typer.Option(False, "--force"),
+    dry_run: bool = typer.Option(False, "--dry-run"),
+) -> None:
+    """Restore the project's MCP config byte-for-byte."""
+    from lookahead.gateway.wrap import WrapError, unwrap
+
+    try:
+        typer.echo(unwrap(project, force=force, dry_run=dry_run))
+    except WrapError as e:
+        typer.echo(f"error: {e}", err=True)
+        raise typer.Exit(1) from e
+
+
+@gateway_app.command("status")
+def gateway_status(project: Path = typer.Option(Path("."), "--project")) -> None:
+    """Is the project wrapped, and is its config unchanged since?"""
+    import json
+
+    from lookahead.gateway.wrap import status
+
+    typer.echo(json.dumps(status(project), indent=2))
+
+
+@app.command()
+def mode(
+    value: str = typer.Argument(..., help="off | shadow | on"),
+    force: bool = typer.Option(False, "--force", help="Allow `on` despite shadow mismatches."),
+    config: Path | None = typer.Option(None, "--config", help="Config file to change."),
+) -> None:
+    """Set the speculation mode in ~/.lookahead/config.toml (PRD 7.5)."""
+    from lookahead.gateway.config import home
+    from lookahead.gateway.modes import ModeError, set_mode
+
+    try:
+        typer.echo(set_mode(value, config or home() / "config.toml", home() / "sessions", force))
+    except ModeError as e:
+        typer.echo(f"error: {e}", err=True)
+        raise typer.Exit(1) from e
+
+
+@app.command()
+def top(
+    once: bool = typer.Option(False, "--once", help="Print one snapshot and exit."),
+    sessions: Path | None = typer.Option(None, "--sessions"),
+    interval: float = typer.Option(1.0, "--interval"),
+) -> None:
+    """Live view of the current gateway session (read-only)."""
+    import time as _time
+
+    from rich.console import Console
+    from rich.live import Live
+
+    from lookahead.gateway.config import home
+    from lookahead.ui.top import load, render
+
+    d = sessions or home() / "sessions"
+    data = load(d)
+    if data is None:
+        typer.echo(f"no gateway session in {d}")
+        raise typer.Exit(1)
+    if once:
+        Console().print(render(data))
+        return
+    with Live(render(data), refresh_per_second=4) as live:
+        try:
+            while True:
+                _time.sleep(interval)
+                data = load(d) or data
+                live.update(render(data))
+        except KeyboardInterrupt:
+            return
+
+
 def main() -> None:
     app()
 

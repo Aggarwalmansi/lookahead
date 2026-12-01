@@ -1,7 +1,8 @@
 """Effect, safety and budget settings (PRD 3 "Process model and config", 7.2 item 4, 7.4).
 
 Read from the ``[effects]`` and ``[budgets]`` tables and the top-level
-``mode`` of ``~/.lookahead/config.toml``, overridden by the project's
+``mode`` of ``~/.lookahead/config.toml`` (``$LOOKAHEAD_HOME/config.toml`` if
+that is set), overridden by the project's
 ``.lookahead.toml``. Defaults are the conservative ones: shadow mode, no
 allowlisted hosts, no overrides, no trusted annotations.
 
@@ -23,6 +24,7 @@ sandbox_disk_gb = 2
 
 from __future__ import annotations
 
+import os
 import tomllib
 from collections.abc import Mapping
 from dataclasses import dataclass, field
@@ -98,7 +100,8 @@ def load_config(global_path: Path | None = None, project_dir: Path | None = None
     """Global config overridden by ``<project_dir>/.lookahead.toml``."""
     paths = []
     if global_path is None:
-        global_path = Path.home() / ".lookahead" / "config.toml"
+        base = os.environ.get("LOOKAHEAD_HOME")
+        global_path = (Path(base) if base else Path.home() / ".lookahead") / "config.toml"
     paths.append(global_path)
     if project_dir is not None:
         paths.append(project_dir / ".lookahead.toml")

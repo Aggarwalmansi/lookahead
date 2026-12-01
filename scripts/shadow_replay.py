@@ -144,7 +144,7 @@ async def session(i: int, args: argparse.Namespace, bundle: Any) -> dict[str, An
     tools = LocalTools(repo, test_command=f"{sys.executable} -m pytest -q -p no:randomly")
     sandbox = Sandbox(repo, base=tmp, lister=lister)
 
-    async def upstream(call: ToolCall) -> ToolResult:  # the filesystem MCP server's write
+    async def upstream(call: ToolCall, speculative: bool) -> ToolResult:  # the fs server's write
         p = repo / call.args["path"]
         p.write_text(call.args["content"])
         return ToolResult.of("ok")

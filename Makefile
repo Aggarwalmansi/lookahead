@@ -1,4 +1,4 @@
-.PHONY: install lint format typecheck test test-ci check schema clean data study predict llm-baseline effects fuzz engine shadow
+.PHONY: install lint format typecheck test test-ci check schema clean data study predict llm-baseline effects fuzz engine shadow gateway
 
 install:
 	uv sync
@@ -51,6 +51,9 @@ engine:  # engine overhead on this repo (miss and hit paths) -> docs/engine/over
 
 shadow:  # needs `make predict`; 50-session shadow replay with real tools (~25 min)
 	uv run python scripts/shadow_replay.py --sessions 50 --steps 40 --think-min 0.2 --think-max 1.0
+
+gateway:  # gateway overhead budget (PRD 10.5) -> docs/gateway/overhead.md
+	uv run python scripts/gateway_overhead.py
 
 clean:
 	rm -rf .pytest_cache .mypy_cache .ruff_cache .coverage htmlcov dist build

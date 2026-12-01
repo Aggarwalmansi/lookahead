@@ -33,7 +33,8 @@ from lookahead.engine.types import BUILTIN_SERVER, ToolCall, ToolResult
 from lookahead.engine.watcher import Watcher
 from lookahead.ltf.schema import Effect
 
-Upstream = Callable[[ToolCall], Awaitable[ToolResult]]
+#: ``upstream(call, speculative)`` executes a non-built-in call.
+Upstream = Callable[[ToolCall, bool], Awaitable[ToolResult]]
 
 
 class Runner:
@@ -80,12 +81,14 @@ class Runner:
 
     # -- execution ----------------------------------------------------------------
 
-    async def _execute(self, call: ToolCall, sandbox: Sandbox | None = None) -> ToolResult:
+    async def _execute(
+        self, call: ToolCall, sandbox: Sandbox | None = None, speculative: bool = False
+    ) -> ToolResult:
         if call.server == BUILTIN_SERVER:
             return await asyncio.to_thread(self.tools.run, call, sandbox)
         if self.upstream is None:
             raise RuntimeError(f"no upstream for {call.server}")
-        return await self.upstream(call)
+        return await self.upstream(call, speculative)
 
     async def call(self, call: ToolCall) -> tuple[ToolResult, str]:
         """Run one real call; returns ``(result, outcome)`` (hit, partial, miss)."""
@@ -107,9 +110,17 @@ class Runner:
         else:
             outcome = "miss"
             result, executed = await self._execute(call), True
-        self.engine.on_result(call, result, executed=executed)
-        self._launch()
+        self.engine.on_result(call, result, executed=executed, admit=False)
+        asyncio.get_running_loop().call_soon(self._predict_and_launch)
         return result, outcome
+
+    def _predict_and_launch(self) -> None:
+        """Runs right after the reply: prediction is off the critical path."""
+        try:
+            self.engine.predict_next()
+        except Exception:  # a predictor failure only costs speculation
+            self.engine.metrics.squashes["predictor_error"] += 1
+        self._launch()
 
     # -- speculation ----------------------------------------------------------------
 
@@ -134,11 +145,11 @@ class Runner:
                     root = sync.content_root
                     if not self.engine.begin(e.id, root):
                         return
-                    result = await self._execute(e.call, self.sandbox)
+                    result = await self._execute(e.call, self.sandbox, speculative=True)
             else:
                 if not self.engine.begin(e.id, None):
                     return
-                result = await self._execute(e.call, sandbox)
+                result = await self._execute(e.call, sandbox, speculative=True)
             self.engine.finish(e.id, result)
         except asyncio.CancelledError:
             self.engine.fail(e.id, "cancelled")
@@ -162,5 +173,8 @@ class Runner:
         """Wait until no speculation is queued or running (tests, replay)."""
         loop = asyncio.get_running_loop()
         end = loop.time() + timeout_s
-        while (self._tasks or self.engine.scheduler.queue) and loop.time() < end:
+        await asyncio.sleep(0)  # let the deferred prediction run first
+        while (
+            self._tasks or self.engine.scheduler.queue or self.engine._pending_observe
+        ) and loop.time() < end:
             await asyncio.sleep(self.poll_s)
