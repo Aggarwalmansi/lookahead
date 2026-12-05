@@ -631,13 +631,19 @@ def gateway_wrap(
     project: Path = typer.Option(Path("."), "--project"),
     agent: str = typer.Option("claude-code", "--agent"),
     bundle: Path | None = typer.Option(None, "--bundle"),
+    test_command: str | None = typer.Option(
+        None,
+        "--test-command",
+        help="Command for run_tests (use absolute paths: agents may "
+        "launch the gateway without your shell's PATH).",
+    ),
     dry_run: bool = typer.Option(False, "--dry-run", help="Show the change; write nothing."),
 ) -> None:
     """Route a project's stdio MCP servers through Lookahead (reversible)."""
     from lookahead.gateway.wrap import WrapError, apply_wrap, plan_wrap
 
     try:
-        plan = plan_wrap(project, bundle, agent)
+        plan = plan_wrap(project, bundle, agent, test_command)
     except WrapError as e:
         typer.echo(f"error: {e}", err=True)
         raise typer.Exit(1) from e

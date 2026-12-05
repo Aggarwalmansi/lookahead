@@ -64,12 +64,16 @@ def backup_dir(project: Path) -> Path:
     return home() / "backups" / key
 
 
-def gateway_command(project: Path, bundle: Path | None = None) -> dict[str, Any]:
+def gateway_command(
+    project: Path, bundle: Path | None = None, test_command: str | None = None
+) -> dict[str, Any]:
     exe = shutil.which("lookahead")
     cmd, args = (exe, []) if exe else (sys.executable, ["-m", "lookahead.ui.cli"])
     args = [*args, "gateway", "run", "--project", str(project.resolve())]
     if bundle is not None:
         args += ["--bundle", str(bundle.resolve())]
+    if test_command is not None:
+        args += ["--test-command", test_command]
     return {"type": "stdio", "command": cmd, "args": args}
 
 
@@ -88,7 +92,12 @@ class Plan:
         return "".join(difflib.unified_diff(a, b, str(self.path), str(self.path) + " (wrapped)"))
 
 
-def plan_wrap(project: Path, bundle: Path | None = None, agent: str = "claude-code") -> Plan:
+def plan_wrap(
+    project: Path,
+    bundle: Path | None = None,
+    agent: str = "claude-code",
+    test_command: str | None = None,
+) -> Plan:
     if agent in UNVERIFIED_AGENTS:
         raise WrapError(
             f"--agent {agent}: its MCP config location could not be verified "
@@ -112,7 +121,7 @@ def plan_wrap(project: Path, bundle: Path | None = None, agent: str = "claude-co
     moved = {n: e for n, e in servers.items() if isinstance(e, dict) and is_stdio(e)}
     kept = {n: e for n, e in servers.items() if n not in moved}
     new = dict(data)
-    new["mcpServers"] = {**kept, SERVER_NAME: gateway_command(project, bundle)}
+    new["mcpServers"] = {**kept, SERVER_NAME: gateway_command(project, bundle, test_command)}
     wrapped = (json.dumps(new, indent=2) + "\n").encode()
     return Plan(project, path, original, wrapped, moved, sorted(kept))
 

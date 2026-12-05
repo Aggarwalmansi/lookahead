@@ -58,7 +58,7 @@ def test_wrap_unwrap_round_trip_is_byte_identical(tmp_path: Path) -> None:
     proj = tmp_path / "p"
     proj.mkdir()
     (proj / ".mcp.json").write_bytes(ORIG)
-    plan = plan_wrap(proj)
+    plan = plan_wrap(proj, test_command="/x/python -m pytest -q")
     assert set(plan.moved) == {"git", "fs"}
     assert plan.kept == ["remote"]
     assert '+    "lookahead"' in plan.diff() or "lookahead" in plan.diff()
@@ -66,10 +66,13 @@ def test_wrap_unwrap_round_trip_is_byte_identical(tmp_path: Path) -> None:
     wrapped = json.loads((proj / ".mcp.json").read_text())
     assert set(wrapped["mcpServers"]) == {"remote", "lookahead"}
     assert wrapped["other"] == 1
-    assert wrapped["mcpServers"]["lookahead"]["args"][-3:] == [
+    gw_args = wrapped["mcpServers"]["lookahead"]["args"]
+    assert gw_args[-5:] == [
         "run",
         "--project",
         str(proj.resolve()),
+        "--test-command",
+        "/x/python -m pytest -q",
     ]
     ups = load_project(proj)
     assert [u.name for u in ups] == ["fs", "git"]
