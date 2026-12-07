@@ -59,6 +59,10 @@ from lookahead.engine.select import Budget, Item, select
 from lookahead.engine.types import CandidateSource, ToolCall, ToolResult
 from lookahead.ltf.schema import Effect
 
+#: Classes whose real calls may change local state and so fence speculation
+#: (PRD 7.3). E3 network reads change nothing local.
+FENCING = frozenset({Effect.LOCAL_WRITE, Effect.EXTERNAL_EFFECT, Effect.UNKNOWN})
+
 
 class Outcome(StrEnum):
     HIT = "hit"
@@ -92,6 +96,10 @@ class EngineConfig:
     #: Returns the directories git ignores; tree stamps skip them. Re-run
     #: whenever an ignore file changes.
     ignored_dirs: Callable[[], frozenset[str]] | None = None
+    #: Admission rule (PRD 12.3 gate sweep): ``ev`` (the EV gate), ``top1``
+    #: (always the top proposal) or ``thr:<p>`` (every proposal with p >= threshold).
+    #: Budgets and the knapsack apply in every case.
+    gate: str = "ev"
 
 
 @dataclass
@@ -336,7 +344,7 @@ class Engine:
         pre = self._pre.pop(key, None)
         if pre is not None and executed and result.ok:
             self._cache_put(key, result, pre[0], pre[1])
-        if c.effect not in (Effect.LOCAL_READ, Effect.HERMETIC_COMPUTE, Effect.NET_READ_TRUSTED):
+        if c.effect in FENCING:
             self._fence(call, c)
         self._last_result_t = self.clock.monotonic()
         self._pending_observe = (call, result)
@@ -393,9 +401,22 @@ class Engine:
             cand = Candidate(key, self._lkey(prop.call), c.effect, prop.p, cpu, 0.0,
                              prop.call.upstream)  # fmt: skip
             v = expected_value(cand, lat, ctx, self.config.costs)
-            if not admit(v):
-                continue
-            items.append(Item(key, v.ev, cpu, prop.call.upstream))
+            gate = self.config.gate
+            if gate == "ev":
+                if not admit(v):
+                    continue
+                value = v.ev
+            elif gate == "top1":
+                if pending or items:
+                    break
+                value = 1.0
+            elif gate.startswith("thr:"):
+                if prop.p < float(gate[4:]):
+                    continue
+                value = prop.p
+            else:
+                raise ValueError(f"unknown gate {gate!r}")
+            items.append(Item(key, value, cpu, prop.call.upstream))
             pending[key] = (prop, spec, c.effect, v.ev)
         b = self.policy.config.budgets
         budget = Budget(

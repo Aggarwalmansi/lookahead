@@ -1,15 +1,21 @@
 # `lookahead.sim`: the trace-driven simulator
 
-**Purpose.** PRD Section 12. Replays recorded sessions through the real
-engine on a virtual clock, so whole datasets and parameter sweeps can be
-evaluated offline. Day 11 is being built in slices; this README lists only
-what exists.
+**Purpose.** PRD Section 12. The simulator replays recorded sessions
+through the real engine on a virtual clock, so whole datasets and
+parameter sweeps can be evaluated offline. Design: ADRs 0021 (latency
+models) and 0022 (replay).
 
 ## Public API
 
 | Module | API |
 | --- | --- |
 | `latency_models` | `fit_latency_models(sessions, min_n=5) -> LatencyModels`; `LatencyModels` with `tool_draw(tool, rng)`, `llm_draw(model, rng)`, `to_json`, `from_json`, `version`, `timing_quality`; `Draw(seconds, source, version)`; `model_family`; `MIN_N`, `POOLED` |
+| `trace` | `stream_sessions(path, keep)`, `session_from_records(header, steps) -> SimSession` (`seq`, `steps` of `SimCall`s); `kind_of(tool, path, command)`; `engine_call(kind, sig, path)` |
+| `replay` | `simulate(session, SimConfig, latency, predictor_factory) -> SessionResult` (`speedup`, `ceiling`, `stale_hits`, ...); `SimConfig(predictor, gate, latency_scale, max_concurrent, cpu_per_min, cache, coherence, risk_aversion, seed)`; `PredictorSource`, `OracleSource` |
+| `sweep` | `run(sessions, configs, latency, bundle_path, workers)` (multiprocessing), `summarise(rows)`, `bootstrap`; `S1_SCALES`, `S1_POLICIES`, `S2_CONFIGS`, `s1_configs` |
+
+Script: `make sim` (`scripts/simulate.py`) writes `docs/sim/sim.md`, its
+figures, and `data/results/sim/*.parquet`.
 
 ## Invariants
 
@@ -25,3 +31,14 @@ what exists.
   draws from the pooled model; `Draw.source` says which one was used.
 - **Executed calls only.** Interactive tools (`HUMAN_TOOLS`) and denied or
   cancelled calls are not fitted.
+- **Production engine.** The replay runs the production `Engine`; only
+  the clock, the file system and the executor are simulated. With no
+  speculation, it reproduces the analytic baseline exactly.
+- **Causal.** The predictor sees only completed calls. Only the oracle
+  looks ahead.
+- **Stale hits are counted** by comparing each served result with the
+  result at the moment of the call. They are 0 unless `coherence="none"`,
+  which turns off the snoop and the fences.
+- **Worker-independent results.** For a seed, results do not depend on the
+  number of workers: draws depend only on (seed, session id), and
+  predictors run with online learning off.

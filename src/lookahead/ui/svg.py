@@ -204,18 +204,22 @@ def lines(
     y_label: str,
     width: int = 720,
     height: int = 300,
+    bottom: float = 0.0,
 ) -> str:
-    """Line chart: one polyline per series over shared categorical x."""
+    """Line chart: one polyline per series over shared categorical x; the y
+    axis runs from ``bottom`` to the largest value."""
     pad_l, pad_b, pad_t, pad_r = 44, 34, 10, 190
     pw, ph = width - pad_l - pad_r, height - pad_t - pad_b
     ys = [v for vs in series.values() for v in vs]
     top = max(ys) if ys else 1.0
-    top = top if top > 0 else 1.0
+    top = top if top > bottom else bottom + 1.0
+    span = top - bottom
     n = max(len(x_labels) - 1, 1)
     body = [
         f'<line class="axis" x1="{pad_l}" y1="{pad_t + ph}" x2="{pad_l + pw}" y2="{pad_t + ph}"/>',
         f'<line class="axis" x1="{pad_l}" y1="{pad_t}" x2="{pad_l}" y2="{pad_t + ph}"/>',
-        f'<text x="4" y="{pad_t + 10}">{top:.2f}</text><text x="4" y="{pad_t + ph}">0</text>',
+        f'<text x="4" y="{pad_t + 10}">{top:.2f}</text>'
+        f'<text x="4" y="{pad_t + ph}">{bottom:g}</text>',
         f'<text x="{pad_l + pw / 2}" y="{height - 4}" text-anchor="middle">'
         f"{escape(y_label)}</text>",
     ]
@@ -226,7 +230,7 @@ def lines(
         )
     for i, vs in enumerate(series.values()):
         pts = " ".join(
-            f"{_fmt(pad_l + pw * j / n)},{_fmt(pad_t + ph * (1 - v / top))}"
+            f"{_fmt(pad_l + pw * j / n)},{_fmt(pad_t + ph * (1 - (v - bottom) / span))}"
             for j, v in enumerate(vs)
         )
         body.append(f'<polyline class="s{i % 8}" points="{pts}"/>')
@@ -396,4 +400,44 @@ def reliability(
         for x, y in pts:
             body.append(f'<circle class="s{i % 8}" cx="{_fmt(px(x))}" cy="{_fmt(py(y))}" r="2.5"/>')
     body += _legend(list(series), pad_l, pad_t + side + 46)
+    return _svg(width, height, title, "".join(body))
+
+
+def scatter(
+    points: Sequence[tuple[str, float, float]],
+    title: str,
+    x_label: str,
+    y_label: str,
+    width: int = 720,
+    height: int = 360,
+) -> str:
+    """Labelled points ``(label, x, y)``, both axes from their minimum to their maximum."""
+    pad_l, pad_b, pad_t, pad_r = 54, 40, 12, 24
+    pw, ph = width - pad_l - pad_r, height - pad_t - pad_b
+    xs = [x for _, x, _ in points] or [0.0, 1.0]
+    ys = [y for _, _, y in points] or [0.0, 1.0]
+    x0, x1 = min(xs), max(xs)
+    y0, y1 = min(ys), max(ys)
+    x1 = x1 if x1 > x0 else x0 + 1.0
+    y1 = y1 if y1 > y0 else y0 + 1.0
+
+    def px(v: float) -> float:
+        return pad_l + pw * (v - x0) / (x1 - x0)
+
+    def py(v: float) -> float:
+        return pad_t + ph * (1 - (v - y0) / (y1 - y0))
+
+    body = [
+        f'<line class="axis" x1="{pad_l}" y1="{pad_t + ph}" x2="{pad_l + pw}" y2="{pad_t + ph}"/>',
+        f'<line class="axis" x1="{pad_l}" y1="{pad_t}" x2="{pad_l}" y2="{pad_t + ph}"/>',
+        f'<text x="4" y="{pad_t + 10}">{y1:.3f}</text><text x="4" y="{pad_t + ph}">{y0:.3f}</text>',
+        f'<text x="{pad_l}" y="{pad_t + ph + 14}">{x0:.3g}</text>'
+        f'<text x="{pad_l + pw}" y="{pad_t + ph + 14}" text-anchor="end">{x1:.3g}</text>',
+        f'<text x="{pad_l + pw / 2}" y="{height - 6}" text-anchor="middle">'
+        f"{escape(x_label)}</text>",
+        f'<text x="4" y="{pad_t + ph / 2}">{escape(y_label)}</text>',
+    ]
+    for i, (label, x, y) in enumerate(points):
+        body.append(f'<circle class="s{i % 8}" cx="{_fmt(px(x))}" cy="{_fmt(py(y))}" r="4"/>')
+        body.append(f'<text x="{_fmt(px(x) + 6)}" y="{_fmt(py(y) - 6)}">{escape(label)}</text>')
     return _svg(width, height, title, "".join(body))
