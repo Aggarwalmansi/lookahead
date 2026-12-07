@@ -6,6 +6,15 @@ All notable changes to this project. Format follows
 
 ## [Unreleased]
 
+### Added — day 11 (2026-12-07, in progress)
+
+- `lookahead.sim.latency_models` (PRD 12.2, ADR 0021):
+  - per-tool log-normal fits and per-model-family empirical LLM step
+    times, each with a pooled fallback below 5 samples;
+  - seeded draws, each tagged with a content-hashed model version;
+  - JSON save and load that rejects tampered files.
+- Fitted on approximate timing until exact data exists, and labelled so.
+
 ### Fixed — day 10 real session (2026-12-07)
 
 - **`run_tests`:** a `command` argument is now classified by the shell
