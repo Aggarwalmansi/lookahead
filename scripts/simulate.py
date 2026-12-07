@@ -97,13 +97,22 @@ def main() -> int:
     val = sorted(
         (s for s, v in split.items() if v == "validation"), key=lambda s: rank(args.seed, s)
     )
-    scale_ids = set(test[: args.scale_sessions])
-    scale_ids |= set(val[: max(0, args.scale_sessions - len(scale_ids))])
-    sweep_ids = set(test[: args.sweep_sessions])
-    log(f"loading {len(scale_ids):,} sessions ({len(test):,} test, rest validation)")
-    sessions = load(scale_ids)
-    sweep = [s for s in sessions if s.session_id in sweep_ids]
-    log(f"  loaded {len(sessions):,}; sweep sample {len(sweep):,}")
+    # The split file lists a few sessions the ingested traces do not contain, so load
+    # a margin and keep exactly the first N present sessions in rank order.
+    order = test + val
+    want = order[: args.scale_sessions + 200]
+    log(f"loading up to {len(want):,} ranked sessions (test first, then validation)")
+    loaded = {s.session_id: s for s in load(set(want))}
+    pos = {sid: i for i, sid in enumerate(order)}
+    sessions = sorted(loaded.values(), key=lambda s: pos[s.session_id])[: args.scale_sessions]
+    missing = [sid for sid in want[: len(sessions)] if sid not in loaded]
+    tests_loaded = [s for s in sessions if split[s.session_id] == "test"]
+    sweep = tests_loaded[: args.sweep_sessions]  # the first N present test sessions, by rank
+    n_test = len(tests_loaded)
+    log(
+        f"  {len(sessions):,} sessions ({n_test:,} test); {len(missing)} listed in the "
+        f"splits but absent from the traces; sweep sample {len(sweep):,}"
+    )
 
     def progress(i: int, n: int) -> None:
         log(f"  {i:,}/{n:,}")
@@ -155,6 +164,8 @@ def main() -> int:
             "latency_models": lm.version,
             "latency_timing": lm.timing_quality,
             "scale_sessions": len(sessions),
+            "scale_test_sessions": n_test,
+            "split_ids_absent_from_traces": len(missing),
             "sweep_sessions": len(sweep),
             "wall_s": round(time.time() - t_all, 1),
         },
