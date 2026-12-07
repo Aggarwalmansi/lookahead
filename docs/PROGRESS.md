@@ -806,3 +806,92 @@ All test repos, [95% CI over repos] (commit `5440366`, bundle `8bb8d21b9143b076`
     gateway.
 - **The e2e checklist's subjective rows are the owner's to fill in.** One
   is "no noticeable added latency" (`tests/e2e/claude_code.md`).
+
+## Day 11 — 2026-12-07: trace-driven simulator
+
+### Done
+
+- **Latency models** (`sim.latency_models`, ADR 0021). Built by another
+  session and committed separately (`4acc856`).
+- **Trace kinds** (`sim.trace`).
+- **Discrete-event replay through the production engine** (`sim.replay`):
+  - a virtual clock and a path-hash file system;
+  - stale-hit detection;
+  - predictor, oracle and no-speculation sources;
+  - gate and budget configurations, and a coherence ablation.
+- **Parallel sweeps** (`sim.sweep`).
+- `make sim`; ADR 0022; CORRECTIONS 47–49.
+- **Engine:** a `gate` option, and E3 calls no longer fence.
+- The other session stopped after the latency models; this session
+  finished the day.
+
+### Acceptance criteria
+
+| Criterion | Result | Evidence |
+| --- | --- | --- |
+| 10,000 sessions simulated in under 30 minutes | PASS. 10,000 dataset sessions (all 5,542 test-split sessions plus 4,458 validation sessions, seeded rank) through the production engine with the calibrated MIX predictor, the EV gate and 8 workers took 743 s (budget 1,800 s). Stale hits: 0. The whole `make sim` run, including the sweeps, took 1,794 s. | `docs/sim/sim.md`; `data/results/sim/summary.json` |
+| Sweeps S1 and S2 produced | PASS. S1 covers tool-latency scale x0.25/x1/x4/x16 for the EV gate and the oracle, with the Amdahl ceiling. S2 covers top-1, thresholds 0.3/0.5/0.7, the EV gate at risk aversion 0.25/1/4, budgets of 1 slot/10 CPU-s and 4 slots/120 CPU-s, and the oracle. Each ran on the first 1,000 test sessions by seeded rank. Stale hits are 0 in every configuration. A second run of the same commit reproduced every sweep number exactly. | `docs/sim/sim.md`; `docs/sim/figures/s1_speedup_vs_latency.svg`, `s2_frontier.svg` |
+
+### Numbers measured
+
+All numbers are provisional: the latency models are fitted on the owner's
+approximate timing, and the datasets record no timing.
+
+- **Scale run** (10,000 sessions, EV gate + MIX):
+
+  | measure | value |
+  |---|---|
+  | aggregate speedup | 1.0054 |
+  | mean speedup [95% CI] | 1.0050 [1.0038, 1.0065] |
+  | median speedup | 1.0000 |
+  | Amdahl ceiling | 1.0139 (39.2% of it achieved) |
+  | coverage | 0.167 |
+  | accuracy | 0.093 |
+  | CPU-s wasted per second saved | 1.21 |
+
+  The median is 1.0000: most sessions get no hit at all.
+- **S1** (aggregate speedup / ceiling):
+
+  | scale | EV gate | oracle | ceiling |
+  |---|---|---|---|
+  | x0.25 | 1.0015 | 1.0028 | 1.0057 |
+  | x1 | 1.0046 | 1.0079 | 1.0134 |
+  | x4 | 1.0079 | 1.0102 | 1.0203 |
+  | x16 | 1.0040 | 1.0079 | 1.0168 |
+
+  The ceiling falls from x4 to x16: once tool time exceeds the LLM step
+  before it, a step can hide at most its LLM time, so the hideable
+  fraction shrinks while total time grows.
+- **S2** (x1):
+  - The EV gate (1.0046) matches always-top-1 (1.0045) with 9.4% accuracy
+    against 11.3%.
+  - Fixed thresholds speculate far less (111 to 646 issued, against
+    21,332) and gain almost nothing (1.0002 to 1.0009). Few concretisable
+    candidates reach p ≥ 0.3.
+  - Risk aversion 0.25 to 4 barely changes the EV gate.
+  - The oracle reaches 1.0079, 59.3% of the ceiling. It is limited by
+    the budget (2 slots) and by calls whose results are needed before
+    they could finish.
+
+### Deviations
+
+- **Validation moves to day 13.** PRD 12.5 (simulator vs live, E9) needs
+  the day-12 reference agent (CORRECTIONS 49).
+- **Not swept yet:** the cache-policy and watcher-only coherence rows of
+  PRD 12.3. The machinery supports cache and coherence settings, and the
+  coherence-none ablation is unit-tested: it serves stale results.
+- **Sweeps use the first 1,000 test sessions, not all 5,542**, to keep
+  `make sim` near 30 minutes.
+
+### Open issues
+
+- **The ceiling itself is tiny (about 1.4%).** Drawn LLM steps (Claude
+  models, about 10 s) dwarf drawn tool times. Exact timing and the
+  day-12 reference agent will show whether that holds for real runs.
+- **The predictor is the bottleneck, not the engine.**
+  - The EV gate gets 39% of the ceiling, the oracle 59%.
+  - Only 16.7% of eligible calls were served.
+  - Fixed thresholds show that calibrated p is rarely high for calls the
+    gateway can actually run.
+- **Waste.** 1.2 to 1.5 CPU-seconds wasted per second saved under the EV
+  gate.

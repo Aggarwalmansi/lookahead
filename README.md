@@ -6,7 +6,7 @@ Lookahead treats a coding agent as a stalling in-order processor: it measures
 where the agent waits, predicts the next tool call, runs safe calls early, and
 commits results only when the agent actually asks for them.
 
-> **Status: alpha (build day 10 of 15).** Only the read-only profiler is
+> **Status: alpha (build day 11 of 15).** Only the read-only profiler is
 > usable: `pipx install lookahead-agent==0.1.0a1`, then `lookahead profile`. The plan and every requirement are in [PRD.md](PRD.md); progress is in
 > [docs/PROGRESS.md](docs/PROGRESS.md).
 
@@ -30,6 +30,7 @@ make fuzz                                # shell-classifier fuzz, 10,000 example
 make engine                              # engine miss/hit overhead -> docs/engine/
 make shadow                              # 50-session shadow replay with real tools
 make gateway                             # MCP gateway overhead budget -> docs/gateway/
+make sim                                 # 10,000-session simulation + sweeps S1, S2 -> docs/sim/
 ```
 
 The measurement study (data, time breakdown, tool latency, Amdahl ceiling,

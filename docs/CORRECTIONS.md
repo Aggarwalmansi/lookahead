@@ -342,3 +342,19 @@ Each entry: what the PRD says, what was found, what the code does, date.
     only real test runners are E1; anything else is UNKNOWN and never
     speculated. Real calls still run what the agent asked for, just as its
     own shell tool would, under Claude Code's permission prompts.
+47. **E3 calls no longer fence.** The day-9 engine fenced (flushed
+    speculation) on every real call that was not E0, E1 or E2. That
+    included E3 network reads, which change no local state, so PRD 7.3's
+    "Any E4 call is a fence" was over-applied. Fences are now E4, E5 and
+    UNKNOWN only. The simulator's kind mapping depends on this.
+48. **The splits list a session the traces do not contain.** Of the 10,200
+    ranked sessions loaded for the simulator, one session in
+    `data/splits/sessions.json` is in neither dataset's LTF file. The
+    split file lists 40,005 sessions against 40,000 ingested. The
+    simulator therefore takes the first N sessions that are actually
+    present. The first full run reported 9,999 sessions for that reason
+    and was rerun.
+49. **Simulator validation (PRD 12.5) moves to day 13 (E9).** It needs live
+    reference-agent runs, which arrive on day 12. Until then, every
+    simulated speedup rests on latency models fitted on the owner's
+    approximate timing (ADR 0021), and is labelled provisional.

@@ -6,7 +6,23 @@ All notable changes to this project. Format follows
 
 ## [Unreleased]
 
-### Added — day 11 (2026-12-07, in progress)
+### Added — day 11 (2026-12-07)
+
+- **The trace-driven simulator** (PRD 12, ADR 0022):
+  - `sim.trace`: kinds from the effect model, from recorded calls to
+    engine calls;
+  - `sim.replay`: a discrete-event replay through the production engine
+    on a virtual clock, with a path-hash file system and stale-hit
+    detection, plus predictor and oracle sources and a coherence ablation;
+  - `sim.sweep`: parallel sweeps, bootstrap summaries, and the S1/S2
+    configurations.
+- Engine:
+  - `EngineConfig.gate` (`ev` | `top1` | `thr:p`);
+  - only E4, E5 and UNKNOWN calls fence (E3 no longer does).
+- `ui.svg`: a y-axis floor on `lines`, and `scatter`.
+- `make sim` (`scripts/simulate.py`) writes the scale run and sweeps S1
+  and S2: `docs/sim/sim.md`, its figures, and
+  `data/results/sim/*.parquet`.
 
 - `lookahead.sim.latency_models` (PRD 12.2, ADR 0021):
   - per-tool log-normal fits and per-model-family empirical LLM step
