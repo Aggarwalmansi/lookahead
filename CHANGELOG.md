@@ -6,6 +6,19 @@ All notable changes to this project. Format follows
 
 ## [Unreleased]
 
+### Fixed — day 10 real session (2026-12-07)
+
+- **`run_tests`:** a `command` argument is now classified by the shell
+  classifier. Only test runners stay E1, so commands like `ruff` or `mypy`
+  are never speculated (registry `shell_arg`; CORRECTIONS 46).
+- **Gateway:**
+  - the LTF header is flushed at start;
+  - SIGTERM/SIGINT closes the trace, removes the sandbox and exits;
+  - sandboxes live under `sandboxes/<pid>`, and those of dead gateways
+    are removed.
+- `gateway wrap --test-command` (an absolute `run_tests` command).
+- `scripts/e2e_session_report.py` writes `docs/gateway/e2e_session.md`.
+
 ### Added — day 10 (2026-12-01)
 
 - `lookahead.gateway`, the speculative MCP gateway (PRD 10):

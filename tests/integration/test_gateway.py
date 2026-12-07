@@ -242,3 +242,39 @@ def test_in_process_gateway_with_memory_streams(world: tuple[Path, Path]) -> Non
     assert st["upstreams"]["fake"]["tools"] >= 7
     assert st["fail_open"] == 0
     assert "miss" in st["handler_ms"]
+
+
+def test_sigterm_shutdown_is_clean(world: tuple[Path, Path]) -> None:
+    """Found in the day-10 real session: killed gateways left empty traces and sandboxes."""
+    import signal
+    import time
+
+    home, repo = world
+    sb_root = home / "sandboxes"
+    sb_root.mkdir(parents=True, exist_ok=True)
+    (sb_root / "999999").mkdir()  # left by a gateway that no longer exists
+    proc = subprocess.Popen(
+        [sys.executable, "-m", "lookahead.ui.cli", "gateway", "run", "--project", str(repo)],
+        stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+        env={**os.environ, "LOOKAHEAD_HOME": str(home)},
+    )  # fmt: skip
+    try:
+        latest = home / "sessions" / "latest"
+        deadline = time.monotonic() + 60
+        while not (latest.exists() and (sb_root / str(proc.pid)).exists()):
+            assert time.monotonic() < deadline, "gateway did not start"
+            assert proc.poll() is None, "gateway exited early"
+            time.sleep(0.05)
+        sid = latest.read_text().strip()
+        trace = home / "sessions" / f"{sid}.ltf.jsonl"
+        assert trace.read_text().count('"record":"session"') == 1  # header flushed at once
+        assert not (sb_root / "999999").exists()  # stale sandbox removed
+        proc.send_signal(signal.SIGTERM)
+        assert proc.wait(timeout=30) == 0
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+    records = [json.loads(line) for line in trace.read_text().splitlines()]
+    assert records[-1]["record"] == "session"
+    assert records[-1]["ended_at"] is not None
+    assert not (sb_root / str(proc.pid)).exists() or not any((sb_root / str(proc.pid)).iterdir())

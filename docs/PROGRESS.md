@@ -737,7 +737,7 @@ All test repos, [95% CI over repos] (commit `5440366`, bundle `8bb8d21b9143b076`
 | --- | --- | --- |
 | Conformance + integration tests pass | PASS. The official SDK client drives the real gateway process (and, in another test, the in-process gateway over memory streams), which proxies a FastMCP upstream. Covered: initialize, tools/list (aggregation, name-spacing, annotations and schemas passed through), tools/call (verbatim upstream errors, unknown tools), `${VAR}` env passthrough, non-idempotent calls never repeated, crash, restart and recovery, `tools/list_changed` forwarded, built-in tools, verified cache hits, an LTF trace with no contents, and `lookahead top`. Unit tests cover wrap/unwrap (byte-identical round trip; refusal of edited configs, unverified agents and bad files), modes, the breaker, hedging, retries and the rate limit. 826 tests pass (CI profile), with 91% coverage. | `tests/integration/test_gateway.py`, `tests/unit/test_gateway_parts.py` |
 | Overhead budget met (PRD 10.5) | PASS. 10,000 calls per configuration against a no-op upstream: added on a miss, p50 1.388 ms (budget 2) and p99 3.991 ms (budget 5). A hit inside the gateway takes 0.043 ms at p50 (budget 1); the client-side round trip is 1.177 ms, of which the SDK's own stdio cost is the bulk. RSS is 63.5 MB, or 124.8 MB with the predictor loaded (budget 150). | `docs/gateway/overhead.md` |
-| 30-minute real Claude Code session works | **PENDING.** It needs the owner: their Claude Code, their usage, a project they choose. The checklist is ready in `tests/e2e/claude_code.md`. | — |
+| 30-minute real Claude Code session works | PASS, recorded 2026-12-07. The owner ran Claude Code (desktop app) in this repository through the wrapped gateway: shadow mode, the MIX predictor, Day 11 work. 95 tool calls over 29.9 minutes from first call to last result (the gateway ran from 10:19:41 to 10:49 UTC). All 95 succeeded, with 0 fail-open fallbacks and 0 shadow mismatches in 3 comparisons. Unwrap removed `.mcp.json` (there was none before), and the working tree was otherwise unchanged. | `docs/gateway/e2e_session.md` (`scripts/e2e_session_report.py`) |
 
 ### Numbers measured
 
@@ -774,3 +774,35 @@ All test repos, [95% CI over repos] (commit `5440366`, bundle `8bb8d21b9143b076`
   event loop.
 - **Tool names change after wrap** (`mcp__lookahead__…`). Existing
   permission rules for wrapped servers stop matching. `wrap` warns.
+
+### Day 10 addendum (2026-12-07): the real session and what it found
+
+- **Session numbers** (`docs/gateway/e2e_session.md`):
+  - 95 calls: `search_text` 33, `read_file` 28, `run_tests` 16, `list_dir`
+    10, `git_status` 5, `git_log` 2, `git_diff` 1.
+  - The median gap between a result and the next call was 2.1 s (p90
+    9.6 s).
+  - The engine issued 69 speculations; 3 would have hit, all identical to
+    the real results.
+  - Accuracy was 0.029 and coverage 0.032, with 48.8 CPU-seconds wasted
+    and 13 proposals refused by the budget.
+  - Speculation barely pays here: the predictor's candidates rarely match
+    what Claude asks for next, through a tool set it was not trained on.
+- **Security gap, fixed.** The agent passed `run_tests` its own `command`:
+  `ruff check`, `mypy`, `/usr/bin/env HYPOTHESIS_PROFILE=ci …`.
+  - The registry said `run_tests` is E1 whatever the command, so a
+    repeated arbitrary command could have been speculated.
+  - A `command` argument is now joined with the shell classifier's class:
+    only test runners stay E1; anything else is UNKNOWN and never
+    speculated (CORRECTIONS 46).
+- **Robustness fixes:**
+  - Gateways that ended without making a call left empty trace files,
+    because the header was never flushed. It is now flushed at start.
+  - SIGTERM/SIGINT could not stop the gateway, because the SDK reads stdin
+    on a blocking thread. A signal now closes the trace, removes the
+    sandbox and exits.
+  - Sandboxes now live under `sandboxes/<pid>`, and a starting gateway
+    removes those of dead processes. One was left from a 2026-12-06
+    gateway.
+- **The e2e checklist's subjective rows are the owner's to fill in.** One
+  is "no noticeable added latency" (`tests/e2e/claude_code.md`).

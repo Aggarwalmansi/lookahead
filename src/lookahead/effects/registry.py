@@ -23,6 +23,9 @@ class Entry:
     source: str
     effect: Effect | None = None  # None when ``shell`` is set
     shell: str | None = None  # argument holding a shell command string
+    #: Optional argument holding a shell command that overrides the tool's default
+    #: action; when present, the class is joined with the shell classifier's.
+    shell_arg: str | None = None
     note: str = ""
 
     @property
@@ -80,6 +83,7 @@ def _entries(group: str, source: str, tools: Mapping[str, Any]) -> dict[str, Ent
             source=str(spec.get("source", source)),
             effect=parse_effect(str(eff)) if eff is not None else None,
             shell=str(shell) if shell is not None else None,
+            shell_arg=str(spec["shell_arg"]) if spec.get("shell_arg") else None,
             note=str(spec.get("note", "")),
         )
     return out

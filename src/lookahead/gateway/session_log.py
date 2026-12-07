@@ -75,6 +75,7 @@ class SessionLog:
         )
         self.writer = LTFWriter(self.path)
         self.writer.begin(self.header)
+        self.writer._fh.flush()  # a gateway that makes no calls still leaves its header
         self.t0 = time.monotonic()
         self.step = 0
         (self.dir / "latest").write_text(self.session_id + "\n")

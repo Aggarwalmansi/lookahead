@@ -126,6 +126,13 @@ class Classifier:
         assert entry.effect is not None
         floor = hint_floor(annotations, entry.effect)
         eff = join(entry.effect, floor)
+        if entry.shell_arg is not None and isinstance(args, Mapping) and entry.shell_arg in args:
+            cmd = args[entry.shell_arg]
+            v = classify_shell(cmd) if isinstance(cmd, str) else None
+            eff = join(eff, v.effect if v is not None else Effect.UNKNOWN)
+            if eff is not entry.effect:
+                why = v.reason if v is not None else "command is not a string"
+                return Classification(eff, "shell", f"{entry.shell_arg}: {why}", key, (), v)
         hosts = srv.hosts.get(package or "", ()) if eff is Effect.NET_READ_TRUSTED else ()
         if eff is not entry.effect:
             return Classification(eff, "annotations", "annotations raised the class", key, hosts)

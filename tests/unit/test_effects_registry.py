@@ -256,3 +256,20 @@ def test_parse_registry_rejects_bad_entries() -> None:
     dup = {"source": "s", "packages": ["p"], "tools": {}}
     with pytest.raises(ValueError, match="claimed"):
         parse_registry({**base, "mcp_servers": {"a": dup, "b": dup}})
+
+
+def test_run_tests_command_must_be_a_test_runner() -> None:
+    """Found in the day-10 real session: the agent passed ruff, mypy and env commands."""
+    c = Classifier()
+    lk = ServerRef("lookahead", "lookahead-agent")
+    assert c.mcp(lk, "run_tests", {}).effect is E1
+    assert c.mcp(lk, "run_tests", {"command": "pytest -q tests/unit"}).effect is E1
+    for cmd in (
+        "ruff check src",
+        "mypy src",
+        "/usr/bin/env X=1 pytest",
+        "rm -rf /",
+        "make test install",
+    ):
+        assert c.mcp(lk, "run_tests", {"command": cmd}).effect is U, cmd
+    assert c.mcp(lk, "run_tests", {"command": ["pytest"]}).effect is U

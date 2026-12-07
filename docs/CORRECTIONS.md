@@ -333,3 +333,12 @@ Each entry: what the PRD says, what was found, what the code does, date.
     by `npx`/`uvx` at run time, which is network egress in tests. The
     tests use a fake upstream built on the SDK's own FastMCP server
     instead, driven by the SDK's own client.
+46. **`run_tests` with a `command` is only as safe as the command.** PRD
+    10.3 describes `run_tests` as running the configured test command. The
+    built-in tool also accepts a `command` argument, and in the day-10 real
+    session the agent used it for `ruff`, `mypy` and `env …` invocations.
+    The registry now gives `run_tests` a `shell_arg`. When a command is
+    passed, its class is joined with the shell classifier's verdict, so
+    only real test runners are E1; anything else is UNKNOWN and never
+    speculated. Real calls still run what the agent asked for, just as its
+    own shell tool would, under Claude Code's permission prompts.

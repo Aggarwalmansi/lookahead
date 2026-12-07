@@ -26,6 +26,8 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import os
+import shutil
+import signal
 import sys
 import time
 from collections.abc import Awaitable, Callable
@@ -173,6 +175,7 @@ class Gateway:
         self.runner: Runner | None = None
         self.log: SessionLog | None = None
         self.fail_open = 0
+        self._sandbox: Sandbox | None = None
         #: Seconds spent in the call handler (request in -> reply out), by outcome,
         #: excluding the LTF write. Reported by `status()` as percentiles.
         self.handler_s: dict[str, list[float]] = {}
@@ -332,7 +335,7 @@ class Gateway:
         sandbox = None
         if not sys.platform.startswith("win"):
             with contextlib.suppress(OSError):
-                sandbox = Sandbox(root, base=home() / "sandboxes", lister=lister)
+                sandbox = Sandbox(root, base=sandbox_base(), lister=lister)
         tools = LocalTools(root, self.opts.test_command, env={**os.environ, **self.opts.extra_env})
         runner = Runner(engine, tools, sandbox, upstream=self._upstream)
         return engine, runner, sandbox
@@ -347,8 +350,8 @@ class Gateway:
             self.opts.upstreams if self.opts.upstreams is not None else load_project(self.project)
         )
         resolved = [(s.resolved(), s.package()) for s in specs]
-        (home() / "sandboxes").mkdir(parents=True, exist_ok=True)
         self.engine, self.runner, sandbox = self._make_engine()
+        self._sandbox = sandbox
         self.log = SessionLog(
             self.opts.session_dir or home() / "sessions", self.project, self.opts.client
         )
@@ -370,8 +373,53 @@ class Gateway:
             self.log.close()
 
     async def run_stdio(self) -> None:
+        loop = asyncio.get_running_loop()
+        for sig in (signal.SIGTERM, signal.SIGINT):
+            with contextlib.suppress(NotImplementedError, RuntimeError, ValueError):
+                loop.add_signal_handler(sig, self._on_signal)
         async with stdio_server() as (read, write):
             await self.serve(read, write)
+
+    def _on_signal(self) -> None:
+        """SIGTERM/SIGINT: close the trace and remove the sandbox, then exit.
+
+        A cancel cannot interrupt the SDK's blocking stdin read (a worker
+        thread), so shutdown does its own cleanup and exits directly.
+        Upstream processes see EOF on their pipes and exit.
+        """
+        with contextlib.suppress(Exception):
+            if self.log is not None and self.engine is not None:
+                self.log.snapshot(self.engine.metrics, self.status())
+                self.log.close()
+        with contextlib.suppress(Exception):
+            if self._sandbox is not None:
+                self._sandbox.close()
+        os._exit(0)
+
+
+def sandbox_base() -> Path:
+    """This process's sandbox folder; removes folders left by dead gateways."""
+    root = home() / "sandboxes"
+    root.mkdir(parents=True, exist_ok=True)
+    for d in root.iterdir():
+        if not d.is_dir():
+            continue
+        pid = int(d.name) if d.name.isdigit() else None
+        if pid is None or not _alive(pid):
+            shutil.rmtree(d, ignore_errors=True)
+    mine = root / str(os.getpid())
+    mine.mkdir(exist_ok=True)
+    return mine
+
+
+def _alive(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
 
 
 def run(opts: GatewayOptions) -> None:

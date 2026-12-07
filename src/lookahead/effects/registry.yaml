@@ -8,6 +8,8 @@
 # effect: E0..E5 or UNKNOWN.
 # shell:  name of the argument holding a shell command string; the class is then
 #         the shell classifier's (E0, E1 or UNKNOWN).
+# shell_arg: an optional argument that replaces the tool's own command; when it is
+#         present the class is join(effect, shell classifier's class).
 # MCP servers are matched by package identity, never by the name a user gave
 # the server: a server called "filesystem" that is not the reference package
 # gets no registry entry.
@@ -68,7 +70,7 @@ mcp_servers:
       git_status: {effect: E0}
       git_diff: {effect: E0}
       git_log: {effect: E0}
-      run_tests: {effect: E1}
+      run_tests: {effect: E1, shell_arg: command, note: "a `command` argument must itself be a test runner"}
   filesystem:
     source: https://github.com/modelcontextprotocol/servers/blob/main/src/filesystem/README.md
     packages: ["@modelcontextprotocol/server-filesystem", "mcp-server-filesystem"]
