@@ -365,8 +365,16 @@ class Sandbox:
         return env
 
     def rewrite(self, text: str) -> str:
-        """Sandbox paths in output -> repo paths."""
-        return text.replace(str(self.root), str(self.repo))
+        """Sandbox paths in output -> repo paths.
+
+        Absolute sandbox paths become repo paths. A path printed relative to
+        the sandbox that climbs into the real repo (a symlinked ``.venv``
+        resolves there, and pytest prints it relative to its root) loses the
+        climb: from inside the repo it is the same path without it.
+        """
+        text = text.replace(str(self.root), str(self.repo))
+        climb = os.path.relpath(self.repo, self.root) + os.sep
+        return text.replace(climb, "")
 
     def run(
         self,

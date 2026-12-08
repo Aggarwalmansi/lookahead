@@ -895,3 +895,113 @@ approximate timing, and the datasets record no timing.
     gateway can actually run.
 - **Waste.** 1.2 to 1.5 CPU-seconds wasted per second saved under the EV
   gate.
+
+## Day 12 — 2026-12-08: reference agent, LLM access, record/replay, workbench
+
+### Done
+
+- **Reference agent** `lookahead.agent` (ADRs 0009, 0023, 0024).
+  - A port of mini-swe-agent 2.4.6's loop and prompts (MIT). Every bash
+    action is a built-in `run_command` call through the speculation
+    engine.
+  - LTF output with exact timing.
+- **LLM access.**
+  - An OpenAI-compatible client for Groq, Cerebras, Gemini, OpenRouter
+    and Ollama.
+  - A persistent SQLite rate limiter (RPM/RPD/TPM/TPD).
+  - A fallback chain with capped backoff that honours Gemini's
+    `retryDelay`.
+  - `free_only` providers: OpenRouter sends only `:free` ids, and the key
+    has a credit limit of 0.
+- **Record/replay.**
+  - Recordings keep prompt hashes and responses, never prompts.
+  - Replays wait the recorded model latency, and the guard raises on any
+    changed prompt.
+  - An oracle source proposes the recording's next command.
+- **Workbench** `lookahead.bench` (ADR 0025).
+  - 10 permissively licensed repos pinned at tags, and 30 seeded
+    single-token bugs (3 per repo), frozen in `bench/tasks.lock.json`.
+  - Per-task `.venv`s, reset and judging.
+  - `python -m lookahead.bench.run record|replay` with the configs off,
+    shadow, on, thr0.5 and oracle.
+- **Confinement** (ADR 0026). Every agent command, real or speculative,
+  runs under macOS `sandbox-exec`: no reads or writes outside the task and
+  the agent's own `HOME`/`TMPDIR`, and no network. Python's `random` is
+  seeded at start-up.
+- **Engine fix.** Sandbox-relative paths into the real repo are rewritten
+  in served output (CORRECTIONS 55).
+- **Docs.** `docs/llm_limits.md`, `docs/bench/record_replay.md`, and
+  CORRECTIONS 50–56.
+
+### Acceptance criteria
+
+| Criterion | Result | Evidence |
+| --- | --- | --- |
+| Record + replay on 3 tasks with identical prompt hashes across configs | PASS. `cachetools-1`, `itsdangerous-1` and `more-itertools-1` were each recorded once (Lookahead off, confined, real LLM). Each was then replayed under off, shadow, on, thr0.5 and oracle. All 15 replays matched the recording's prompt hash at every step, and all 15 resolved the task. | `docs/bench/record_replay.md` (`scripts/record_replay_report.py`, exit 0) |
+
+### Numbers measured
+
+From `docs/bench/record_replay.md` (one repetition each):
+
+| Task | Model | Steps | Off wall s | Oracle wall s | Oracle outcomes | Predictor configs (on, thr0.5) |
+| --- | --- | --- | --- | --- | --- | --- |
+| cachetools-1 | groq gpt-oss-120b | 11 | 13.0 | 12.2 | hit 1, partial 2, miss 8 | 11 misses |
+| itsdangerous-1 | groq qwen3.8-27b | 9 | 7.5 | 7.5 | hit 3, miss 6 | 9 misses |
+| more-itertools-1 | groq qwen3.8-27b | 13 | 25.7 | 26.0 | hit 1, miss 12 | 13 misses |
+
+Workbench baselines (`tasks.lock.json`, full suite at the pinned commit),
+in seconds:
+
+| Repo | Baseline s |
+| --- | --- |
+| tomli | 0.76 |
+| cachetools | 1.34 |
+| itsdangerous | 1.4 |
+| parse | 2.17 |
+| tabulate | 3.51 |
+| boltons | 4.27 |
+| marshmallow | 6.68 |
+| humanize | 8.62 |
+| click | 10.06 |
+| more-itertools | 22.0 |
+
+These are single runs on three tasks, made to check record/replay. They
+are not speedup results; day 13 measures those.
+
+### Deviations
+
+- **Acceptance tasks.** The tasks are `cachetools-1`, `itsdangerous-1`
+  and `more-itertools-1`. `click-1` could not be recorded on the free
+  tiers: one request exceeded Groq's 8K TPM (CORRECTIONS 56).
+- **Free tiers were the bottleneck** (CORRECTIONS 50, `docs/llm_limits.md`):
+  - Cerebras is a 30-day trial, not free.
+  - A recording spends most of a Groq model's 200K-token day.
+  - `gpt-oss-20b` was unusable ("Tool choice is none").
+  - Gemini allows 20 requests per day, and its newest models answered 503.
+  - OpenRouter had withdrawn `gpt-oss-120b:free`. A recording on
+    Nemotron 3 Ultra (free) spent the day's 50 requests, and was later
+    replaced because of the unseeded `random` script below.
+- **Confinement was added mid-day (CORRECTIONS 54).**
+  - An unconfined recording listed the owner's home folder, and that
+    output went to the provider.
+  - The affected recordings, LTF files and result rows were deleted, as
+    the owner chose.
+- **Replay determinism took three fixes** (CORRECTIONS 51, 55):
+  - repr addresses are masked;
+  - `random` is seeded;
+  - the sandbox rewrites relative paths in served output.
+- **Fast suites.** Workbench suites run faster than PRD 13.4's 5–120 s
+  (CORRECTIONS 52).
+- **SWE-bench Lite deferred.** The Docker daemon was not running
+  (CORRECTIONS 53).
+
+### Open issues
+
+- **The predictor got no hits on these tasks.** The on and thr0.5 configs
+  had no hits; only the oracle hit. Three short tasks cannot say why.
+  Day 13 measures predictor accuracy on agent traces properly.
+- **Recording more tasks.** The free tiers allow about one or two
+  recordings per day. Day 13's E-series needs either patience across days
+  or local Ollama with a stronger model.
+- **macOS only.** The benchmark needs `sandbox-exec`. Linux needs
+  bubblewrap or Docker.

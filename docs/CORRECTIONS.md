@@ -358,3 +358,93 @@ Each entry: what the PRD says, what was found, what the code does, date.
     reference-agent runs, which arrive on day 12. Until then, every
     simulated speedup rests on latency models fitted on the owner's
     approximate timing (ADR 0021), and is labelled provisional.
+50. **Free tiers (PRD 13.2), as read on 2026-12-08.**
+    - Cerebras has no permanent free tier. It offers a Free Trial of $5
+      credits that expire after 30 days.
+    - Gemini's docs do not state per-model free limits; they are shown in
+      the AI Studio dashboard only.
+    - Groq's Free Plan table could not be read; the readable table is the
+      Developer plan's.
+
+    `docs/llm_limits.md` records what each page does state, and what this
+    account observed on 2026-12-08:
+    - **Groq.** A day-12 recording spends most of a model's 200K-token
+      daily budget. Its rolling window then blocked further recording for
+      about 24 h.
+    - **Gemini.** The free tier allowed 20 requests per day per model,
+      too few for one 30-step task. The newest Flash models also answered
+      503 "high demand" for hours.
+    - **OpenRouter.** `openai/gpt-oss-120b:free` had been withdrawn.
+      The account allows 50 free requests per day in all.
+
+    The three acceptance tasks were recorded across days of rolling
+    budget, on two Groq models (`qwen/qwen3.8-27b` for `itsdangerous-1`
+    and `more-itertools-1`, `openai/gpt-oss-120b` for `cachetools-1`).
+    Each recording names its own, and one model per task still holds
+    (PRD 13.2). The OpenRouter key has a credit limit of 0, and
+    the client refuses non-`:free` models there (`free_only`).
+51. **Lossless speculation does not by itself give identical prompts (PRD
+    13.3).** Two runs of the same command on the same files can print
+    different bytes: test durations, random seeds, `ls -l` modification
+    times. So even a replay with speculation off would fail the prompt-hash
+    guard.
+    - The reference agent masks these fields in its observations (ADR 0009).
+    - Commands also run with pytest's cache provider and bytecode writing
+      off. A result served from the sandbox then leaves the repo as a real
+      run would have; otherwise a later `ls -la` showed `.pytest_cache`
+      only in the runs where tests really ran in the repo.
+    - The first `click-1` recording failed the guard at step 2 in every
+      configuration, `off` included. A failing test's traceback printed
+      `<CliRunner object at 0x110103590>`, and the address changes on
+      every run. Object addresses in reprs (`… at 0x…`) are now masked
+      too, and `click-1` was re-recorded.
+    - A `more-itertools-1` recording failed the guard at step 13 in every
+      configuration, `off` included. The model had run a script calling
+      `random.choices` without a seed. Masking cannot fix random data, so
+      the confined agent's Python now seeds `random` at start-up
+      (`random.seed(0)` from a `sitecustomize.py` in the agent's `HOME`,
+      ADR 0026), and the task was re-recorded.
+52. **Workbench suites are faster than PRD 13.4's "5–120 s".** The
+    baseline times measured at the pinned commits are in
+    `bench/tasks.lock.json` (`baseline_s`), and several are under 5 s.
+    Small, popular libraries have fast suites. E1 speculation has less to
+    hide on these tasks, which the day-13 results must state.
+53. **SWE-bench Lite subset (PRD 13.4, secondary suite): deferred.** Docker
+    is installed on the build machine but its daemon was not running on
+    day 12 (open question 19.2 #5). The workbench is the primary suite and
+    needs no Docker.
+54. **The reference agent must be confined (PRD 13.1).** The PRD wraps
+    mini-swe-agent's command execution, but does not say that the agent
+    runs model-chosen commands with the user's permissions. Upstream
+    usually runs it in Docker. In a day-12 recording the model left its
+    task folder:
+    - it listed the owner's home folder;
+    - it ran `find /`;
+    - it printed the first 30 lines of another project's `pyproject.toml`.
+
+    That output reached the LLM provider. No secrets file was read.
+
+    Every command now runs under macOS `sandbox-exec` (ADR 0026), with
+    the same profile for real and speculative runs. The affected local
+    recordings were deleted and the tasks re-recorded.
+55. **A speculative result printed sandbox-relative paths (PRD 9.4, lossless
+    serving).** The sandbox symlinks the repo's `.venv`, and Python resolves
+    the link. A pytest traceback served from the sandbox therefore showed
+    `../../../work/cachetools-1/repo/.venv/...` where a real run shows
+    `.venv/...`, and the `oracle` replay of `cachetools-1` failed the
+    prompt-hash guard at step 7.
+    - `Sandbox.rewrite` already mapped absolute sandbox paths to repo
+      paths. It now also drops the climb from the sandbox into the repo
+      (`os.path.relpath(repo, sandbox)`), which gives the path a run in the
+      repo prints, from any subdirectory.
+    - Only a config with a hit on such a command could show it. That is
+      the oracle here: the predictor configs had no hits on these tasks.
+56. **The acceptance tasks are `itsdangerous-1`, `more-itertools-1` and
+    `cachetools-1`, not `click-1`.** PRD 13.5 names no tasks. `click-1`
+    could not be recorded on the free tiers available on 2026-12-08:
+    - its test output grew one Groq request past the 8K tokens-per-minute
+      limit (HTTP 413, 8,028 requested);
+    - Gemini allows 20 requests a day;
+    - OpenRouter's 50 daily requests had been spent.
+
+    `cachetools-1` (one failing test, a 1.3 s suite) was recorded instead.

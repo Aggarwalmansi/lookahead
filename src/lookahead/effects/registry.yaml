@@ -71,6 +71,7 @@ mcp_servers:
       git_diff: {effect: E0}
       git_log: {effect: E0}
       run_tests: {effect: E1, shell_arg: command, note: "a `command` argument must itself be a test runner"}
+      run_command: {effect: E0, shell_arg: command, note: "reference-agent bash tool (not served by the gateway); the class is the shell classifier's verdict"}
   filesystem:
     source: https://github.com/modelcontextprotocol/servers/blob/main/src/filesystem/README.md
     packages: ["@modelcontextprotocol/server-filesystem", "mcp-server-filesystem"]

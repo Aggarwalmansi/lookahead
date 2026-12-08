@@ -2,7 +2,14 @@
 
 ``read_file``, ``list_dir``, ``search_text``, ``git_status``, ``git_diff``,
 ``git_log`` and ``run_tests``. These are the tools the gateway (day 10)
-serves; the engine speculates them. Each is a deterministic function of the
+serves; the engine speculates them.
+
+``run_command`` is the reference agent's bash tool (day 12, PRD 13.1). It is
+not served by the gateway. Its class is the shell classifier's verdict on
+the command (registry ``shell_arg``), so only E0/E1 commands are
+speculated. Its content is ``rc=<exit code>`` on the first line (``rc=timeout``
+if killed), then the combined output, so the exit code is part of the
+equivalence. Each is a deterministic function of the
 repo (``run_tests`` up to timings), so a speculative result equals a real
 one when the read-set is unchanged.
 
@@ -20,13 +27,13 @@ import re
 import shutil
 import subprocess
 import time
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
 from lookahead.effects.shell import SPECULATIVE_ENV
 from lookahead.engine.readsets import rel
-from lookahead.engine.sandbox import Sandbox
+from lookahead.engine.sandbox import Sandbox, kill_group
 from lookahead.engine.types import BUILTIN_SERVER, ToolCall, ToolResult
 
 MAX_READ_BYTES = 2 * 1024**2
@@ -52,11 +59,16 @@ class LocalTools:
         test_command: str = "pytest -q",
         env: Mapping[str, str] | None = None,
         rg: str | None = None,
+        command_timeout_s: float = 120.0,
+        command_wrapper: Callable[[str, Path], str] | None = None,
     ) -> None:
         self.repo = Path(repo).resolve()
         self.test_command = test_command
         self.env = {**(dict(env) if env is not None else dict(os.environ)), **SPECULATIVE_ENV}
         self.rg = rg if rg is not None else shutil.which("rg")
+        self.command_timeout_s = command_timeout_s
+        #: ``wrap(command, cwd) -> command``: e.g. the agent's confinement.
+        self.command_wrapper = command_wrapper
 
     # -- helpers ----------------------------------------------------------------
 
@@ -107,6 +119,18 @@ class LocalTools:
                 text, ok, cpu = self._run_in_repo(cmd)
             equiv = f"{ok}\0{normalize_test_output(text)}"
             return ToolResult.of(text, ok, time.monotonic() - t0, cpu, equiv)
+        elif t == "run_command":
+            cmd = str(a.get("command") or "")
+            if self.command_wrapper is not None:
+                cmd = self.command_wrapper(cmd, sandbox.root if sandbox else self.repo)
+            if sandbox is not None:
+                r = sandbox.run(cmd, timeout_s=self.command_timeout_s, env=self.env)
+                code, out, cpu = r.exit_code, r.output, r.cpu_s
+            else:
+                code, out, cpu = self._command_in_repo(cmd)
+            text = f"rc={'timeout' if code is None else code}\n{out}"
+            equiv = f"{code}\0{normalize_test_output(out)}"
+            return ToolResult.of(text, code == 0, time.monotonic() - t0, cpu, equiv)
         else:
             raise ValueError(f"unknown built-in tool {t!r}")
         c1 = os.times()
@@ -173,3 +197,28 @@ class LocalTools:
         c1 = os.times()
         cpu = (c1.children_user - c0.children_user) + (c1.children_system - c0.children_system)
         return (r.stdout + r.stderr).decode("utf-8", "replace"), r.returncode == 0, cpu
+
+    def _command_in_repo(self, cmd: str) -> tuple[int | None, str, float]:
+        """Run a shell command in the repo; kill its process group on timeout."""
+        c0 = os.times()
+        proc = subprocess.Popen(["/bin/sh", "-c", cmd], cwd=self.repo, env=self.env,
+                                stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT, start_new_session=True)  # fmt: skip
+        code: int | None
+        try:
+            out, _ = proc.communicate(timeout=self.command_timeout_s)
+            code = proc.returncode
+        except subprocess.TimeoutExpired:
+            kill_group(proc)
+            out, _ = proc.communicate()
+            code = None
+        c1 = os.times()
+        cpu = (c1.children_user - c0.children_user) + (c1.children_system - c0.children_system)
+        return code, out.decode("utf-8", "replace"), cpu
+
+
+def split_command_result(content: str) -> tuple[int | None, str]:
+    """``run_command`` content -> (exit code or None on timeout, output)."""
+    head, _, out = content.partition("\n")
+    v = head.removeprefix("rc=")
+    return (None if v == "timeout" else int(v)), out

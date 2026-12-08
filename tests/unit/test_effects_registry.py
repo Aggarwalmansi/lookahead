@@ -61,6 +61,7 @@ EXPECTED: dict[str, Effect | str] = {
         for t in ("read_file", "list_dir", "search_text", "git_status", "git_diff", "git_log")
     },
     "lookahead:run_tests": E1,
+    "lookahead:run_command": E0,  # no command; with one, the shell verdict (below)
     # MCP filesystem
     **{
         f"filesystem:{t}": E0
@@ -273,3 +274,14 @@ def test_run_tests_command_must_be_a_test_runner() -> None:
     ):
         assert c.mcp(lk, "run_tests", {"command": cmd}).effect is U, cmd
     assert c.mcp(lk, "run_tests", {"command": ["pytest"]}).effect is U
+
+
+def test_run_command_takes_the_shell_verdict() -> None:
+    """Day 12: the reference agent's bash tool is exactly as safe as its command."""
+    c = Classifier()
+    lk = ServerRef("lookahead", "lookahead-agent")
+    assert c.mcp(lk, "run_command", {"command": "cat a.py"}).effect is E0
+    assert c.mcp(lk, "run_command", {"command": "grep -rn foo src"}).effect is E0
+    assert c.mcp(lk, "run_command", {"command": "python -m pytest -q"}).effect is E1
+    for cmd in ("sed -i s/a/b/ f.py", "python x.py", "rm -rf /", "cd src && ls"):
+        assert c.mcp(lk, "run_command", {"command": cmd}).effect is U, cmd

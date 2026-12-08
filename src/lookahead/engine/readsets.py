@@ -10,6 +10,9 @@ means a full flush.
   stamped by an in-place tree snapshot.
 * ``run_tests`` (E1) is stamped by the repo's content root, because it
   runs on a sandbox copy.
+* ``run_command`` (the reference agent's bash) reads the whole tree at E0
+  and the content root at E1. A command naming the repo by absolute path
+  is not speculated: it would reach outside the sandbox.
 * Registry file tools (Claude Code ``Read``, MCP filesystem reads) read the
   paths in their path arguments.
 
@@ -30,6 +33,7 @@ PATH_ARGS = ("path", "file_path", "notebook_path", "source", "destination")
 MULTI_PATH_ARGS = ("paths",)
 TREE_TOOLS = frozenset({"search_text", "git_status", "git_diff", "git_log"})
 GIT_TOOLS = frozenset({"git_status", "git_diff", "git_log"})
+COMMAND_TOOLS = frozenset({"run_command", "run_tests"})
 #: Directories whose contents E1 sandboxes do not copy (see engine.sandbox).
 SANDBOX_EXCLUDE: frozenset[str] = frozenset({".git"})
 
@@ -84,6 +88,13 @@ def read_spec(
     directories git ignores). ``sandbox_links``: listings that stand in for
     the directories E1 sandboxes symlink rather than copy
     (``sandbox.link_stamp_dirs``)."""
+    if (
+        call.server == BUILTIN_SERVER
+        and call.tool in COMMAND_TOOLS
+        and root
+        and root.rstrip("/") in str(call.args.get("command") or "")
+    ):
+        return None  # an absolute repo path would escape the sandbox / tree stamp
     if c.effect is Effect.HERMETIC_COMPUTE:
         return ReadSpec(content="", dirs=tuple(sandbox_links))
     if c.effect is Effect.NET_READ_TRUSTED:
@@ -98,6 +109,8 @@ def read_spec(
         if call.tool == "list_dir":
             r = rel(args.get("path", "."), root)
             return ReadSpec(dirs=(r,)) if r is not None else None
+        if call.tool == "run_command":  # an E0 shell command: may read anything, ignored files too
+            return ReadSpec(trees=("",), exclude=DEFAULT_EXCLUDE)
         if call.tool in GIT_TOOLS:
             return ReadSpec(trees=("",), exclude=tree_exclude)
         if call.tool in TREE_TOOLS:

@@ -1,0 +1,48 @@
+# Free LLM providers for the reference agent (PRD 13.2). Bench use only.
+#
+# Limits are the client-side caps the rate limiter enforces. Where a provider
+# page states a number, the number is taken from it (see docs/llm_limits.md for
+# the source and the date it was read). `null` = not stated by the provider; the
+# limiter then relies on the provider's own 429 responses and `retry-after`.
+# Keys are read from the environment variable named in `key_env` (.env, never
+# committed). No key is ever logged.
+
+providers:
+  groq:
+    base_url: https://api.groq.com/openai/v1
+    key_env: GROQ_API_KEY
+    models:
+      # Developer-plan table on console.groq.com/docs/rate-limits (2026-12-08);
+      # the Free-plan table could not be read, so 429s are the real limit.
+      openai/gpt-oss-120b: {rpm: 30, rpd: 1000, tpm: 8000, tpd: 200000}
+      openai/gpt-oss-20b: {rpm: 30, rpd: 1000, tpm: 8000, tpd: 200000}
+      qwen/qwen3.8-27b: {rpm: 30, rpd: 1000, tpm: 8000, tpd: 200000}
+  cerebras:
+    base_url: https://api.cerebras.ai/v1
+    key_env: CEREBRAS_API_KEY
+    models:
+      # "Free Trial" tier: $5 credits that expire after 30 days (not a permanent free tier).
+      gpt-oss-120b: {rpm: 5, rpd: null, tpm: 30000, tpd: 1000000}
+      qwen-3.8-27b: {rpm: 300, rpd: null, tpm: 150000, tpd: null}
+  gemini:
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai
+    key_env: GEMINI_API_KEY
+    models:
+      # Per-model free limits are shown only in the AI Studio dashboard.
+      # rpd 20: the free-tier quota a 429 named on 2026-12-08 (docs/llm_limits.md).
+      gemini-3.8-flash: {rpm: null, rpd: 20, tpm: null, tpd: null}
+      gemini-3.5-flash: {rpm: null, rpd: 20, tpm: null, tpd: null}
+  openrouter:
+    base_url: https://openrouter.ai/api/v1
+    key_env: OPENROUTER_API_KEY
+    # Never spend credits: only ":free" model ids are sent (the client refuses others).
+    free_only: true
+    models:
+      # ":free" models: 20 RPM; 50 RPD with under 10 credits ever purchased.
+      # openai/gpt-oss-120b:free was withdrawn ("unavailable for free") by 2026-12-08.
+      "nvidia/nemotron-3-ultra-550b-a55b:free": {rpm: 20, rpd: 50, tpm: null, tpd: null}
+  ollama:
+    base_url: http://127.0.0.1:11434/v1
+    key_env: null
+    models:
+      "gemma3:1b": {rpm: null, rpd: null, tpm: null, tpd: null}

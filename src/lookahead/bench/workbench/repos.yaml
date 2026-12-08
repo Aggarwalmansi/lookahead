@@ -1,0 +1,83 @@
+# Workbench repositories (PRD 13.4): small, popular, permissively licensed
+# Python projects, pinned to a release tag. `scripts/build_workbench.py`
+# resolves each tag to a commit, checks the licence file, and seeds 3 bugs per
+# repo. Everything it decides is frozen in ../tasks.lock.json.
+#
+# src: directories whose code may be mutated. tests: the test path.
+# test_deps: what the tests need besides the package itself (`pip install -e .`).
+
+seed: 12
+bugs_per_repo: 3
+python: "3.11"
+
+repos:
+  - name: click
+    url: https://github.com/pallets/click
+    tag: 8.5.1
+    licence: BSD-3-Clause
+    src: [src/click]
+    tests: tests
+    test_deps: [pytest]
+  - name: itsdangerous
+    url: https://github.com/pallets/itsdangerous
+    tag: 2.2.0
+    licence: BSD-3-Clause
+    src: [src/itsdangerous]
+    tests: tests
+    test_deps: [pytest, freezegun]
+  - name: more-itertools
+    url: https://github.com/more-itertools/more-itertools
+    tag: v11.2.1
+    licence: MIT
+    src: [more_itertools]
+    tests: tests
+    test_deps: [pytest]
+  - name: cachetools
+    url: https://github.com/tkem/cachetools
+    tag: v8.0.5
+    licence: MIT
+    src: [src/cachetools]
+    tests: tests
+    test_deps: [pytest]
+  - name: tabulate
+    url: https://github.com/astanin/python-tabulate
+    tag: v0.10.0
+    licence: MIT
+    src: [tabulate]
+    tests: test
+    test_deps: [pytest, wcwidth]
+  - name: humanize
+    url: https://github.com/python-humanize/humanize
+    tag: 4.17.0
+    licence: MIT
+    src: [src/humanize]
+    tests: tests
+    test_deps: [pytest, freezegun, pytest-benchmark]
+  - name: parse
+    url: https://github.com/r1chardj0n3s/parse
+    tag: 1.22.4
+    licence: MIT
+    src: [parse]
+    tests: tests
+    test_deps: [pytest, pytest-cov, typing_extensions]  # pyproject addopts use --cov
+  - name: tomli
+    url: https://github.com/hukkin/tomli
+    tag: 2.5.0
+    licence: MIT
+    src: [src/tomli]
+    tests: tests
+    test_deps: [pytest]
+  - name: boltons
+    url: https://github.com/mahmoud/boltons
+    tag: 26.2.0
+    licence: BSD-3-Clause
+    src: [boltons]
+    tests: tests
+    test_deps: [pytest]
+  - name: marshmallow
+    url: https://github.com/marshmallow-code/marshmallow
+    tag: 4.4.0
+    licence: MIT
+    src: [src/marshmallow]
+    tests: tests
+    test_deps: [pytest, simplejson]

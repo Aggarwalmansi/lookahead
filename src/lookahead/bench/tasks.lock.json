@@ -1,0 +1,732 @@
+{
+ "version": 1,
+ "created": "2026-12-07",
+ "seed": 12,
+ "python": "3.11",
+ "bugs_per_repo": 3,
+ "repos": [
+  {
+   "name": "click",
+   "url": "https://github.com/pallets/click",
+   "tag": "8.5.1",
+   "commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+   "licence": "BSD-3-Clause",
+   "licence_file": "LICENSE.txt:9a8ad106a394e853bfe21f42f4e72d592819a22805d991b5f3275029292b658d",
+   "src": [
+    "src/click"
+   ],
+   "tests": "tests",
+   "freeze": [
+    "iniconfig==2.3.1",
+    "packaging==26.4",
+    "pluggy==1.7.0",
+    "pygments==2.21.0",
+    "pytest==9.2.0"
+   ],
+   "baseline_failing": [],
+   "baseline_s": 10.06,
+   "mutation_sites": 677
+  },
+  {
+   "name": "itsdangerous",
+   "url": "https://github.com/pallets/itsdangerous",
+   "tag": "2.2.0",
+   "commit": "096c8d42545d3b68ea21a4f890fb2b2d8979c0bd",
+   "licence": "BSD-3-Clause",
+   "licence_file": "LICENSE.txt:63af09891b6be8ad1a4252ed43af0f4efba7fc948e228367bed7f3c5ae0b09d7",
+   "src": [
+    "src/itsdangerous"
+   ],
+   "tests": "tests",
+   "freeze": [
+    "freezegun==1.5.5",
+    "iniconfig==2.3.1",
+    "packaging==26.4",
+    "pluggy==1.7.0",
+    "pygments==2.21.0",
+    "pytest==9.2.0",
+    "python-dateutil==4.0.0",
+    "tzdata==2026.6"
+   ],
+   "baseline_failing": [],
+   "baseline_s": 1.4,
+   "mutation_sites": 41
+  },
+  {
+   "name": "more-itertools",
+   "url": "https://github.com/more-itertools/more-itertools",
+   "tag": "v11.2.1",
+   "commit": "4aeb4338ae1407d8da9723e86da99efeb446f719",
+   "licence": "MIT",
+   "licence_file": "LICENSE:09f1c8c9e941af3e584d59641ea9b87d83c0cb0fd007eb5ef391a7e2643c1a46",
+   "src": [
+    "more_itertools"
+   ],
+   "tests": "tests",
+   "freeze": [
+    "iniconfig==2.3.1",
+    "packaging==26.4",
+    "pluggy==1.7.0",
+    "pygments==2.21.0",
+    "pytest==9.2.0"
+   ],
+   "baseline_failing": [],
+   "baseline_s": 22.0,
+   "mutation_sites": 563
+  },
+  {
+   "name": "cachetools",
+   "url": "https://github.com/tkem/cachetools",
+   "tag": "v8.0.5",
+   "commit": "b8a9bd911937cfaa590fd9d5c768bcff72ccd4ae",
+   "licence": "MIT",
+   "licence_file": "LICENSE:28c000b52b0ee27138a68ef778227e4057046e86b65f62f1cacb99b0cc49e0d2",
+   "src": [
+    "src/cachetools"
+   ],
+   "tests": "tests",
+   "freeze": [
+    "iniconfig==2.3.1",
+    "packaging==26.4",
+    "pluggy==1.7.0",
+    "pygments==2.21.0",
+    "pytest==9.2.0"
+   ],
+   "baseline_failing": [],
+   "baseline_s": 1.34,
+   "mutation_sites": 90
+  },
+  {
+   "name": "tabulate",
+   "url": "https://github.com/astanin/python-tabulate",
+   "tag": "v0.10.0",
+   "commit": "3b4cd509820e4c45cd2aaba833aa585ea6308b94",
+   "licence": "MIT",
+   "licence_file": "LICENSE:cdfab50d37d8ead06468fb76a3abafcd05c16749ec8a18eebfa50fd48c7cb2d2",
+   "src": [
+    "tabulate"
+   ],
+   "tests": "test",
+   "freeze": [
+    "iniconfig==2.3.1",
+    "packaging==26.4",
+    "pluggy==1.7.0",
+    "pygments==2.21.0",
+    "pytest==9.2.0",
+    "wcwidth==0.9.6"
+   ],
+   "baseline_failing": [],
+   "baseline_s": 3.51,
+   "mutation_sites": 293
+  },
+  {
+   "name": "humanize",
+   "url": "https://github.com/python-humanize/humanize",
+   "tag": "4.17.0",
+   "commit": "a95004512dde4e8f0269946bb4af754382347441",
+   "licence": "MIT",
+   "licence_file": "LICENCE:8ba6c18112a431400ad3c743f70670079b302545d98884fc2f28a91c383a0380",
+   "src": [
+    "src/humanize"
+   ],
+   "tests": "tests",
+   "freeze": [
+    "freezegun==1.5.5",
+    "iniconfig==2.3.1",
+    "packaging==26.4",
+    "pluggy==1.7.0",
+    "py-cpuinfo2==10.1.1",
+    "pygments==2.21.0",
+    "pytest==9.2.0",
+    "pytest-benchmark==5.3.1",
+    "python-dateutil==4.0.0",
+    "tzdata==2026.6"
+   ],
+   "baseline_failing": [],
+   "baseline_s": 8.62,
+   "mutation_sites": 162
+  },
+  {
+   "name": "parse",
+   "url": "https://github.com/r1chardj0n3s/parse",
+   "tag": "1.22.4",
+   "commit": "175b52d5079dd632332bdc8a075f25867d5a6a17",
+   "licence": "MIT",
+   "licence_file": "LICENSE:2cc9942fe3f52a669c1fbb4e0bae9a27300d56564a382e954845c3256c4cabe2",
+   "src": [
+    "parse"
+   ],
+   "tests": "tests",
+   "freeze": [
+    "coverage==7.18.0",
+    "iniconfig==2.3.1",
+    "packaging==26.4",
+    "pluggy==1.7.0",
+    "pygments==2.21.0",
+    "pytest==9.2.0",
+    "pytest-cov==7.1.0",
+    "typing-extensions==4.16.0"
+   ],
+   "baseline_failing": [],
+   "baseline_s": 2.17,
+   "mutation_sites": 130
+  },
+  {
+   "name": "tomli",
+   "url": "https://github.com/hukkin/tomli",
+   "tag": "2.5.0",
+   "commit": "a2a578949199336ebc3884eeba4aede87da41ef2",
+   "licence": "MIT",
+   "licence_file": "LICENSE:b80816b0d530b8accb4c2211783790984a6e3b61922c2b5ee92f3372ab2742fe",
+   "src": [
+    "src/tomli"
+   ],
+   "tests": "tests",
+   "freeze": [
+    "iniconfig==2.3.1",
+    "packaging==26.4",
+    "pluggy==1.7.0",
+    "pygments==2.21.0",
+    "pytest==9.2.0"
+   ],
+   "baseline_failing": [],
+   "baseline_s": 0.76,
+   "mutation_sites": 135
+  },
+  {
+   "name": "boltons",
+   "url": "https://github.com/mahmoud/boltons",
+   "tag": "26.2.0",
+   "commit": "4332b35a278d694f30c99881faa61cde695c7a96",
+   "licence": "BSD-3-Clause",
+   "licence_file": "LICENSE:617273daf4b7b4fbc0e3068bca7df3e3dbc29b4c5641e185917c775cf1795111",
+   "src": [
+    "boltons"
+   ],
+   "tests": "tests",
+   "freeze": [
+    "iniconfig==2.3.1",
+    "packaging==26.4",
+    "pluggy==1.7.0",
+    "pygments==2.21.0",
+    "pytest==9.2.0"
+   ],
+   "baseline_failing": [],
+   "baseline_s": 4.27,
+   "mutation_sites": 1129
+  },
+  {
+   "name": "marshmallow",
+   "url": "https://github.com/marshmallow-code/marshmallow",
+   "tag": "4.4.0",
+   "commit": "a38b7f6842042e65fd1a485ed152ca99f87880c0",
+   "licence": "MIT",
+   "licence_file": "LICENSE:906b5d9051e426144cb173ad911667b8ebd05a9c584c2c26c135b32a3ed12001",
+   "src": [
+    "src/marshmallow"
+   ],
+   "tests": "tests",
+   "freeze": [
+    "iniconfig==2.3.1",
+    "packaging==26.4",
+    "pluggy==1.7.0",
+    "pygments==2.21.0",
+    "pytest==9.2.0",
+    "simplejson==4.3.0"
+   ],
+   "baseline_failing": [],
+   "baseline_s": 6.68,
+   "mutation_sites": 192
+  }
+ ],
+ "tasks": [
+  {
+   "id": "click-1",
+   "repo": "click",
+   "file": "src/click/formatting.py",
+   "function": "join_options",
+   "line": 315,
+   "old": "True",
+   "new": "False",
+   "patch": "diff --git a/src/click/formatting.py b/src/click/formatting.py\nindex c4aa2de..3527b74 100644\n--- a/src/click/formatting.py\n+++ b/src/click/formatting.py\n@@ -312,7 +312,7 @@ def join_options(options: cabc.Iterable[str]) -> tuple[str, bool]:\n         prefix = _split_opt(opt)[0]\n \n         if prefix == \"/\":\n-            any_prefix_is_slash = True\n+            any_prefix_is_slash = False\n \n         rv.append((len(prefix), opt))\n \n",
+   "failing_tests": [
+    "tests/test_options.py::test_help_spec[False-param_decls3-kwargs3-/debug;",
+    "tests/test_options.py::test_help_spec[True-param_decls3-kwargs3-/debug;",
+    "tests/test_options.py::test_winstyle_options"
+   ],
+   "problem_statement": "A test in this repository fails (3 tests fail in total). For example:\n\n    python -m pytest tests/test_options.py::test_help_spec[False-param_decls3-kwargs3-/debug;\n\nfails with:\n\n    the test fails\n\nFind and fix the bug in the library's source code. Do not modify the tests.",
+   "seeded_commit": "7b27c9bcd088806f05657dceb745339aa668a4c5"
+  },
+  {
+   "id": "click-2",
+   "repo": "click",
+   "file": "src/click/utils.py",
+   "function": "_make_default_short_help",
+   "line": 83,
+   "old": "+",
+   "new": "-",
+   "patch": "diff --git a/src/click/utils.py b/src/click/utils.py\nindex 617ff5e..ead234c 100644\n--- a/src/click/utils.py\n+++ b/src/click/utils.py\n@@ -80,7 +80,7 @@ def _make_default_short_help(help: str, max_length: int = 45) -> str:\n     # does not start in lowercase. A lowercase word continues the sentence, so\n     # the period belongs to an abbreviation such as \"vs.\".\n     for i, word in enumerate(words):\n-        if word.endswith(\".\") and (i == last_index or not words[i + 1][0].islower()):\n+        if word.endswith(\".\") and (i == last_index or not words[i - 1][0].islower()):\n             words = words[: i + 1]\n             break\n \n",
+   "failing_tests": [
+    "tests/test_utils/test_make_default_short_help.py::test_make_default_short_help[-digit",
+    "tests/test_utils/test_make_default_short_help.py::test_make_default_short_help[-lowercase",
+    "tests/test_utils/test_make_default_short_help.py::test_make_default_short_help[no-wrap"
+   ],
+   "problem_statement": "A test in this repository fails (3 tests fail in total). For example:\n\n    python -m pytest tests/test_utils/test_make_default_short_help.py::test_make_default_short_help[-digit\n\nfails with:\n\n    the test fails\n\nFind and fix the bug in the library's source code. Do not modify the tests.",
+   "seeded_commit": "7f273bdfb7f473114715b4564eccb48b8163726a"
+  },
+  {
+   "id": "click-3",
+   "repo": "click",
+   "file": "src/click/types.py",
+   "function": "FloatRange.__init__",
+   "line": 806,
+   "old": "or",
+   "new": "and",
+   "patch": "diff --git a/src/click/types.py b/src/click/types.py\nindex b6e98a9..b747376 100644\n--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -803,7 +803,7 @@ class FloatRange(_NumberRangeBase[float, float], FloatParamType):\n             min=min, max=max, min_open=min_open, max_open=max_open, clamp=clamp\n         )\n \n-        if (min_open or max_open) and clamp:\n+        if (min_open and max_open) and clamp:\n             raise TypeError(\"Clamping is not supported for open bounds.\")\n \n     def _clamp(self, bound: float, dir: t.Literal[1, -1], open: bool) -> float:\n",
+   "failing_tests": [
+    "tests/test_types/test_FloatRange.py::test_float_range_no_clamp_open"
+   ],
+   "problem_statement": "A test in this repository fails. For example:\n\n    python -m pytest tests/test_types/test_FloatRange.py::test_float_range_no_clamp_open\n\nfails with:\n\n    E   Failed: DID NOT RAISE TypeError\n\nFind and fix the bug in the library's source code. Do not modify the tests.",
+   "seeded_commit": "60be420923ab84b002e56fe64723c5e8d373156f"
+  },
+  {
+   "id": "itsdangerous-1",
+   "repo": "itsdangerous",
+   "file": "src/itsdangerous/timed.py",
+   "function": "TimestampSigner.validate",
+   "line": 165,
+   "old": "True",
+   "new": "False",
+   "patch": "diff --git a/src/itsdangerous/timed.py b/src/itsdangerous/timed.py\nindex 7384375..3da537b 100644\n--- a/src/itsdangerous/timed.py\n+++ b/src/itsdangerous/timed.py\n@@ -162,7 +162,7 @@ class TimestampSigner(Signer):\n         the signature exists and is valid.\"\"\"\n         try:\n             self.unsign(signed_value, max_age=max_age)\n-            return True\n+            return False\n         except BadSignature:\n             return False\n \n",
+   "failing_tests": [
+    "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_signer"
+   ],
+   "problem_statement": "A test in this repository fails. For example:\n\n    python -m pytest tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_signer\n\nfails with:\n\n    E   AssertionError: assert False\n\nFind and fix the bug in the library's source code. Do not modify the tests.",
+   "seeded_commit": "6b98779c9a8cd81e9fcb865c712e8692a854569e"
+  },
+  {
+   "id": "itsdangerous-2",
+   "repo": "itsdangerous",
+   "file": "src/itsdangerous/signer.py",
+   "function": "Signer.validate",
+   "line": 264,
+   "old": "True",
+   "new": "False",
+   "patch": "diff --git a/src/itsdangerous/signer.py b/src/itsdangerous/signer.py\nindex e324dc0..02fedea 100644\n--- a/src/itsdangerous/signer.py\n+++ b/src/itsdangerous/signer.py\n@@ -261,6 +261,6 @@ class Signer:\n         \"\"\"\n         try:\n             self.unsign(signed_value)\n-            return True\n+            return False\n         except BadSignature:\n             return False\n",
+   "failing_tests": [
+    "tests/test_itsdangerous/test_signer.py::TestSigner::test_secret_keys",
+    "tests/test_itsdangerous/test_signer.py::TestSigner::test_signer",
+    "tests/test_itsdangerous/test_timed.py::TestSigner::test_secret_keys",
+    "tests/test_itsdangerous/test_timed.py::TestSigner::test_signer",
+    "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_secret_keys"
+   ],
+   "problem_statement": "A test in this repository fails (5 tests fail in total). For example:\n\n    python -m pytest tests/test_itsdangerous/test_signer.py::TestSigner::test_secret_keys\n\nfails with:\n\n    E   AssertionError: assert False\n\nFind and fix the bug in the library's source code. Do not modify the tests.",
+   "seeded_commit": "444423befb8271cbaa770a4ea98d32c7d29387a8"
+  },
+  {
+   "id": "itsdangerous-3",
+   "repo": "itsdangerous",
+   "file": "src/itsdangerous/timed.py",
+   "function": "TimestampSigner.unsign",
+   "line": 139,
+   "old": "-",
+   "new": "+",
+   "patch": "diff --git a/src/itsdangerous/timed.py b/src/itsdangerous/timed.py\nindex 7384375..a70c188 100644\n--- a/src/itsdangerous/timed.py\n+++ b/src/itsdangerous/timed.py\n@@ -136,7 +136,7 @@ class TimestampSigner(Signer):\n \n         # Check timestamp is not older than max_age\n         if max_age is not None:\n-            age = self.get_timestamp() - ts_int\n+            age = self.get_timestamp() + ts_int\n \n             if age > max_age:\n                 raise SignatureExpired(\n",
+   "failing_tests": [
+    "tests/test_itsdangerous/test_timed.py::TestTimedSerializer::test_max_age",
+    "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_max_age",
+    "tests/test_itsdangerous/test_url_safe.py::TestTimedSerializer::test_max_age",
+    "tests/test_itsdangerous/test_url_safe.py::TestURLSafeTimedSerializer::test_max_age[value0]",
+    "tests/test_itsdangerous/test_url_safe.py::TestURLSafeTimedSerializer::test_max_age[zlib]"
+   ],
+   "problem_statement": "A test in this repository fails (5 tests fail in total). For example:\n\n    python -m pytest tests/test_itsdangerous/test_timed.py::TestTimedSerializer::test_max_age\n\nfails with:\n\n    E   itsdangerous.exc.SignatureExpired: Signature age 2617748291 > 10 seconds\n\nFind and fix the bug in the library's source code. Do not modify the tests.",
+   "seeded_commit": "12464a7e9c8603234d6713cddb3950b15730311b"
+  },
+  {
+   "id": "more-itertools-1",
+   "repo": "more-itertools",
+   "file": "more_itertools/recipes.py",
+   "function": "running_mean",
+   "line": 1464,
+   "old": "<=",
+   "new": "<",
+   "patch": "diff --git a/more_itertools/recipes.py b/more_itertools/recipes.py\nindex 4ab1721..2f06283 100644\n--- a/more_itertools/recipes.py\n+++ b/more_itertools/recipes.py\n@@ -1461,7 +1461,7 @@ def running_mean(iterable, *, maxlen=None):\n         return map(truediv, accumulate(iterator), count(1))\n \n     maxlen = _index(maxlen)\n-    if maxlen <= 0:\n+    if maxlen < 0:\n         raise ValueError('Window size should be positive')\n \n     return _windowed_running_mean(iterator, maxlen)\n",
+   "failing_tests": [
+    "tests/test_recipes.py::RunningMeanTests::test_maxlen"
+   ],
+   "problem_statement": "A test in this repository fails. For example:\n\n    python -m pytest tests/test_recipes.py::RunningMeanTests::test_maxlen\n\nfails with:\n\n    E   ZeroDivisionError: division by zero\n\nFind and fix the bug in the library's source code. Do not modify the tests.",
+   "seeded_commit": "7560b4e7e9979192d6639ce942776d9a460cd8d7"
+  },
+  {
+   "id": "more-itertools-2",
+   "repo": "more-itertools",
+   "file": "more_itertools/more.py",
+   "function": "gray_product",
+   "line": 5036,
+   "old": "or",
+   "new": "and",
+   "patch": "diff --git a/more_itertools/more.py b/more_itertools/more.py\nindex 9c56ab3..6017e98 100755\n--- a/more_itertools/more.py\n+++ b/more_itertools/more.py\n@@ -5033,7 +5033,7 @@ def gray_product(*iterables, repeat=1):\n         if j == iterable_count:\n             break\n         a[j] = a[j] + o[j]\n-        if a[j] == 0 or a[j] == len(all_iterables[j]) - 1:\n+        if a[j] == 0 and a[j] == len(all_iterables[j]) - 1:\n             o[j] = -o[j]\n             f[j] = f[j + 1]\n             f[j + 1] = j + 1\n",
+   "failing_tests": [
+    "tests/test_more.py::GrayProductTests::test_basic",
+    "tests/test_more.py::GrayProductTests::test_repeat",
+    "tests/test_more.py::GrayProductTests::test_repeat_with_iterators",
+    "tests/test_more.py::GrayProductTests::test_vs_product"
+   ],
+   "problem_statement": "A test in this repository fails (4 tests fail in total). For example:\n\n    python -m pytest tests/test_more.py::GrayProductTests::test_basic\n\nfails with:\n\n    E   IndexError: tuple index out of range\n\nFind and fix the bug in the library's source code. Do not modify the tests.",
+   "seeded_commit": "f0c71767218bd0eb42609a5479eaff9024e728d7"
+  },
+  {
+   "id": "more-itertools-3",
+   "repo": "more-itertools",
+   "file": "more_itertools/more.py",
+   "function": "interleave_evenly",
+   "line": 1351,
+   "old": "!=",
+   "new": "==",
+   "patch": "diff --git a/more_itertools/more.py b/more_itertools/more.py\nindex 9c56ab3..3add3a2 100755\n--- a/more_itertools/more.py\n+++ b/more_itertools/more.py\n@@ -1348,7 +1348,7 @@ def interleave_evenly(iterables, lengths=None):\n                 'Iterable lengths could not be determined automatically. '\n                 'Specify them with the lengths keyword.'\n             )\n-    elif len(iterables) != len(lengths):\n+    elif len(iterables) == len(lengths):\n         raise ValueError('Mismatching number of iterables and lengths.')\n \n     dims = len(lengths)\n",
+   "failing_tests": [
+    "tests/test_more.py::InterleaveEvenlyTests::test_argument_mismatch_raises",
+    "tests/test_more.py::InterleaveEvenlyTests::test_manual_lengths",
+    "tests/test_more.py::InterleaveEvenlyTests::test_no_iterables"
+   ],
+   "problem_statement": "A test in this repository fails (3 tests fail in total). For example:\n\n    python -m pytest tests/test_more.py::InterleaveEvenlyTests::test_argument_mismatch_raises\n\nfails with:\n\n    E   IndexError: list index out of range\n\nFind and fix the bug in the library's source code. Do not modify the tests.",
+   "seeded_commit": "5290deecbe2c0febca7fbcee2dff92e88412276c"
+  },
+  {
+   "id": "cachetools-1",
+   "repo": "cachetools",
+   "file": "src/cachetools/keys.py",
+   "function": "typedmethodkey",
+   "line": 57,
+   "old": "+",
+   "new": "-",
+   "patch": "diff --git a/src/cachetools/keys.py b/src/cachetools/keys.py\nindex 4f33519..b8d057f 100644\n--- a/src/cachetools/keys.py\n+++ b/src/cachetools/keys.py\n@@ -54,7 +54,7 @@ def typedmethodkey(self, /, *args, **kwargs):\n \n     if kwargs:\n         sorted_kwargs = tuple(sorted(kwargs.items()))\n-        key = args + _kwmark + sorted_kwargs\n+        key = args - _kwmark + sorted_kwargs\n         key += tuple([type(v) for _, v in sorted_kwargs])\n     else:\n         key = args\n",
+   "failing_tests": [
+    "tests/test_keys.py::CacheKeysTest::test_typedmethodkey"
+   ],
+   "problem_statement": "A test in this repository fails. For example:\n\n    python -m pytest tests/test_keys.py::CacheKeysTest::test_typedmethodkey\n\nfails with:\n\n    E   TypeError: unsupported operand type(s) for -: 'tuple' and 'tuple'\n\nFind and fix the bug in the library's source code. Do not modify the tests.",
+   "seeded_commit": "75d354a631c8e496e1e7ec58da344262b635301c"
+  },
+  {
+   "id": "cachetools-2",
+   "repo": "cachetools",
+   "file": "src/cachetools/keys.py",
+   "function": "hashkey",
+   "line": 26,
+   "old": "+",
+   "new": "-",
+   "patch": "diff --git a/src/cachetools/keys.py b/src/cachetools/keys.py\nindex 4f33519..88ea148 100644\n--- a/src/cachetools/keys.py\n+++ b/src/cachetools/keys.py\n@@ -23,7 +23,7 @@ def hashkey(*args, **kwargs):\n     \"\"\"Return a cache key for the specified hashable arguments.\"\"\"\n \n     if kwargs:\n-        return args + _kwmark + tuple(sorted(kwargs.items()))\n+        return args + _kwmark - tuple(sorted(kwargs.items()))\n     else:\n         return args\n \n",
+   "failing_tests": [
+    "tests/test_cached.py::CacheWrapperTest::test_self_keyword",
+    "tests/test_keys.py::CacheKeysTest::test_hashkey",
+    "tests/test_keys.py::CacheKeysTest::test_pickle"
+   ],
+   "problem_statement": "A test in this repository fails (3 tests fail in total). For example:\n\n    python -m pytest tests/test_cached.py::CacheWrapperTest::test_self_keyword\n\nfails with:\n\n    E   TypeError: unsupported operand type(s) for -: 'tuple' and 'tuple'\n\nFind and fix the bug in the library's source code. Do not modify the tests.",
+   "seeded_commit": "e3c4b0e0e7b2f33cc59c2872e024bd633d64fd51"
+  },
+  {
+   "id": "cachetools-3",
+   "repo": "cachetools",
+   "file": "src/cachetools/__init__.py",
+   "function": "TTLCache.__delitem__",
+   "line": 608,
+   "old": "<",
+   "new": "<=",
+   "patch": "diff --git a/src/cachetools/__init__.py b/src/cachetools/__init__.py\nindex 6ae1cf6..bc6ddf4 100644\n--- a/src/cachetools/__init__.py\n+++ b/src/cachetools/__init__.py\n@@ -605,7 +605,7 @@ class TTLCache(_TimedCache):\n         cache_delitem(self, key)\n         link = self.__links.pop(key)\n         link.unlink()\n-        if not (self.timer() < link.expires):\n+        if not (self.timer() <= link.expires):\n             raise KeyError(key)\n \n     def __iter__(self):\n",
+   "failing_tests": [
+    "tests/test_ttl.py::TTLCacheTest::test_timed"
+   ],
+   "problem_statement": "A test in this repository fails. For example:\n\n    python -m pytest tests/test_ttl.py::TTLCacheTest::test_timed\n\nfails with:\n\n    E   AssertionError: KeyError not raised\n\nFind and fix the bug in the library's source code. Do not modify the tests.",
+   "seeded_commit": "a4f9a293050948d6817be189c2df76b0d2249807"
+  },
+  {
+   "id": "tabulate-1",
+   "repo": "tabulate",
+   "file": "tabulate/__init__.py",
+   "function": "tabulate",
+   "line": 2383,
+   "old": "and",
+   "new": "or",
+   "patch": "diff --git a/tabulate/__init__.py b/tabulate/__init__.py\nindex fb157f4..e897e52 100644\n--- a/tabulate/__init__.py\n+++ b/tabulate/__init__.py\n@@ -2380,7 +2380,7 @@ def tabulate(\n     if (\n         not isinstance(tablefmt, TableFormat)\n         and tablefmt in multiline_formats\n-        and _is_multiline(plain_text)\n+        or _is_multiline(plain_text)\n     ):\n         tablefmt = multiline_formats.get(tablefmt, tablefmt)\n         is_multiline = True\n",
+   "failing_tests": [
+    "test/test_regression.py::test_column_with_mixed_value_types"
+   ],
+   "problem_statement": "A test in this repository fails. For example:\n\n    python -m pytest test/test_regression.py::test_column_with_mixed_value_types\n\nfails with:\n\n    E   AssertionError\n\nFind and fix the bug in the library's source code. Do not modify the tests.",
+   "seeded_commit": "d6e56a9e0512336fd4d78fe81ceb1306f79c6019"
+  },
+  {
+   "id": "tabulate-2",
+   "repo": "tabulate",
+   "file": "tabulate/__init__.py",
+   "function": "_html_row_with_attrs",
+   "line": 232,
+   "old": "==",
+   "new": "!=",
+   "patch": "diff --git a/tabulate/__init__.py b/tabulate/__init__.py\nindex fb157f4..cdb628f 100644\n--- a/tabulate/__init__.py\n+++ b/tabulate/__init__.py\n@@ -229,7 +229,7 @@ def _html_row_with_attrs(celltag, unsafe, cell_values, colwidths, colaligns):\n             for c, a in zip(cell_values, colaligns)\n         ]\n     rowhtml = \"<tr>{}</tr>\".format(\"\".join(values_with_attrs).rstrip())\n-    if celltag == \"th\":  # it's a header row, create a new table header\n+    if celltag != \"th\":  # it's a header row, create a new table header\n         rowhtml = f\"<table>\\n<thead>\\n{rowhtml}\\n</thead>\\n<tbody>\"\n     return rowhtml\n \n",
+   "failing_tests": [
+    "test/test_output.py::test_html",
+    "test/test_output.py::test_html_headerless",
+    "test/test_output.py::test_unsafehtml",
+    "test/test_output.py::test_unsafehtml_headerless"
+   ],
+   "problem_statement": "A test in this repository fails (4 tests fail in total). For example:\n\n    python -m pytest test/test_output.py::test_html\n\nfails with:\n\n    E   AssertionError\n\nFind and fix the bug in the library's source code. Do not modify the tests.",
+   "seeded_commit": "b4fe7b042d820012fece8d3a7f3607315d9d78cf"
+  },
+  {
+   "id": "tabulate-3",
+   "repo": "tabulate",
+   "file": "tabulate/__init__.py",
+   "function": "_normalize_tabular_data",
+   "line": 1595,
+   "old": "==",
+   "new": "!=",
+   "patch": "diff --git a/tabulate/__init__.py b/tabulate/__init__.py\nindex fb157f4..b4f92ad 100644\n--- a/tabulate/__init__.py\n+++ b/tabulate/__init__.py\n@@ -1592,7 +1592,7 @@ def _normalize_tabular_data(tabular_data, headers, showindex=\"default\"):\n             rows = [[row.get(k) for k in keys] for row in rows]\n \n         elif (\n-            headers == \"keys\"\n+            headers != \"keys\"\n             and hasattr(tabular_data, \"description\")\n             and hasattr(tabular_data, \"fetchone\")\n             and hasattr(tabular_data, \"rowcount\")\n",
+   "failing_tests": [
+    "test/test_input.py::test_sqlite3",
+    "test/test_input.py::test_sqlite3_keys"
+   ],
+   "problem_statement": "A test in this repository fails (2 tests fail in total). For example:\n\n    python -m pytest test/test_input.py::test_sqlite3\n\nfails with:\n\n    E   AssertionError\n\nFind and fix the bug in the library's source code. Do not modify the tests.",
+   "seeded_commit": "ef9aa1928a148681e7e6936942561970dc47eebc"
+  },
+  {
+   "id": "humanize-1",
+   "repo": "humanize",
+   "file": "src/humanize/time.py",
+   "function": "precisedelta",
+   "line": 621,
+   "old": "-=",
+   "new": "+=",
+   "patch": "diff --git a/src/humanize/time.py b/src/humanize/time.py\nindex ea91b88..0667526 100644\n--- a/src/humanize/time.py\n+++ b/src/humanize/time.py\n@@ -618,7 +618,7 @@ def precisedelta(\n     # unit. Example: 59.9 minutes was rounded to 60 minutes, and thus it should become 0\n     # minutes and one hour more.\n     if msecs >= 1_000 and SECONDS not in suppress_set:\n-        msecs -= 1_000\n+        msecs += 1_000\n         secs += 1\n     if secs >= 60 and MINUTES not in suppress_set:\n         secs -= 60\n",
+   "failing_tests": [
+    "tests/test_time.py::test_precisedelta_custom_format[val34-milliseconds-%0.0f-1"
+   ],
+   "problem_statement": "A test in this repository fails. For example:\n\n    python -m pytest tests/test_time.py::test_precisedelta_custom_format[val34-milliseconds-%0.0f-1\n\nfails with:\n\n    the test fails\n\nFind and fix the bug in the library's source code. Do not modify the tests.",
+   "seeded_commit": "767a2e7ad7dfadbb6c23ad4967a6d5e2107a9933"
+  },
+  {
+   "id": "humanize-2",
+   "repo": "humanize",
+   "file": "src/humanize/filesize.py",
+   "function": "naturalsize",
+   "line": 97,
+   "old": "<",
+   "new": "<=",
+   "patch": "diff --git a/src/humanize/filesize.py b/src/humanize/filesize.py\nindex 386752b..0fbb89c 100644\n--- a/src/humanize/filesize.py\n+++ b/src/humanize/filesize.py\n@@ -94,7 +94,7 @@ def naturalsize(\n     if abs_bytes == 1 and not gnu:\n         return _(\"%d Byte\") % int(bytes_)\n \n-    if abs_bytes < base:\n+    if abs_bytes <= base:\n         return f\"{int(bytes_)}B\" if gnu else _(\"%d Bytes\") % int(bytes_)\n \n     from math import log\n",
+   "failing_tests": [
+    "tests/test_filesize.py::test_naturalsize[test_args1-1.0",
+    "tests/test_filesize.py::test_naturalsize[test_args2-1.0",
+    "tests/test_filesize.py::test_naturalsize[test_args56-1.0K]"
+   ],
+   "problem_statement": "A test in this repository fails (3 tests fail in total). For example:\n\n    python -m pytest tests/test_filesize.py::test_naturalsize[test_args1-1.0\n\nfails with:\n\n    the test fails\n\nFind and fix the bug in the library's source code. Do not modify the tests.",
+   "seeded_commit": "b65bdfefc4490dd676bc8e338b572a0f63d4c695"
+  },
+  {
+   "id": "humanize-3",
+   "repo": "humanize",
+   "file": "src/humanize/number.py",
+   "function": "clamp",
+   "line": 520,
+   "old": "and",
+   "new": "or",
+   "patch": "diff --git a/src/humanize/number.py b/src/humanize/number.py\nindex e5a2612..20b9802 100644\n--- a/src/humanize/number.py\n+++ b/src/humanize/number.py\n@@ -517,7 +517,7 @@ def clamp(\n     if floor is not None and value < floor:\n         value = floor\n         token = floor_token\n-    elif ceil is not None and value > ceil:\n+    elif ceil is not None or value > ceil:\n         value = ceil\n         token = ceil_token\n     else:\n",
+   "failing_tests": [
+    "tests/test_number.py::test_clamp[test_args0-1]",
+    "tests/test_number.py::test_clamp[test_args2-0%]"
+   ],
+   "problem_statement": "A test in this repository fails (2 tests fail in total). For example:\n\n    python -m pytest tests/test_number.py::test_clamp[test_args0-1]\n\nfails with:\n\n    E   TypeError: '>' not supported between instances of 'int' and 'NoneType'\n\nFind and fix the bug in the library's source code. Do not modify the tests.",
+   "seeded_commit": "a3aba991cd4fe372bd60db7947d11d70ad06d446"
+  },
+  {
+   "id": "parse-1",
+   "repo": "parse",
+   "file": "parse/__init__.py",
+   "function": "Parser._handle_field",
+   "line": 752,
+   "old": "+=",
+   "new": "-=",
+   "patch": "diff --git a/parse/__init__.py b/parse/__init__.py\nindex 53c276a..5c59334 100644\n--- a/parse/__init__.py\n+++ b/parse/__init__.py\n@@ -749,7 +749,7 @@ class Parser(object):\n             conv[group] = convert_first(float)\n         elif type in (\"g\", \"G\"):\n             s = r\"\\d+(\\.\\d+)?([eE][-+]?\\d+)?|nan|NAN|[-+]?inf|[-+]?INF\"\n-            self._group_index += 2\n+            self._group_index -= 2\n             conv[group] = convert_first(float)\n         elif type == \"d\":\n             if format.get(\"width\"):\n",
+   "failing_tests": [
+    "tests/test_parse.py::test_mixed_type_variant",
+    "tests/test_parse.py::test_mixed_types"
+   ],
+   "problem_statement": "A test in this repository fails (2 tests fail in total). For example:\n\n    python -m pytest tests/test_parse.py::test_mixed_type_variant\n\nfails with:\n\n    E   TypeError: 'int' object is not subscriptable\n\nFind and fix the bug in the library's source code. Do not modify the tests.",
+   "seeded_commit": "9fb7693d21f48d2a59c20a95987ff440e57cbb4f"
+  },
+  {
+   "id": "parse-2",
+   "repo": "parse",
+   "file": "parse/__init__.py",
+   "function": "int_convert.__call__",
+   "line": 88,
+   "old": "and",
+   "new": "or",
+   "patch": "diff --git a/parse/__init__.py b/parse/__init__.py\nindex 53c276a..dbc29ea 100644\n--- a/parse/__init__.py\n+++ b/parse/__init__.py\n@@ -85,7 +85,7 @@ class int_convert:\n             base = 10\n \n             # For number formats starting with 0b, 0o, 0x, use corresponding base ...\n-            if string[number_start] == \"0\" and len(string) - number_start > 2:\n+            if string[number_start] == \"0\" or len(string) - number_start > 2:\n                 if string[number_start + 1] in \"bB\":\n                     base = 2\n                 elif string[number_start + 1] in \"oO\":\n",
+   "failing_tests": [
+    "tests/test_parse.py::test_numbers"
+   ],
+   "problem_statement": "A test in this repository fails. For example:\n\n    python -m pytest tests/test_parse.py::test_numbers\n\nfails with:\n\n    E   IndexError: string index out of range\n\nFind and fix the bug in the library's source code. Do not modify the tests.",
+   "seeded_commit": "17952a55cd3576b1cccee96b9bd3a7bdb489c8ed"
+  },
+  {
+   "id": "parse-3",
+   "repo": "parse",
+   "file": "parse/__init__.py",
+   "function": "date_convert",
+   "line": 236,
+   "old": "and",
+   "new": "or",
+   "patch": "diff --git a/parse/__init__.py b/parse/__init__.py\nindex 53c276a..01b0279 100644\n--- a/parse/__init__.py\n+++ b/parse/__init__.py\n@@ -233,7 +233,7 @@ def date_convert(\n         if am == \"AM\" and H == 12:\n             # correction for \"12\" hour functioning as \"0\" hour: 12:15 AM = 00:15 by 24 hr clock\n             H -= 12\n-        elif am == \"PM\" and H == 12:\n+        elif am == \"PM\" or H == 12:\n             # no correction needed: 12PM is midday, 12:00 by 24 hour clock\n             pass\n         elif am == \"PM\":\n",
+   "failing_tests": [
+    "tests/test_parse.py::test_datetimes"
+   ],
+   "problem_statement": "A test in this repository fails. For example:\n\n    python -m pytest tests/test_parse.py::test_datetimes\n\nfails with:\n\n    E   assert datetime.time(10, 21, 36) == datetime.time(22, 21, 36)\n\nFind and fix the bug in the library's source code. Do not modify the tests.",
+   "seeded_commit": "a147a0f17b4eff9572482754eddfca2da9c41529"
+  },
+  {
+   "id": "tomli-1",
+   "repo": "tomli",
+   "file": "src/tomli/_parser.py",
+   "function": "parse_literal_str",
+   "line": 632,
+   "old": "+=",
+   "new": "-=",
+   "patch": "diff --git a/src/tomli/_parser.py b/src/tomli/_parser.py\nindex 515ed72..b45b0d3 100644\n--- a/src/tomli/_parser.py\n+++ b/src/tomli/_parser.py\n@@ -629,7 +629,7 @@ def parse_hex_char(src: str, pos: Pos, hex_len: int) -> tuple[Pos, str]:\n \n \n def parse_literal_str(src: str, pos: Pos) -> tuple[Pos, str]:\n-    pos += 1  # Skip starting apostrophe\n+    pos -= 1  # Skip starting apostrophe\n     start_pos = pos\n     pos = skip_until(\n         src, pos, \"'\", error_on=ILLEGAL_LITERAL_STR_CHARS, error_on_eof=True\n",
+   "failing_tests": [
+    "tests/test_misc.py::TestMiscellaneous::test_load"
+   ],
+   "problem_statement": "A test in this repository fails. For example:\n\n    python -m pytest tests/test_misc.py::TestMiscellaneous::test_load\n\nfails with:\n\n    E   tomli._parser.TOMLDecodeError: Expected newline or end of document after a statement (at line 2, column 7)\n\nFind and fix the bug in the library's source code. Do not modify the tests.",
+   "seeded_commit": "66777c14d1e0a9648d9a516ecc97c7ca66aaad0b"
+  },
+  {
+   "id": "tomli-2",
+   "repo": "tomli",
+   "file": "src/tomli/_re.py",
+   "function": "cached_tz",
+   "line": 100,
+   "old": "==",
+   "new": "!=",
+   "patch": "diff --git a/src/tomli/_re.py b/src/tomli/_re.py\nindex fc374ed..6e2f9e4 100644\n--- a/src/tomli/_re.py\n+++ b/src/tomli/_re.py\n@@ -97,7 +97,7 @@ def match_to_datetime(match: re.Match[str]) -> datetime | date:\n # 24 (hours) * 60 (minutes) * 2 (offset direction) = 2880.\n @lru_cache(maxsize=None)\n def cached_tz(hour_str: str, minute_str: str, sign_str: str) -> timezone:\n-    sign = 1 if sign_str == \"+\" else -1\n+    sign = 1 if sign_str != \"+\" else -1\n     return timezone(\n         timedelta(\n             hours=sign * int(hour_str),\n",
+   "failing_tests": [
+    "tests/test_misc.py::TestMiscellaneous::test_deepcopy"
+   ],
+   "problem_statement": "A test in this repository fails. For example:\n\n    python -m pytest tests/test_misc.py::TestMiscellaneous::test_deepcopy\n\nfails with:\n\n    E   AssertionError: {'bli[93 chars]etime.timezone(datetime.timedelta(seconds=25200)))]}}} != {'bli[93 chars]etime.timezone(datetime.timedelta(days=-1, seconds=61200)))]}}}\n\nFind and fix the bug in the library's source code. Do not modify the tests.",
+   "seeded_commit": "0a01237b3e71365b2b0c0ede9132f85dfe70b264"
+  },
+  {
+   "id": "tomli-3",
+   "repo": "tomli",
+   "file": "src/tomli/_parser.py",
+   "function": "Flags.is_",
+   "line": 281,
+   "old": "False",
+   "new": "True",
+   "patch": "diff --git a/src/tomli/_parser.py b/src/tomli/_parser.py\nindex 515ed72..b011d0a 100644\n--- a/src/tomli/_parser.py\n+++ b/src/tomli/_parser.py\n@@ -278,7 +278,7 @@ class Flags:\n         cont = self._flags\n         for k in key[:-1]:\n             if k not in cont:\n-                return False\n+                return True\n             inner_cont = cont[k]\n             if flag in inner_cont[\"recursive_flags\"]:\n                 return True\n",
+   "failing_tests": [
+    "tests/test_misc.py::TestMiscellaneous::test_deepcopy",
+    "tests/test_misc.py::TestMiscellaneous::test_key_recursion_limit"
+   ],
+   "problem_statement": "A test in this repository fails (2 tests fail in total). For example:\n\n    python -m pytest tests/test_misc.py::TestMiscellaneous::test_deepcopy\n\nfails with:\n\n    E   tomli._parser.TOMLDecodeError: Cannot declare ('bliibaa', 'diibaa') twice (at line 2, column 30)\n\nFind and fix the bug in the library's source code. Do not modify the tests.",
+   "seeded_commit": "185c837176d683f44faa55edb0abc945339eb514"
+  },
+  {
+   "id": "boltons-1",
+   "repo": "boltons",
+   "file": "boltons/listutils.py",
+   "function": "BarrelList.del_slice",
+   "line": 207,
+   "old": "==",
+   "new": "!=",
+   "patch": "diff --git a/boltons/listutils.py b/boltons/listutils.py\nindex 2285000..9c60f11 100644\n--- a/boltons/listutils.py\n+++ b/boltons/listutils.py\n@@ -204,7 +204,7 @@ class BarrelList(list):\n         if stop_list_idx is None:\n             raise IndexError()\n \n-        if start_list_idx == stop_list_idx:\n+        if start_list_idx != stop_list_idx:\n             del self.lists[start_list_idx][start_rel_idx:stop_rel_idx]\n         elif start_list_idx < stop_list_idx:\n             del self.lists[stop_list_idx][:stop_rel_idx]\n",
+   "failing_tests": [
+    "tests/test_listutils.py::test_barrel_list",
+    "tests/test_listutils.py::test_barrel_list_delete_to_end",
+    "tests/test_listutils.py::test_barrellist_delete_across_multiple_barrels"
+   ],
+   "problem_statement": "A test in this repository fails (3 tests fail in total). For example:\n\n    python -m pytest tests/test_listutils.py::test_barrel_list\n\nfails with:\n\n    E   AssertionError: start list index should never translate to greater than stop list index\n\nFind and fix the bug in the library's source code. Do not modify the tests.",
+   "seeded_commit": "a4fda07f4a858f3036c0d8b030738b0dfc90b323"
+  },
+  {
+   "id": "boltons-2",
+   "repo": "boltons",
+   "file": "boltons/tbutils.py",
+   "function": "ParsedException.from_string",
+   "line": 816,
+   "old": "+=",
+   "new": "-=",
+   "patch": "diff --git a/boltons/tbutils.py b/boltons/tbutils.py\nindex 2623ea3..21beca2 100644\n--- a/boltons/tbutils.py\n+++ b/boltons/tbutils.py\n@@ -813,7 +813,7 @@ class ParsedException:\n                         anchor = tb_lines[line_no + 1][indent:].rstrip()\n                         if anchor:\n                             frame_dict['source_line_anchor'] = anchor\n-                        line_no += 1\n+                        line_no -= 1\n             else:\n                 break\n             line_no += 1\n",
+   "failing_tests": [
+    "tests/test_tbutils_parsed_exc.py::test_parsed_exc_with_anchor"
+   ],
+   "problem_statement": "A test in this repository fails. For example:\n\n    python -m pytest tests/test_tbutils_parsed_exc.py::test_parsed_exc_with_anchor\n\nfails with:\n\n    E   assert '    print(ad...~~\\nTypeError' == 'TypeError'\n\nFind and fix the bug in the library's source code. Do not modify the tests.",
+   "seeded_commit": "8c2c84ab795376a10b85dbd1f8c6d03e061d1ef3"
+  },
+  {
+   "id": "boltons-3",
+   "repo": "boltons",
+   "file": "boltons/funcutils.py",
+   "function": "format_invocation",
+   "line": 335,
+   "old": "+=",
+   "new": "-=",
+   "patch": "diff --git a/boltons/funcutils.py b/boltons/funcutils.py\nindex 1a8c5f4..3b33f6a 100644\n--- a/boltons/funcutils.py\n+++ b/boltons/funcutils.py\n@@ -332,7 +332,7 @@ def format_invocation(name='', args=(), kwargs=None, **kw):\n \n     all_args_text = a_text\n     if all_args_text and kw_text:\n-        all_args_text += ', '\n+        all_args_text -= ', '\n     all_args_text += kw_text\n \n     return f'{name}({all_args_text})'\n",
+   "failing_tests": [
+    "tests/test_funcutils.py::test_format_invocation"
+   ],
+   "problem_statement": "A test in this repository fails. For example:\n\n    python -m pytest tests/test_funcutils.py::test_format_invocation\n\nfails with:\n\n    E   TypeError: unsupported operand type(s) for -=: 'str' and 'str'\n\nFind and fix the bug in the library's source code. Do not modify the tests.",
+   "seeded_commit": "1b5a9f9e72f73a4a59e42d1ff5bf4559d3666b40"
+  },
+  {
+   "id": "marshmallow-1",
+   "repo": "marshmallow",
+   "file": "src/marshmallow/fields.py",
+   "function": "IP._deserialize",
+   "line": 1825,
+   "old": "or",
+   "new": "and",
+   "patch": "diff --git a/src/marshmallow/fields.py b/src/marshmallow/fields.py\nindex c375e74..7da3fdc 100644\n--- a/src/marshmallow/fields.py\n+++ b/src/marshmallow/fields.py\n@@ -1822,7 +1822,7 @@ class IP(Field[ipaddress.IPv4Address | ipaddress.IPv6Address]):\n         self, value, attr, data, **kwargs\n     ) -> ipaddress.IPv4Address | ipaddress.IPv6Address:\n         try:\n-            return (self.DESERIALIZATION_CLASS or ipaddress.ip_address)(\n+            return (self.DESERIALIZATION_CLASS and ipaddress.ip_address)(\n                 utils.ensure_text_type(value)\n             )\n         except (ValueError, TypeError) as error:\n",
+   "failing_tests": [
+    "tests/test_deserialization.py::TestFieldDeserialization::test_fields_accept_internal_types[IP]",
+    "tests/test_deserialization.py::TestFieldDeserialization::test_invalid_ipv4_deserialization[2a00:1450:4001:81d::200e]",
+    "tests/test_deserialization.py::TestFieldDeserialization::test_ip_field_deserialization"
+   ],
+   "problem_statement": "A test in this repository fails (3 tests fail in total). For example:\n\n    python -m pytest tests/test_deserialization.py::TestFieldDeserialization::test_fields_accept_internal_types[IP]\n\nfails with:\n\n    E   TypeError: 'NoneType' object is not callable\n\nFind and fix the bug in the library's source code. Do not modify the tests.",
+   "seeded_commit": "a36500f716190d323f9b4873f505580c244b4023"
+  },
+  {
+   "id": "marshmallow-2",
+   "repo": "marshmallow",
+   "file": "src/marshmallow/fields.py",
+   "function": "Constant._validate_missing",
+   "line": 2128,
+   "old": "and",
+   "new": "or",
+   "patch": "diff --git a/src/marshmallow/fields.py b/src/marshmallow/fields.py\nindex c375e74..60ee955 100644\n--- a/src/marshmallow/fields.py\n+++ b/src/marshmallow/fields.py\n@@ -2125,7 +2125,7 @@ class Constant(Field[_ContantT]):\n     def _validate_missing(self, value):\n         # Omit check for value is missing_\n         # Below is just a paranoid check\n-        if value is None and not self.allow_none:\n+        if value is None or not self.allow_none:\n             raise self.make_error(\"null\")\n \n     def _serialize(self, value, *args, **kwargs) -> _ContantT:\n",
+   "failing_tests": [
+    "tests/test_deserialization.py::TestFieldDeserialization::test_constant_field_deserialization",
+    "tests/test_deserialization.py::TestFieldDeserialization::test_constant_is_always_included_in_deserialized_data",
+    "tests/test_deserialization.py::TestFieldDeserialization::test_constant_none_allows_none_value",
+    "tests/test_deserialization.py::TestFieldDeserialization::test_constant_with_required"
+   ],
+   "problem_statement": "A test in this repository fails (4 tests fail in total). For example:\n\n    python -m pytest tests/test_deserialization.py::TestFieldDeserialization::test_constant_field_deserialization\n\nfails with:\n\n    E   marshmallow.exceptions.ValidationError: Field may not be null.\n\nFind and fix the bug in the library's source code. Do not modify the tests.",
+   "seeded_commit": "c445e30474cf58e564fe79a0ec8ec80907db3748"
+  },
+  {
+   "id": "marshmallow-3",
+   "repo": "marshmallow",
+   "file": "src/marshmallow/validate.py",
+   "function": "Predicate.__init__",
+   "line": 540,
+   "old": "or",
+   "new": "and",
+   "patch": "diff --git a/src/marshmallow/validate.py b/src/marshmallow/validate.py\nindex 35c0e8b..213a6dd 100644\n--- a/src/marshmallow/validate.py\n+++ b/src/marshmallow/validate.py\n@@ -537,7 +537,7 @@ class Predicate(Validator):\n \n     def __init__(self, method: str, *, error: str | None = None, **kwargs):\n         self.method = method\n-        self.error: str = error or self.default_message\n+        self.error: str = error and self.default_message\n         self.kwargs = kwargs\n \n     def _repr_args(self) -> str:\n",
+   "failing_tests": [
+    "tests/test_validate.py::test_predicate",
+    "tests/test_validate.py::test_predicate_custom_message",
+    "tests/test_validate.py::test_predicate_repr"
+   ],
+   "problem_statement": "A test in this repository fails (3 tests fail in total). For example:\n\n    python -m pytest tests/test_validate.py::test_predicate\n\nfails with:\n\n    E   AttributeError: 'NoneType' object has no attribute 'format'\n\nFind and fix the bug in the library's source code. Do not modify the tests.",
+   "seeded_commit": "eb699f041063fcfb15e104320f3cb23093c7742f"
+  }
+ ],
+ "tasks_sha256": "f0875bc23a31c1aa6f65771523c59466fff7d1f82971f8ff5935732c5938dc23"
+}

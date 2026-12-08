@@ -6,6 +6,59 @@ All notable changes to this project. Format follows
 
 ## [Unreleased]
 
+### Added — day 12 (2026-12-08)
+
+- **Reference agent** `lookahead.agent` (PRD 13.1–13.3; ADRs 0009, 0023,
+  0024):
+  - a port of mini-swe-agent 2.4.6's loop and prompts (MIT, `NOTICE.md`),
+    whose bash actions go through the speculation engine;
+  - LTF output (`mini_swe_agent_live`) with exact timing and
+    prompt-segment hashes;
+  - an OpenAI-compatible client for Groq, Cerebras, Gemini, OpenRouter and
+    local Ollama (`providers.yaml`);
+  - a persistent SQLite rate limiter (RPM/RPD/TPM/TPD) and a fallback chain
+    whose backoff is capped at `max_wait_s` instead of giving up, so a
+    provider's demand spike (HTTP 503) is ridden out (`record --retries`);
+  - LLM record/replay with a prompt-hash guard (`ReplayMismatch`) and
+    discarding of a baseline that switches model (`ModelSwitched`);
+  - an oracle candidate source that proposes the recording's next command.
+- **Built-in `run_command`** (the agent's bash tool; not served by the
+  gateway):
+  - registry E0 with `shell_arg`, so its class is the shell verdict;
+  - `rc=` on the first line of the result;
+  - process-group kill on timeout;
+  - tree or content read-sets;
+  - commands naming the repo by absolute path are never speculated.
+- **Workbench** `lookahead.bench` (PRD 13.4–13.5; ADR 0025):
+  - 10 pinned, permissively licensed repos (`workbench/repos.yaml`);
+  - seeded single-token bugs (`bench.mutate`), frozen with
+    `scripts/build_workbench.py` into `bench/tasks.lock.json`;
+  - task workspaces with their own `.venv`, plus reset and judging
+    (`bench.tasks`);
+  - `python -m lookahead.bench.run record|replay` with the configurations
+    off, shadow, on, thr0.5 and oracle.
+- **Agent confinement** `agent.confine` (ADR 0026):
+  - every agent command, real or speculative, runs under macOS
+    `sandbox-exec`;
+  - reads are allowed only in the task (or its sandbox copy), the agent's
+    `HOME`/`TMPDIR` and the Python installation; writes only in the task
+    and the agent's `HOME`/`TMPDIR`; no network;
+  - `bench.run` refuses to run without it;
+  - Python's `random` is seeded at start-up in agent commands, so
+    observations replay byte for byte.
+- **Free-only providers:** `free_only: true` in `providers.yaml`
+  (OpenRouter) makes the client refuse any model id without `:free`.
+  Gemini's `RetryInfo.retryDelay` is read as a retry-after.
+- `LocalTools(command_wrapper=)`.
+- `scripts/record_replay_report.py` writes `docs/bench/record_replay.md`.
+- `docs/llm_limits.md`: free-tier facts as read on 2026-12-08.
+
+### Fixed — day 12
+
+- `Sandbox.rewrite` maps sandbox-relative paths that climb into the real
+  repo (a symlinked `.venv` in pytest tracebacks) back to repo-relative
+  paths, so served results equal real runs (CORRECTIONS 55).
+
 ### Added — day 11 (2026-12-07)
 
 - **The trace-driven simulator** (PRD 12, ADR 0022):

@@ -1,0 +1,41 @@
+# `lookahead.bench`: live benchmarks
+
+**Purpose.** PRD 13.4–13.5. The workbench suite is 10 pinned,
+permissively licensed Python repos with 3 seeded bugs each. `run` records
+baselines and replays them under each configuration. Design: ADRs 0009 and
+0025.
+
+## Public API
+
+| Module | API |
+| --- | --- |
+| `tasks` | `load_lock()`, `Lock.task(id)`, `prepare(root, task)` (network on first use), `reset(ws)`, `evaluate(ws, task)`, `failures(pytest_output)` |
+| `mutate` | `sites(source)`, `apply(source, site)`, `shuffled(sites, seed, key)` |
+| `run` | `python -m lookahead.bench.run record --tasks ... --target provider:model`; `... replay --tasks ... --configs off,shadow,on,thr0.5,oracle --reps N`; `CONFIGS` |
+
+Files:
+- `workbench/repos.yaml`: the input.
+- `tasks.lock.json`: the frozen output of `scripts/build_workbench.py`.
+  Do not edit it by hand: `tasks_sha256` is checked on load.
+
+Run data lives under `data/bench/` (git-ignored):
+- `repos/`, `work/<task>/repo`: the clones and task workspaces;
+- `recordings/`: one recording per task;
+- `ltf/`: the LTF sessions;
+- `results/runs.jsonl`: one row per run.
+
+`scripts/record_replay_report.py` writes `docs/bench/record_replay.md`
+from the result rows.
+
+## Invariants
+
+- **Fixed seeded commits.** Every preparation of a task gives the same
+  seeded commit (fixed author and date), and the lock records it.
+- **Runs start clean.** Each run starts from `reset`: the seeded commit
+  exactly, keeping `.venv`.
+- **Tests cannot be edited to pass.** Judging restores the test files
+  first.
+- **The agent is always confined.** `run` refuses to start without macOS
+  `sandbox-exec` (ADR 0026).
+- **Replays never call an LLM.** A replay whose prompts differ from the
+  recording is an error row, and the command exits non-zero.

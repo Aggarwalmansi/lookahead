@@ -21,6 +21,7 @@ BUILTIN_CANONICAL: dict[str, str] = {
     "git_diff": "git_read",
     "git_log": "git_read",
     "run_tests": "run_tests",
+    "run_command": "other",  # resolved from the command (``ltf.vocab.classify_shell``)
 }
 
 

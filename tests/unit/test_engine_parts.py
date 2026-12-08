@@ -419,6 +419,30 @@ def test_local_tools(tmp_path: Path) -> None:
 
 
 @pytest.mark.skipif(sys.platform.startswith("win"), reason="POSIX")
+def test_sandbox_output_paths_read_as_in_the_repo(tmp_path: Path) -> None:
+    """Day 12: pytest printed the symlinked .venv as ../../work/<task>/repo/.venv."""
+    repo = tmp_path / "work" / "t" / "repo"
+    (repo / ".venv" / "lib").mkdir(parents=True)
+    (tmp_path / "sbx").mkdir()
+    sb = Sandbox(repo, base=tmp_path / "sbx", granularity_ns=1)
+    try:
+        sb.sync()
+        script = (
+            "import os; p = os.path.realpath('.venv/lib'); "
+            "print(os.path.relpath(p)); print(p); "
+            "os.chdir('.venv'); print(os.path.relpath(p))"
+        )
+        sys_py = sys.executable
+        r = sb.run(f'{sys_py} -c "{script}"')
+        assert r.output.split() == [".venv/lib", str(repo / ".venv" / "lib"), "lib"]
+        # What a real run in the repo prints.
+        real = os.popen(f'cd {repo} && {sys_py} -c "{script}"').read()
+        assert r.output == real
+    finally:
+        sb.close()
+
+
+@pytest.mark.skipif(sys.platform.startswith("win"), reason="POSIX")
 def test_sandbox_sync_drift_and_links(tmp_path: Path) -> None:
     repo = tmp_path / "repo"
     (repo / "pkg").mkdir(parents=True)

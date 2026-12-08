@@ -37,6 +37,7 @@ __all__ = ["BUILTIN_CANONICAL", "BundleSource"]
 from lookahead.ingest.claude_code_logs import _PATH_RE, output_features
 from lookahead.ltf.canonical import canonical_json, canonical_path, short_hash
 from lookahead.ltf.vocab import classify_mcp
+from lookahead.ltf.vocab import classify_shell as vocab_shell
 from lookahead.predict.events import MAX_MENTIONS, Call, hash_paths, signature
 from lookahead.predict.runtime import Predictor
 
@@ -54,6 +55,8 @@ class BundleSource:
 
     def _canonical_tool(self, call: ToolCall) -> str:
         if call.server == BUILTIN_SERVER:
+            if call.tool == "run_command":
+                return str(vocab_shell(str(call.args.get("command") or "")).tool.value)
             return BUILTIN_CANONICAL.get(call.tool, "other")
         return str(classify_mcp(f"mcp__{call.server}__{call.tool}")[1].value)
 
