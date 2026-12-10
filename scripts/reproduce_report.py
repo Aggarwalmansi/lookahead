@@ -164,6 +164,14 @@ def main() -> int:
         f"{sum(1 for v in values.values() if v.kind == 'timing')}.",
         f"- `snapshot` numbers (not recomputed by `make reproduce`): "
         f"{sum(1 for v in values.values() if v.kind == 'snapshot')}.",
+    ]
+    if n_diff:
+        lines += ["", "### Differences from the committed numbers", ""]
+        for k, st in status.items():
+            if st == "differs":
+                why = explained.get(k, "**not explained**")
+                lines.append(f"- `{k}`: {committed[k]['text']} -> {values[k].text}. {why}")
+    lines += [
         "",
         "## Sources",
         "",
