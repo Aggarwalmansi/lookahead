@@ -1,0 +1,66 @@
+site_name: Lookahead
+site_description: Safe speculative tool execution for coding agents
+site_url: https://aggarwalmansi.github.io/lookahead/
+repo_url: https://github.com/Aggarwalmansi/lookahead
+edit_uri: ""
+docs_dir: docs
+strict: true
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - content.code.copy
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle: {icon: material/weather-night, name: Dark mode}
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle: {icon: material/weather-sunny, name: Light mode}
+markdown_extensions:
+  - tables
+  - admonition
+  - toc:
+      permalink: true
+not_in_nav: |
+  adr/
+exclude_docs: |
+  templates/
+  results/
+validation:
+  links:
+    not_found: warn
+    absolute_links: info
+    unrecognized_links: info
+nav:
+  - Home: index.md
+  - Quickstart: quickstart.md
+  - Concepts: concepts.md
+  - Safety model: safety.md
+  - Trace format: ltf.md
+  - Results:
+      - Summary: results.md
+      - Measurement study: study/study.md
+      - Predictors (P1): predict/p1.md
+      - Transfer (P2): predict/p2.md
+      - Effect coverage: effects/coverage.md
+      - Simulation: sim/sim.md
+      - Simulator validation: sim/validation.md
+      - Live benchmark (B1): bench/b1.md
+      - Record and replay: bench/record_replay.md
+      - Security suite: bench/security.md
+      - Engine overhead: engine/overhead.md
+      - Shadow replay: engine/shadow.md
+      - Gateway overhead: gateway/overhead.md
+      - Real session: gateway/e2e_session.md
+  - Paper draft: paper/paper.md
+  - Reproduce:
+      - How: reproduce.md
+      - Report: reproduce/REPRODUCE_REPORT.md
+  - Related work: related_work.md
+  - FAQ: faq.md
+  - Project:
+      - Build log: PROGRESS.md
+      - Corrections: CORRECTIONS.md
+      - Releasing: RELEASING.md
+      - LLM limits: llm_limits.md

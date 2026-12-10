@@ -6,6 +6,71 @@ All notable changes to this project. Format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-11
+
+First full release: profiler, cache analyzer, predictors, effect model,
+speculation engine, MCP gateway, simulator, reference agent and
+benchmarks, security suite and the hardware predictor (days 1 to 15).
+
+### Added — day 15 (2026-12-11)
+
+- **`make reproduce`** (`scripts/reproduce.py`; PRD 16.4; ADR 0029). It
+  runs every stage from a clean checkout, in order:
+  - download pinned to `docs/data/MANIFEST.json`;
+  - ingest;
+  - study;
+  - predictor training and evaluation;
+  - transfer matrix;
+  - effect coverage;
+  - simulation;
+  - security suite (macOS);
+  - Verilog check;
+  - report.
+
+  A per-stage run record goes to `data/results/reproduce/run.json`. The
+  author's sessions enter only as a frozen LTF (`OWN_LTF=`), checked by
+  sha256.
+- **Number registry** `docs/reproduce/numbers.yaml`, evaluated by
+  `lookahead.reproduce`. Each number has a kind: `exact`, `timing` or
+  `snapshot` (with a reason).
+  - `scripts/reproduce_report.py` writes `REPRODUCE_REPORT.md` and
+    `numbers.json`.
+  - With `--publish`, it also copies them and their results files into
+    `docs/reproduce/` and `docs/results/`.
+- **Templated pages.** `scripts/render_docs.py` renders the README, the
+  site's landing and results pages, and the paper from
+  `docs/templates/`.
+- **Tests.**
+  - `tests/unit/test_traceability.py` rejects hand-typed measured numbers
+    and stale pages, and re-derives every number from the committed
+    snapshot.
+  - `tests/unit/test_reproduce.py` covers the registry.
+- **Docs site.** mkdocs-material (`mkdocs.yml`), with pages for:
+  - quickstart, concepts, safety model and trace format;
+  - results, reproduce and FAQ;
+  - related work, checked against each paper's abstract on 2026-12-11.
+
+  `.github/workflows/docs.yml` builds it in strict mode and deploys it to
+  GitHub Pages.
+- **Paper draft** `docs/paper/paper.md` (PRD 17.2), filled from the
+  registry.
+- **Demo.** The README demo `docs/assets/demo.svg` is an animated SVG of
+  real `lookahead profile` and `lookahead top` output, made by
+  `scripts/make_demo.py`.
+- **Docs dependency group** `docs`: mkdocs (BSD-2-Clause) and
+  mkdocs-material (MIT).
+
+### Changed
+
+- README rewritten for the release. It is rendered from a template, so
+  its numbers come from the registry.
+- Version `0.1.0`.
+
+### Fixed
+
+- Related-work figures quoted in PRD Section 2 corrected to the sources'
+  own (CORRECTIONS 61).
+
 ### Added — day 14 (2026-12-10)
 
 - **Verilog perceptron tool predictor** `hw/` (E10; PRD 15; ADR 0011).

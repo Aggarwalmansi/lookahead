@@ -499,3 +499,18 @@ Each entry: what the PRD says, what was found, what the code does, date.
     - Accuracy is reported for both on the same held-out records
       (`hw/reports/README.md`), not claimed equal: 0.4287 for M4-HW,
       pipelined, and 0.5067 for Python M4 folded to the 16 groups.
+61. **Three numbers PRD Section 2 quotes from related work do not match
+    the sources, and one link is not the arXiv record.** Checked on
+    2026-12-11 against each abstract (`docs/related_work.md`):
+    - PASTE (arXiv 2603.18897) reports 43.5% lower average task time,
+      not 48.5%.
+    - SPORK (arXiv 2607.03333) reports that tool wait takes 16–37% of
+      wall time across its workloads. The abstract has no per-benchmark
+      "16% tau2-bench, 19% GAIA" split; its 18% GAIA figure is a P95
+      latency reduction.
+    - Don't Break the Cache (arXiv 2601.06007) reports 41–80% lower API
+      cost, not 45–80%.
+    - Speculative Actions is arXiv 2510.04371. Its abstract confirms
+      "up to 55%" next-action accuracy and "up to 20%" latency reduction;
+      the ICLR 2026 venue is not shown on the arXiv page.
+    The paper and docs cite the sources' own figures.

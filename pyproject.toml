@@ -61,6 +61,12 @@ dev = [
     "lightgbm>=4.5",
     "numpy>=2.0",
 ]
+# Docs site (day 15). Licences: mkdocs (BSD-2-Clause), mkdocs-material (MIT); their
+# dependencies are BSD, MIT, Apache-2.0, MPL-2.0 (pathspec) or PSF.
+docs = [
+    "mkdocs>=1.6.1",
+    "mkdocs-material>=9.8.2",
+]
 
 [build-system]
 requires = ["hatchling>=1.26"]

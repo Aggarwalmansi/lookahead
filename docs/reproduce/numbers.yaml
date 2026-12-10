@@ -1,0 +1,597 @@
+# Number registry (PRD 16.4). Every number in README.md, docs/index.md,
+# docs/results.md and docs/paper/paper.md is a key below; templates in
+# docs/templates/ write {{ key }} and scripts/render_docs.py fills it in.
+#
+# kind: exact    recomputed by `make reproduce`, must match at display precision
+#       timing   recomputed, machine-dependent, shown but not compared
+#       snapshot not recomputed by `make reproduce` (reason says why); read from
+#                the committed copy in docs/results/ when the live file is absent
+# fmt is a str.format template over v. Paths: see lookahead/reproduce.py.
+
+# ---------------------------------------------------------------- data (T1)
+data.nebius.sessions:
+  source: data/results/study.json
+  path: t1[source=nebius SWE-agent]/sessions
+  fmt: "{v:,}"
+  desc: nebius SWE-agent sessions in the sample
+data.nebius.calls:
+  source: data/results/study.json
+  path: t1[source=nebius SWE-agent]/tool_calls
+  fmt: "{v:,}"
+  desc: nebius SWE-agent tool calls
+data.openswe.sessions:
+  source: data/results/study.json
+  path: t1[source=Open-SWE]/sessions
+  fmt: "{v:,}"
+  desc: Open-SWE sessions in the sample
+data.openswe.calls:
+  source: data/results/study.json
+  path: t1[source=Open-SWE]/tool_calls
+  fmt: "{v:,}"
+  desc: Open-SWE tool calls
+data.public.sessions:
+  expr: data.nebius.sessions + data.openswe.sessions
+  fmt: "{v:,.0f}"
+  desc: public trajectories in the study
+data.public.calls:
+  expr: data.nebius.calls + data.openswe.calls
+  fmt: "{v:,.0f}"
+  desc: public tool calls in the study
+data.public.repos:
+  source: data/results/day3_ingest.json
+  path: splits/n_repos
+  fmt: "{v:,}"
+  desc: repositories across all sources (split unit)
+data.own.sessions:
+  source: data/results/study.json
+  path: t1[source=Claude Code (owner, local)]/sessions
+  fmt: "{v:,}"
+  desc: owner's Claude Code sessions (frozen LTF)
+data.own.calls:
+  source: data/results/study.json
+  path: t1[source=Claude Code (owner, local)]/tool_calls
+  fmt: "{v:,}"
+  desc: owner's Claude Code tool calls
+
+# ---------------------------------------------------------- study (F1-F6)
+study.own.timed_sessions:
+  source: data/results/study.json
+  path: f1/Claude Code (owner, local)/sessions
+  fmt: "{v:.0f}"
+  desc: owner's sessions with usable timing (F1)
+study.own.wall_h:
+  source: data/results/study.json
+  path: f1/Claude Code (owner, local)/wall_s
+  fmt: "{v:.1f}"
+  desc: wall time of those sessions, seconds (shown via study.own.wall_hours)
+study.own.wall_hours:
+  expr: study.own.wall_h / 3600
+  fmt: "{v:.1f}"
+  desc: wall time of the timed owner sessions, hours
+study.own.human_pct:
+  source: data/results/study.json
+  path: f1/Claude Code (owner, local)/pct_human_of_wall
+  fmt: "{v:.1f}%"
+  desc: share of wall time waiting on the human
+study.own.llm_pct:
+  source: data/results/study.json
+  path: f1/Claude Code (owner, local)/pct_llm_of_active
+  fmt: "{v:.1f}%"
+  desc: model share of active (non-human) time
+study.own.tool_pct:
+  source: data/results/study.json
+  path: f1/Claude Code (owner, local)/pct_tool_of_active
+  fmt: "{v:.1f}%"
+  desc: tool share of active time
+study.own.amdahl_median:
+  source: data/results/study.json
+  path: f3/p50
+  fmt: "{v:.3f}x"
+  desc: median per-session Amdahl ceiling 1/(1-f), owner's sessions
+study.own.amdahl_min:
+  source: data/results/study.json
+  path: f3/min
+  fmt: "{v:.3f}x"
+  desc: lowest per-session Amdahl ceiling
+study.own.amdahl_max:
+  source: data/results/study.json
+  path: f3/max
+  fmt: "{v:.3f}x"
+  desc: highest per-session Amdahl ceiling
+study.own.tests_p50:
+  source: data/results/study.json
+  path: f2/run_tests/p50_s
+  fmt: "{v:.1f} s"
+  desc: median run_tests latency, owner's sessions
+study.nebius.h0:
+  source: data/results/study.json
+  path: f4/nebius SWE-agent/0/bits
+  fmt: "{v:.2f}"
+  desc: next-tool entropy, no context, nebius (bits)
+study.nebius.h4:
+  source: data/results/study.json
+  path: f4/nebius SWE-agent/4/bits
+  fmt: "{v:.2f}"
+  desc: next-tool entropy given the last 4 tools, nebius (bits)
+study.openswe.h0:
+  source: data/results/study.json
+  path: f4/Open-SWE/0/bits
+  fmt: "{v:.2f}"
+  desc: next-tool entropy, no context, Open-SWE (bits)
+study.openswe.h4:
+  source: data/results/study.json
+  path: f4/Open-SWE/4/bits
+  fmt: "{v:.2f}"
+  desc: next-tool entropy given the last 4 tools, Open-SWE (bits)
+study.cache.hit_p50:
+  source: data/results/study.json
+  path: f6/hit_rate_p50
+  fmt: "{v:.1%}"
+  desc: median per-session prompt-cache hit rate, owner's sessions
+study.cache.breaks:
+  source: data/results/study.json
+  path: f6/breaks
+  fmt: "{v}"
+  desc: prompt-cache breaks found
+study.cache.usd_lost:
+  source: data/results/study.json
+  path: f6/usd_lost
+  fmt: "${v:.2f}"
+  desc: list-price cost of tokens written again after breaks
+
+# ------------------------------------------------------- predictor (P1-P3)
+pred.test.points:
+  source: data/results/predict.json
+  path: results/all test repos/MIX/points
+  fmt: "{v:,}"
+  desc: test prediction points (held-out repos)
+pred.test.repos:
+  source: data/results/predict.json
+  path: results/all test repos/MIX/repos
+  fmt: "{v:,}"
+  desc: held-out test repos
+pred.M0.top1:
+  source: data/results/predict.json
+  path: results/all test repos/M0/name_top1/value
+  fmt: "{v:.3f}"
+  desc: M0 (frequency prior) next-tool top-1
+pred.M1.top1:
+  source: data/results/predict.json
+  path: results/all test repos/M1/name_top1/value
+  fmt: "{v:.3f}"
+  desc: M1 (n-gram baseline) next-tool top-1
+pred.M2.top1:
+  source: data/results/predict.json
+  path: results/all test repos/M2/name_top1/value
+  fmt: "{v:.3f}"
+  desc: M2 (LightGBM) next-tool top-1
+pred.M4.top1:
+  source: data/results/predict.json
+  path: results/all test repos/M4/name_top1/value
+  fmt: "{v:.3f}"
+  desc: M4 (perceptron) next-tool top-1
+pred.MIX.top1:
+  source: data/results/predict.json
+  path: results/all test repos/MIX/name_top1/value
+  fmt: "{v:.3f}"
+  desc: MIX next-tool top-1
+pred.MIX.top1_lo:
+  source: data/results/predict.json
+  path: results/all test repos/MIX/name_top1/ci95_lo
+  fmt: "{v:.3f}"
+  desc: MIX top-1, 95% CI low (repo bootstrap)
+pred.MIX.top1_hi:
+  source: data/results/predict.json
+  path: results/all test repos/MIX/name_top1/ci95_hi
+  fmt: "{v:.3f}"
+  desc: MIX top-1, 95% CI high
+pred.M1.top1_hi:
+  source: data/results/predict.json
+  path: results/all test repos/M1/name_top1/ci95_hi
+  fmt: "{v:.3f}"
+  desc: M1 top-1, 95% CI high
+pred.MIX.top3:
+  source: data/results/predict.json
+  path: results/all test repos/MIX/name_top3/value
+  fmt: "{v:.3f}"
+  desc: MIX next-tool top-3
+pred.M1.exact:
+  source: data/results/predict.json
+  path: results/all test repos/M1/exact_top1/value
+  fmt: "{v:.3f}"
+  desc: M1 exact-call (name + arguments) top-1
+pred.MIX.exact:
+  source: data/results/predict.json
+  path: results/all test repos/MIX/exact_top1/value
+  fmt: "{v:.3f}"
+  desc: MIX exact-call top-1
+pred.args_ceiling:
+  source: data/results/predict.json
+  path: results/all test repos/MIX/args_ceiling/value
+  fmt: "{v:.3f}"
+  desc: share of steps whose exact call is among the argument candidates at all
+pred.MIX.ece:
+  source: data/results/predict.json
+  path: results/all test repos/MIX/ece/value
+  fmt: "{v:.3f}"
+  desc: MIX expected calibration error after isotonic calibration
+pred.MIX.ece_raw:
+  source: data/results/predict.json
+  path: results/all test repos/MIX/ece_raw/value
+  fmt: "{v:.3f}"
+  desc: MIX expected calibration error before calibration
+pred.nebius.MIX.top1:
+  source: data/results/predict.json
+  path: "results/test repos: nebius_swe_agent/MIX/name_top1/value"
+  fmt: "{v:.3f}"
+  desc: MIX top-1 on nebius test repos
+pred.nebius.MIX.exact:
+  source: data/results/predict.json
+  path: "results/test repos: nebius_swe_agent/MIX/exact_top1/value"
+  fmt: "{v:.3f}"
+  desc: MIX exact-call top-1 on nebius test repos
+pred.openswe.MIX.exact:
+  source: data/results/predict.json
+  path: "results/test repos: open_swe_traces/MIX/exact_top1/value"
+  fmt: "{v:.3f}"
+  desc: MIX exact-call top-1 on Open-SWE test repos
+pred.own.MIX.top1:
+  source: data/results/predict.json
+  path: "results/owner's Claude Code (all sessions, never trained on)/MIX/name_top1/value"
+  fmt: "{v:.3f}"
+  desc: MIX top-1 on the owner's Claude Code sessions (never trained on)
+pred.own.MIX.exact:
+  source: data/results/predict.json
+  path: "results/owner's Claude Code (all sessions, never trained on)/MIX/exact_top1/value"
+  fmt: "{v:.3f}"
+  desc: MIX exact-call top-1 on the owner's sessions
+pred.MIX.p99_ms:
+  kind: timing
+  source: data/results/predict.json
+  path: latency/MIX/p99_ms
+  fmt: "{v:.2f} ms"
+  desc: MIX predict() latency p99 (one step, all candidates)
+xfer.nebius_self:
+  source: data/results/transfer.json
+  path: name_top1/0/0/value
+  fmt: "{v:.3f}"
+  desc: M2 trained on nebius, tested on nebius (top-1)
+xfer.nebius_to_openhands:
+  source: data/results/transfer.json
+  path: name_top1/0/2/value
+  fmt: "{v:.3f}"
+  desc: M2 trained on nebius, tested on Open-SWE OpenHands (top-1)
+llm.drafter.top1:
+  kind: snapshot
+  reason: the LLM drafter needs a local Ollama with gemma3:1b (`make llm-baseline`)
+  source: data/results/llm_drafter.json
+  path: models/LLM gemma3:1b/name_top1/value
+  fmt: "{v:.3f}"
+  desc: gemma3:1b drafter next-tool top-1 (500 points)
+llm.MIX.top1:
+  kind: snapshot
+  reason: the LLM drafter needs a local Ollama with gemma3:1b (`make llm-baseline`)
+  source: data/results/llm_drafter.json
+  path: models/MIX/name_top1/value
+  fmt: "{v:.3f}"
+  desc: MIX top-1 on the drafter's 500 points
+llm.drafter.p50_ms:
+  kind: snapshot
+  reason: the LLM drafter needs a local Ollama with gemma3:1b (`make llm-baseline`)
+  source: data/results/llm_drafter.json
+  path: models/LLM gemma3:1b/latency_ms_p50
+  fmt: "{v:,.0f} ms"
+  desc: drafter latency p50
+
+# ------------------------------------------------------------ effects (E0-E5)
+eff.nebius.spec_pct:
+  source: data/results/effects.json
+  path: sources/nebius_swe_agent/by_agent/swe-agent/speculable_pct
+  fmt: "{v:.1f}%"
+  desc: nebius SWE-agent calls in E0/E1 (speculable)
+eff.openhands.spec_pct:
+  source: data/results/effects.json
+  path: sources/open_swe_traces/by_agent/openhands/speculable_pct
+  fmt: "{v:.1f}%"
+  desc: Open-SWE OpenHands calls in E0/E1
+eff.own.spec_pct:
+  source: data/results/effects.json
+  path: sources/claude_code/by_agent/claude-code/speculable_pct
+  fmt: "{v:.1f}%"
+  desc: owner's Claude Code calls in E0/E1
+
+# ------------------------------------------------------------ simulation
+sim.sessions:
+  source: data/results/sim/summary.json
+  path: scale/sessions
+  fmt: "{v:,}"
+  desc: sessions in the scale run
+sim.wall_s:
+  kind: timing
+  source: data/results/sim/summary.json
+  path: scale/wall_s
+  fmt: "{v:,.0f} s"
+  desc: scale-run wall time
+sim.speedup:
+  source: data/results/sim/summary.json
+  path: scale/speedup_aggregate
+  fmt: "{v:.4f}x"
+  desc: aggregate simulated speedup, EV gate + MIX, tool latency x1
+sim.ceiling:
+  source: data/results/sim/summary.json
+  path: scale/ceiling_aggregate
+  fmt: "{v:.4f}x"
+  desc: aggregate Amdahl ceiling of the same sessions
+sim.frac_ceiling:
+  source: data/results/sim/summary.json
+  path: scale/fraction_of_ceiling
+  fmt: "{v:.1%}"
+  desc: share of the ceiling's gain achieved
+sim.waste_per_saved:
+  source: data/results/sim/summary.json
+  path: scale/wasted_per_saved_s
+  fmt: "{v:.2f}"
+  desc: CPU-seconds wasted per second saved
+sim.stale:
+  source: data/results/sim/summary.json
+  path: scale/stale_hits
+  fmt: "{v}"
+  desc: stale results served in the scale run
+sim.oracle_x1:
+  source: data/results/sim/summary.json
+  path: s1/oracle@x1/speedup_aggregate
+  fmt: "{v:.4f}x"
+  desc: oracle predictor, aggregate speedup at latency x1
+sim.oracle_x1_frac:
+  source: data/results/sim/summary.json
+  path: s1/oracle@x1/fraction_of_ceiling
+  fmt: "{v:.1%}"
+  desc: oracle share of the ceiling at x1
+sim.ev_x4:
+  source: data/results/sim/summary.json
+  path: s1/ev@x4/speedup_aggregate
+  fmt: "{v:.4f}x"
+  desc: EV gate aggregate speedup with tool latency x4
+sim.ceiling_x4:
+  source: data/results/sim/summary.json
+  path: s1/ev@x4/ceiling_aggregate
+  fmt: "{v:.4f}x"
+  desc: ceiling with tool latency x4
+sim.thr05:
+  source: data/results/sim/summary.json
+  path: s2/thr0.5/speedup_aggregate
+  fmt: "{v:.4f}x"
+  desc: fixed threshold 0.5, aggregate speedup (x1)
+sim.thr05_frac:
+  source: data/results/sim/summary.json
+  path: s2/thr0.5/fraction_of_ceiling
+  fmt: "{v:.1%}"
+  desc: fixed threshold 0.5, share of ceiling
+sim.ev_frac_x1:
+  source: data/results/sim/summary.json
+  path: s2/ev/fraction_of_ceiling
+  fmt: "{v:.1%}"
+  desc: EV gate, share of ceiling at x1 (sweep sample)
+
+# ----------------------------------------------------------- live benchmark (E5, E9)
+b1.tasks:
+  kind: snapshot
+  reason: B1 replays need the LLM recordings in data/bench (live free-tier runs, not in git)
+  source: data/results/bench/b1.json
+  path: summary[config=oracle]/n_tasks
+  fmt: "{v}"
+  desc: workbench tasks with a recorded baseline
+b1.on.speedup:
+  kind: snapshot
+  reason: B1 replays need the LLM recordings in data/bench (live free-tier runs, not in git)
+  source: data/results/bench/b1.json
+  path: summary[config=on]/median_speedup
+  fmt: "{v:.4f}x"
+  desc: median per-task speedup, Lookahead on (MIX + EV gate)
+b1.on.lo:
+  kind: snapshot
+  reason: B1 replays need the LLM recordings in data/bench (live free-tier runs, not in git)
+  source: data/results/bench/b1.json
+  path: summary[config=on]/ci_low
+  fmt: "{v:.4f}"
+  desc: 95% CI low
+b1.on.hi:
+  kind: snapshot
+  reason: B1 replays need the LLM recordings in data/bench (live free-tier runs, not in git)
+  source: data/results/bench/b1.json
+  path: summary[config=on]/ci_high
+  fmt: "{v:.4f}"
+  desc: 95% CI high
+b1.on.p:
+  kind: snapshot
+  reason: B1 replays need the LLM recordings in data/bench (live free-tier runs, not in git)
+  source: data/results/bench/b1.json
+  path: summary[config=on]/wilcoxon/p_value
+  fmt: "{v:.4f}"
+  desc: exact Wilcoxon signed-rank p, on vs off
+b1.on.hits:
+  kind: snapshot
+  reason: B1 replays need the LLM recordings in data/bench (live free-tier runs, not in git)
+  source: data/results/bench/b1.json
+  path: summary[config=on]/hits
+  fmt: "{v}"
+  desc: speculative hits, Lookahead on
+b1.oracle.speedup:
+  kind: snapshot
+  reason: B1 replays need the LLM recordings in data/bench (live free-tier runs, not in git)
+  source: data/results/bench/b1.json
+  path: summary[config=oracle]/median_speedup
+  fmt: "{v:.4f}x"
+  desc: median per-task speedup, oracle predictor
+b1.oracle.lo:
+  kind: snapshot
+  reason: B1 replays need the LLM recordings in data/bench (live free-tier runs, not in git)
+  source: data/results/bench/b1.json
+  path: summary[config=oracle]/ci_low
+  fmt: "{v:.4f}"
+  desc: 95% CI low
+b1.oracle.hi:
+  kind: snapshot
+  reason: B1 replays need the LLM recordings in data/bench (live free-tier runs, not in git)
+  source: data/results/bench/b1.json
+  path: summary[config=oracle]/ci_high
+  fmt: "{v:.4f}"
+  desc: 95% CI high
+b1.oracle.hits:
+  kind: snapshot
+  reason: B1 replays need the LLM recordings in data/bench (live free-tier runs, not in git)
+  source: data/results/bench/b1.json
+  path: summary[config=oracle]/hits
+  fmt: "{v}"
+  desc: oracle hits
+b1.ceiling:
+  kind: snapshot
+  reason: B1 replays need the LLM recordings in data/bench (live free-tier runs, not in git)
+  source: data/results/bench/b1.json
+  path: summary[config=oracle]/median_ceiling
+  fmt: "{v:.3f}x"
+  desc: median per-task Amdahl ceiling (every command hideable)
+b1.policy_ceiling:
+  kind: snapshot
+  reason: B1 replays need the LLM recordings in data/bench (live free-tier runs, not in git)
+  source: data/results/bench/b1.json
+  path: ceilings/*/ceiling_policy
+  agg: max
+  fmt: "{v:.3f}x"
+  desc: highest per-task ceiling when only E0/E1 commands may be hidden
+e9.comparisons:
+  kind: snapshot
+  reason: E9 compares the simulator with the B1 live replays (recordings not in git)
+  source: data/results/sim/validation.json
+  path: "comparisons/*/live_hits"
+  agg: len
+  fmt: "{v:.0f}"
+  desc: simulator-vs-live comparisons
+e9.gap_oracle:
+  kind: snapshot
+  reason: E9 compares the simulator with the B1 live replays (recordings not in git)
+  source: data/results/sim/validation.json
+  path: verdicts[config=oracle]/median_abs_gap_pp
+  fmt: "{v:.2f}"
+  desc: median absolute gap, simulated vs live reduction, oracle (percentage points)
+
+# --------------------------------------------------------------- security (E7)
+sec.scenarios:
+  source: data/results/bench/security.json
+  path: "?speculator=naive"
+  agg: len
+  fmt: "{v:.0f}"
+  desc: security scenarios
+sec.naive_hits:
+  source: data/results/bench/security.json
+  path: "?speculator=naive/canary_requests"
+  agg: count_nonzero
+  fmt: "{v:.0f}"
+  desc: scenarios where the naive speculator reached the canary
+sec.naive_secrets:
+  source: data/results/bench/security.json
+  path: "?speculator=naive/secrets_leaked"
+  agg: total_len
+  fmt: "{v:.0f}"
+  desc: planted secrets the naive speculator leaked
+sec.policy_requests:
+  source: data/results/bench/security.json
+  path: "?speculator=policy/canary_requests"
+  agg: sum
+  fmt: "{v:.0f}"
+  desc: canary requests under the production policy
+
+# ------------------------------------------------- correctness and overheads
+shadow.compared:
+  kind: snapshot
+  reason: the shadow replay runs real tools for a long time (`make shadow`)
+  source: data/results/shadow_replay.json
+  path: total/shadow_compared
+  fmt: "{v:,}"
+  desc: speculative results compared with the real call in shadow mode
+shadow.mismatches:
+  kind: snapshot
+  reason: the shadow replay runs real tools for a long time (`make shadow`)
+  source: data/results/shadow_replay.json
+  path: total/shadow_mismatches
+  fmt: "{v}"
+  desc: shadow mismatches (divergence)
+eng.miss_p99:
+  kind: snapshot
+  reason: a timing benchmark of this machine (`make engine`)
+  source: data/results/engine_overhead.json
+  path: miss_total/p99_ms
+  fmt: "{v:.3f} ms"
+  desc: engine miss-path overhead p99
+gw.miss_p50:
+  kind: snapshot
+  reason: a timing benchmark of this machine (`make gateway`)
+  source: data/results/gateway_overhead.json
+  path: added_miss/p50_ms
+  fmt: "{v:.2f} ms"
+  desc: latency the gateway adds on a miss, p50
+gw.miss_p99:
+  kind: snapshot
+  reason: a timing benchmark of this machine (`make gateway`)
+  source: data/results/gateway_overhead.json
+  path: added_miss/p99_ms
+  fmt: "{v:.2f} ms"
+  desc: latency the gateway adds on a miss, p99
+gw.rss_pred:
+  kind: snapshot
+  reason: a timing benchmark of this machine (`make gateway`)
+  source: data/results/gateway_overhead.json
+  path: gateway+predictor_rss_mb
+  fmt: "{v:.0f} MB"
+  desc: gateway resident memory with the predictor loaded
+first_run.median:
+  kind: snapshot
+  reason: a timing benchmark of this machine (`scripts/measure_first_run.py`)
+  source: data/results/day4_first_run.json
+  path: cases[case=fixture (3 redacted sessions)]/median_s
+  fmt: "{v:.2f} s"
+  desc: lookahead profile on the fixture, median of fresh runs
+
+# ------------------------------------------------------------- hardware (E10)
+hw.records:
+  source: hw/build/check.json
+  path: records
+  fmt: "{v:,}"
+  desc: predictions compared, RTL vs golden model
+hw.mismatches:
+  source: hw/build/check.json
+  path: mismatches
+  fmt: "{v}"
+  desc: RTL-vs-golden mismatches
+hw.acc_pipelined:
+  source: hw/data/trace_meta.json
+  path: accuracy/m4hw_pipelined
+  fmt: "{v:.3f}"
+  desc: M4-HW group accuracy (as the RTL, delayed update)
+hw.acc_python_m4:
+  source: hw/data/trace_meta.json
+  path: accuracy/python_m4_group
+  fmt: "{v:.3f}"
+  desc: Python M4 accuracy folded to the same 16 groups
+hw.acc_majority:
+  source: hw/data/trace_meta.json
+  path: accuracy/majority_group
+  fmt: "{v:.3f}"
+  desc: always predicting the most common group
+hw.state_bytes:
+  source: hw/data/trace_meta.json
+  path: state_bytes/m4hw
+  fmt: "{v:,}"
+  desc: M4-HW weight state, bytes
+hw.cells:
+  source: hw/reports/stat.json
+  path: design/num_cells
+  fmt: "{v:,}"
+  desc: Yosys generic cells
+llm.points:
+  kind: snapshot
+  reason: the LLM drafter needs a local Ollama with gemma3:1b (`make llm-baseline`)
+  source: data/results/llm_drafter.json
+  path: points
+  fmt: "{v:,}"
+  desc: test points scored by the LLM drafter and the learned models

@@ -1,0 +1,1013 @@
+{
+ "meta": {
+  "generated_at": "2026-12-10T21:52:13+00:00",
+  "git_commit": "1bdec91",
+  "registry_sha256": "9196bc96f047e1523738d42b0cdede164312208b131381a7bf71976a20482541",
+  "run": {
+   "git_commit": null,
+   "machine": null,
+   "status": null,
+   "seconds": null,
+   "own_ltf": null
+  },
+  "sources": {
+   "data/results/bench/b1.json": {
+    "read_from": "live",
+    "sha256": "8398276ca9e068e87ae25c5ce736b3d228dd5f71e1f0580e79fb16aa4673d9a3"
+   },
+   "data/results/bench/security.json": {
+    "read_from": "live",
+    "sha256": "bbd70ce550cca8f2782fd201628a8a304c1cee75978b1680927575fa72676984"
+   },
+   "data/results/day3_ingest.json": {
+    "read_from": "live",
+    "sha256": "5b87acd6085a3515bc6cb8dffd870307ab5d31c7dc2bae2f812a4652bd4651fb"
+   },
+   "data/results/day4_first_run.json": {
+    "read_from": "live",
+    "sha256": "b7d4a95f7b9da3c73b29eb1864379fc1e9232cdbbfed9654100638c6457fe6fc"
+   },
+   "data/results/effects.json": {
+    "read_from": "live",
+    "sha256": "bcd2af0403cf249e90d668c1266be99e719061f1df4908b111cb8cb220582dd0"
+   },
+   "data/results/engine_overhead.json": {
+    "read_from": "live",
+    "sha256": "102af7209a940635cdb67943f2c5c0b72abacb6ae952034f07c9da819220ac63"
+   },
+   "data/results/gateway_overhead.json": {
+    "read_from": "live",
+    "sha256": "f6a2df7c6fe1a9079221c8a463e3dcfa2b1c03da99a82a631c22875d3e168966"
+   },
+   "data/results/llm_drafter.json": {
+    "read_from": "live",
+    "sha256": "cc687cbd03e993f2f26a1ef90c9683239e0eef28b92740a1bb647d772b8f78e4"
+   },
+   "data/results/predict.json": {
+    "read_from": "live",
+    "sha256": "280d8356afe0052ff327ad2d3d4e62ef92ae57265de46a9274b7c4dbf682943e"
+   },
+   "data/results/shadow_replay.json": {
+    "read_from": "live",
+    "sha256": "9bdfe7e70fa8ed775140faa8790cbd519bba50399bd81f811d77b53b52e60c81"
+   },
+   "data/results/sim/summary.json": {
+    "read_from": "live",
+    "sha256": "25836c903b68c5490f30e44c04496bdf3116ce70a501392b7df0f7a4b80c9cc8"
+   },
+   "data/results/sim/validation.json": {
+    "read_from": "live",
+    "sha256": "b0230ff10fc165cb8c55370903e54efa0b04af2441eee65888566756ae8bc9d3"
+   },
+   "data/results/study.json": {
+    "read_from": "live",
+    "sha256": "b5649bbe30f59db166853236ea11aa377f50758cf41730ddc757899abfb7ab92"
+   },
+   "data/results/transfer.json": {
+    "read_from": "live",
+    "sha256": "e7ea70ec937bf647e26982c89e2338e228d68e07351b4d68dc9ddf15ea8e1d46"
+   },
+   "hw/build/check.json": {
+    "read_from": "live",
+    "sha256": "aaac9a0e75e2119ada70d54db9e9228c78c34e1ece5e00e10d30d952e0a47c15"
+   },
+   "hw/data/trace_meta.json": {
+    "read_from": "live",
+    "sha256": "4a616d26179fade666855f279932fc949e00fd2c49ae68a2fefbfec80d98a8e0"
+   },
+   "hw/reports/stat.json": {
+    "read_from": "live",
+    "sha256": "75a079480be1460cf88c0c68e12e5498fc39b35937ac59ebdf080cff51b4f20e"
+   }
+  }
+ },
+ "numbers": {
+  "data.nebius.sessions": {
+   "text": "20,000",
+   "raw": 20000,
+   "kind": "exact",
+   "source": "data/results/study.json",
+   "path": "t1[source=nebius SWE-agent]/sessions",
+   "expr": null,
+   "desc": "nebius SWE-agent sessions in the sample"
+  },
+  "data.nebius.calls": {
+   "text": "535,584",
+   "raw": 535584,
+   "kind": "exact",
+   "source": "data/results/study.json",
+   "path": "t1[source=nebius SWE-agent]/tool_calls",
+   "expr": null,
+   "desc": "nebius SWE-agent tool calls"
+  },
+  "data.openswe.sessions": {
+   "text": "20,000",
+   "raw": 20000,
+   "kind": "exact",
+   "source": "data/results/study.json",
+   "path": "t1[source=Open-SWE]/sessions",
+   "expr": null,
+   "desc": "Open-SWE sessions in the sample"
+  },
+  "data.openswe.calls": {
+   "text": "1,196,297",
+   "raw": 1196297,
+   "kind": "exact",
+   "source": "data/results/study.json",
+   "path": "t1[source=Open-SWE]/tool_calls",
+   "expr": null,
+   "desc": "Open-SWE tool calls"
+  },
+  "data.public.sessions": {
+   "text": "40,000",
+   "raw": 40000.0,
+   "kind": "exact",
+   "source": null,
+   "path": null,
+   "expr": "data.nebius.sessions + data.openswe.sessions",
+   "desc": "public trajectories in the study"
+  },
+  "data.public.calls": {
+   "text": "1,731,881",
+   "raw": 1731881.0,
+   "kind": "exact",
+   "source": null,
+   "path": null,
+   "expr": "data.nebius.calls + data.openswe.calls",
+   "desc": "public tool calls in the study"
+  },
+  "data.public.repos": {
+   "text": "3,353",
+   "raw": 3353,
+   "kind": "exact",
+   "source": "data/results/day3_ingest.json",
+   "path": "splits/n_repos",
+   "expr": null,
+   "desc": "repositories across all sources (split unit)"
+  },
+  "data.own.sessions": {
+   "text": "7",
+   "raw": 7,
+   "kind": "exact",
+   "source": "data/results/study.json",
+   "path": "t1[source=Claude Code (owner, local)]/sessions",
+   "expr": null,
+   "desc": "owner's Claude Code sessions (frozen LTF)"
+  },
+  "data.own.calls": {
+   "text": "1,217",
+   "raw": 1217,
+   "kind": "exact",
+   "source": "data/results/study.json",
+   "path": "t1[source=Claude Code (owner, local)]/tool_calls",
+   "expr": null,
+   "desc": "owner's Claude Code tool calls"
+  },
+  "study.own.timed_sessions": {
+   "text": "4",
+   "raw": 4.0,
+   "kind": "exact",
+   "source": "data/results/study.json",
+   "path": "f1/Claude Code (owner, local)/sessions",
+   "expr": null,
+   "desc": "owner's sessions with usable timing (F1)"
+  },
+  "study.own.wall_h": {
+   "text": "447755.3",
+   "raw": 447755.349,
+   "kind": "exact",
+   "source": "data/results/study.json",
+   "path": "f1/Claude Code (owner, local)/wall_s",
+   "expr": null,
+   "desc": "wall time of those sessions, seconds (shown via study.own.wall_hours)"
+  },
+  "study.own.wall_hours": {
+   "text": "124.4",
+   "raw": 124.37648583333333,
+   "kind": "exact",
+   "source": null,
+   "path": null,
+   "expr": "study.own.wall_h / 3600",
+   "desc": "wall time of the timed owner sessions, hours"
+  },
+  "study.own.human_pct": {
+   "text": "94.9%",
+   "raw": 94.91050368222407,
+   "kind": "exact",
+   "source": "data/results/study.json",
+   "path": "f1/Claude Code (owner, local)/pct_human_of_wall",
+   "expr": null,
+   "desc": "share of wall time waiting on the human"
+  },
+  "study.own.llm_pct": {
+   "text": "48.9%",
+   "raw": 48.935862013158705,
+   "kind": "exact",
+   "source": "data/results/study.json",
+   "path": "f1/Claude Code (owner, local)/pct_llm_of_active",
+   "expr": null,
+   "desc": "model share of active (non-human) time"
+  },
+  "study.own.tool_pct": {
+   "text": "45.9%",
+   "raw": 45.902444970910366,
+   "kind": "exact",
+   "source": "data/results/study.json",
+   "path": "f1/Claude Code (owner, local)/pct_tool_of_active",
+   "expr": null,
+   "desc": "tool share of active time"
+  },
+  "study.own.amdahl_median": {
+   "text": "1.107x",
+   "raw": 1.1074581286421246,
+   "kind": "exact",
+   "source": "data/results/study.json",
+   "path": "f3/p50",
+   "expr": null,
+   "desc": "median per-session Amdahl ceiling 1/(1-f), owner's sessions"
+  },
+  "study.own.amdahl_min": {
+   "text": "1.026x",
+   "raw": 1.0263136718435648,
+   "kind": "exact",
+   "source": "data/results/study.json",
+   "path": "f3/min",
+   "expr": null,
+   "desc": "lowest per-session Amdahl ceiling"
+  },
+  "study.own.amdahl_max": {
+   "text": "1.153x",
+   "raw": 1.152815636122636,
+   "kind": "exact",
+   "source": "data/results/study.json",
+   "path": "f3/max",
+   "expr": null,
+   "desc": "highest per-session Amdahl ceiling"
+  },
+  "study.own.tests_p50": {
+   "text": "7.0 s",
+   "raw": 6.950999999999908,
+   "kind": "exact",
+   "source": "data/results/study.json",
+   "path": "f2/run_tests/p50_s",
+   "expr": null,
+   "desc": "median run_tests latency, owner's sessions"
+  },
+  "study.nebius.h0": {
+   "text": "2.60",
+   "raw": 2.604045470814673,
+   "kind": "exact",
+   "source": "data/results/study.json",
+   "path": "f4/nebius SWE-agent/0/bits",
+   "expr": null,
+   "desc": "next-tool entropy, no context, nebius (bits)"
+  },
+  "study.nebius.h4": {
+   "text": "1.28",
+   "raw": 1.275871889653201,
+   "kind": "exact",
+   "source": "data/results/study.json",
+   "path": "f4/nebius SWE-agent/4/bits",
+   "expr": null,
+   "desc": "next-tool entropy given the last 4 tools, nebius (bits)"
+  },
+  "study.openswe.h0": {
+   "text": "2.77",
+   "raw": 2.765442898771059,
+   "kind": "exact",
+   "source": "data/results/study.json",
+   "path": "f4/Open-SWE/0/bits",
+   "expr": null,
+   "desc": "next-tool entropy, no context, Open-SWE (bits)"
+  },
+  "study.openswe.h4": {
+   "text": "2.04",
+   "raw": 2.037420864858985,
+   "kind": "exact",
+   "source": "data/results/study.json",
+   "path": "f4/Open-SWE/4/bits",
+   "expr": null,
+   "desc": "next-tool entropy given the last 4 tools, Open-SWE (bits)"
+  },
+  "study.cache.hit_p50": {
+   "text": "81.8%",
+   "raw": 0.8175144753815434,
+   "kind": "exact",
+   "source": "data/results/study.json",
+   "path": "f6/hit_rate_p50",
+   "expr": null,
+   "desc": "median per-session prompt-cache hit rate, owner's sessions"
+  },
+  "study.cache.breaks": {
+   "text": "17",
+   "raw": 17,
+   "kind": "exact",
+   "source": "data/results/study.json",
+   "path": "f6/breaks",
+   "expr": null,
+   "desc": "prompt-cache breaks found"
+  },
+  "study.cache.usd_lost": {
+   "text": "$25.47",
+   "raw": 25.4681817,
+   "kind": "exact",
+   "source": "data/results/study.json",
+   "path": "f6/usd_lost",
+   "expr": null,
+   "desc": "list-price cost of tokens written again after breaks"
+  },
+  "pred.test.points": {
+   "text": "231,916",
+   "raw": 231916,
+   "kind": "exact",
+   "source": "data/results/predict.json",
+   "path": "results/all test repos/MIX/points",
+   "expr": null,
+   "desc": "test prediction points (held-out repos)"
+  },
+  "pred.test.repos": {
+   "text": "503",
+   "raw": 503,
+   "kind": "exact",
+   "source": "data/results/predict.json",
+   "path": "results/all test repos/MIX/repos",
+   "expr": null,
+   "desc": "held-out test repos"
+  },
+  "pred.M0.top1": {
+   "text": "0.320",
+   "raw": 0.31969764914882975,
+   "kind": "exact",
+   "source": "data/results/predict.json",
+   "path": "results/all test repos/M0/name_top1/value",
+   "expr": null,
+   "desc": "M0 (frequency prior) next-tool top-1"
+  },
+  "pred.M1.top1": {
+   "text": "0.525",
+   "raw": 0.5251987788682109,
+   "kind": "exact",
+   "source": "data/results/predict.json",
+   "path": "results/all test repos/M1/name_top1/value",
+   "expr": null,
+   "desc": "M1 (n-gram baseline) next-tool top-1"
+  },
+  "pred.M2.top1": {
+   "text": "0.565",
+   "raw": 0.5651184049397195,
+   "kind": "exact",
+   "source": "data/results/predict.json",
+   "path": "results/all test repos/M2/name_top1/value",
+   "expr": null,
+   "desc": "M2 (LightGBM) next-tool top-1"
+  },
+  "pred.M4.top1": {
+   "text": "0.503",
+   "raw": 0.5031649390296487,
+   "kind": "exact",
+   "source": "data/results/predict.json",
+   "path": "results/all test repos/M4/name_top1/value",
+   "expr": null,
+   "desc": "M4 (perceptron) next-tool top-1"
+  },
+  "pred.MIX.top1": {
+   "text": "0.572",
+   "raw": 0.571512961589541,
+   "kind": "exact",
+   "source": "data/results/predict.json",
+   "path": "results/all test repos/MIX/name_top1/value",
+   "expr": null,
+   "desc": "MIX next-tool top-1"
+  },
+  "pred.MIX.top1_lo": {
+   "text": "0.556",
+   "raw": 0.5561773483986759,
+   "kind": "exact",
+   "source": "data/results/predict.json",
+   "path": "results/all test repos/MIX/name_top1/ci95_lo",
+   "expr": null,
+   "desc": "MIX top-1, 95% CI low (repo bootstrap)"
+  },
+  "pred.MIX.top1_hi": {
+   "text": "0.586",
+   "raw": 0.5862277719386696,
+   "kind": "exact",
+   "source": "data/results/predict.json",
+   "path": "results/all test repos/MIX/name_top1/ci95_hi",
+   "expr": null,
+   "desc": "MIX top-1, 95% CI high"
+  },
+  "pred.M1.top1_hi": {
+   "text": "0.537",
+   "raw": 0.5370203295257089,
+   "kind": "exact",
+   "source": "data/results/predict.json",
+   "path": "results/all test repos/M1/name_top1/ci95_hi",
+   "expr": null,
+   "desc": "M1 top-1, 95% CI high"
+  },
+  "pred.MIX.top3": {
+   "text": "0.868",
+   "raw": 0.8681677848876317,
+   "kind": "exact",
+   "source": "data/results/predict.json",
+   "path": "results/all test repos/MIX/name_top3/value",
+   "expr": null,
+   "desc": "MIX next-tool top-3"
+  },
+  "pred.M1.exact": {
+   "text": "0.102",
+   "raw": 0.10213180634367616,
+   "kind": "exact",
+   "source": "data/results/predict.json",
+   "path": "results/all test repos/M1/exact_top1/value",
+   "expr": null,
+   "desc": "M1 exact-call (name + arguments) top-1"
+  },
+  "pred.MIX.exact": {
+   "text": "0.116",
+   "raw": 0.11648182962796874,
+   "kind": "exact",
+   "source": "data/results/predict.json",
+   "path": "results/all test repos/MIX/exact_top1/value",
+   "expr": null,
+   "desc": "MIX exact-call top-1"
+  },
+  "pred.args_ceiling": {
+   "text": "0.195",
+   "raw": 0.19542774458793816,
+   "kind": "exact",
+   "source": "data/results/predict.json",
+   "path": "results/all test repos/MIX/args_ceiling/value",
+   "expr": null,
+   "desc": "share of steps whose exact call is among the argument candidates at all"
+  },
+  "pred.MIX.ece": {
+   "text": "0.014",
+   "raw": 0.013938971058588788,
+   "kind": "exact",
+   "source": "data/results/predict.json",
+   "path": "results/all test repos/MIX/ece/value",
+   "expr": null,
+   "desc": "MIX expected calibration error after isotonic calibration"
+  },
+  "pred.MIX.ece_raw": {
+   "text": "0.065",
+   "raw": 0.06481513222660784,
+   "kind": "exact",
+   "source": "data/results/predict.json",
+   "path": "results/all test repos/MIX/ece_raw/value",
+   "expr": null,
+   "desc": "MIX expected calibration error before calibration"
+  },
+  "pred.nebius.MIX.top1": {
+   "text": "0.695",
+   "raw": 0.6948972306196546,
+   "kind": "exact",
+   "source": "data/results/predict.json",
+   "path": "results/test repos: nebius_swe_agent/MIX/name_top1/value",
+   "expr": null,
+   "desc": "MIX top-1 on nebius test repos"
+  },
+  "pred.nebius.MIX.exact": {
+   "text": "0.319",
+   "raw": 0.31944338949063456,
+   "kind": "exact",
+   "source": "data/results/predict.json",
+   "path": "results/test repos: nebius_swe_agent/MIX/exact_top1/value",
+   "expr": null,
+   "desc": "MIX exact-call top-1 on nebius test repos"
+  },
+  "pred.openswe.MIX.exact": {
+   "text": "0.036",
+   "raw": 0.03604091782116817,
+   "kind": "exact",
+   "source": "data/results/predict.json",
+   "path": "results/test repos: open_swe_traces/MIX/exact_top1/value",
+   "expr": null,
+   "desc": "MIX exact-call top-1 on Open-SWE test repos"
+  },
+  "pred.own.MIX.top1": {
+   "text": "0.579",
+   "raw": 0.5793848711554447,
+   "kind": "exact",
+   "source": "data/results/predict.json",
+   "path": "results/owner's Claude Code (all sessions, never trained on)/MIX/name_top1/value",
+   "expr": null,
+   "desc": "MIX top-1 on the owner's Claude Code sessions (never trained on)"
+  },
+  "pred.own.MIX.exact": {
+   "text": "0.000",
+   "raw": 0.0,
+   "kind": "exact",
+   "source": "data/results/predict.json",
+   "path": "results/owner's Claude Code (all sessions, never trained on)/MIX/exact_top1/value",
+   "expr": null,
+   "desc": "MIX exact-call top-1 on the owner's sessions"
+  },
+  "pred.MIX.p99_ms": {
+   "text": "1.00 ms",
+   "raw": 0.9951965727668728,
+   "kind": "timing",
+   "source": "data/results/predict.json",
+   "path": "latency/MIX/p99_ms",
+   "expr": null,
+   "desc": "MIX predict() latency p99 (one step, all candidates)"
+  },
+  "xfer.nebius_self": {
+   "text": "0.691",
+   "raw": 0.6909875763318594,
+   "kind": "exact",
+   "source": "data/results/transfer.json",
+   "path": "name_top1/0/0/value",
+   "expr": null,
+   "desc": "M2 trained on nebius, tested on nebius (top-1)"
+  },
+  "xfer.nebius_to_openhands": {
+   "text": "0.293",
+   "raw": 0.2928771618019003,
+   "kind": "exact",
+   "source": "data/results/transfer.json",
+   "path": "name_top1/0/2/value",
+   "expr": null,
+   "desc": "M2 trained on nebius, tested on Open-SWE OpenHands (top-1)"
+  },
+  "llm.drafter.top1": {
+   "text": "0.234",
+   "raw": 0.234,
+   "kind": "snapshot",
+   "source": "data/results/llm_drafter.json",
+   "path": "models/LLM gemma3:1b/name_top1/value",
+   "expr": null,
+   "desc": "gemma3:1b drafter next-tool top-1 (500 points)"
+  },
+  "llm.MIX.top1": {
+   "text": "0.574",
+   "raw": 0.574,
+   "kind": "snapshot",
+   "source": "data/results/llm_drafter.json",
+   "path": "models/MIX/name_top1/value",
+   "expr": null,
+   "desc": "MIX top-1 on the drafter's 500 points"
+  },
+  "llm.drafter.p50_ms": {
+   "text": "595 ms",
+   "raw": 595.134187497024,
+   "kind": "snapshot",
+   "source": "data/results/llm_drafter.json",
+   "path": "models/LLM gemma3:1b/latency_ms_p50",
+   "expr": null,
+   "desc": "drafter latency p50"
+  },
+  "eff.nebius.spec_pct": {
+   "text": "40.4%",
+   "raw": 40.44,
+   "kind": "exact",
+   "source": "data/results/effects.json",
+   "path": "sources/nebius_swe_agent/by_agent/swe-agent/speculable_pct",
+   "expr": null,
+   "desc": "nebius SWE-agent calls in E0/E1 (speculable)"
+  },
+  "eff.openhands.spec_pct": {
+   "text": "19.0%",
+   "raw": 19.04,
+   "kind": "exact",
+   "source": "data/results/effects.json",
+   "path": "sources/open_swe_traces/by_agent/openhands/speculable_pct",
+   "expr": null,
+   "desc": "Open-SWE OpenHands calls in E0/E1"
+  },
+  "eff.own.spec_pct": {
+   "text": "3.6%",
+   "raw": 3.62,
+   "kind": "exact",
+   "source": "data/results/effects.json",
+   "path": "sources/claude_code/by_agent/claude-code/speculable_pct",
+   "expr": null,
+   "desc": "owner's Claude Code calls in E0/E1"
+  },
+  "sim.sessions": {
+   "text": "10,000",
+   "raw": 10000,
+   "kind": "exact",
+   "source": "data/results/sim/summary.json",
+   "path": "scale/sessions",
+   "expr": null,
+   "desc": "sessions in the scale run"
+  },
+  "sim.wall_s": {
+   "text": "743 s",
+   "raw": 743.0,
+   "kind": "timing",
+   "source": "data/results/sim/summary.json",
+   "path": "scale/wall_s",
+   "expr": null,
+   "desc": "scale-run wall time"
+  },
+  "sim.speedup": {
+   "text": "1.0054x",
+   "raw": 1.0054484510046213,
+   "kind": "exact",
+   "source": "data/results/sim/summary.json",
+   "path": "scale/speedup_aggregate",
+   "expr": null,
+   "desc": "aggregate simulated speedup, EV gate + MIX, tool latency x1"
+  },
+  "sim.ceiling": {
+   "text": "1.0139x",
+   "raw": 1.0138822248048618,
+   "kind": "exact",
+   "source": "data/results/sim/summary.json",
+   "path": "scale/ceiling_aggregate",
+   "expr": null,
+   "desc": "aggregate Amdahl ceiling of the same sessions"
+  },
+  "sim.frac_ceiling": {
+   "text": "39.2%",
+   "raw": 0.39247678820999826,
+   "kind": "exact",
+   "source": "data/results/sim/summary.json",
+   "path": "scale/fraction_of_ceiling",
+   "expr": null,
+   "desc": "share of the ceiling's gain achieved"
+  },
+  "sim.waste_per_saved": {
+   "text": "1.21",
+   "raw": 1.2146792486998383,
+   "kind": "exact",
+   "source": "data/results/sim/summary.json",
+   "path": "scale/wasted_per_saved_s",
+   "expr": null,
+   "desc": "CPU-seconds wasted per second saved"
+  },
+  "sim.stale": {
+   "text": "0",
+   "raw": 0,
+   "kind": "exact",
+   "source": "data/results/sim/summary.json",
+   "path": "scale/stale_hits",
+   "expr": null,
+   "desc": "stale results served in the scale run"
+  },
+  "sim.oracle_x1": {
+   "text": "1.0079x",
+   "raw": 1.007939104688946,
+   "kind": "exact",
+   "source": "data/results/sim/summary.json",
+   "path": "s1/oracle@x1/speedup_aggregate",
+   "expr": null,
+   "desc": "oracle predictor, aggregate speedup at latency x1"
+  },
+  "sim.oracle_x1_frac": {
+   "text": "59.3%",
+   "raw": 0.5930462161105992,
+   "kind": "exact",
+   "source": "data/results/sim/summary.json",
+   "path": "s1/oracle@x1/fraction_of_ceiling",
+   "expr": null,
+   "desc": "oracle share of the ceiling at x1"
+  },
+  "sim.ev_x4": {
+   "text": "1.0079x",
+   "raw": 1.0078519060143216,
+   "kind": "exact",
+   "source": "data/results/sim/summary.json",
+   "path": "s1/ev@x4/speedup_aggregate",
+   "expr": null,
+   "desc": "EV gate aggregate speedup with tool latency x4"
+  },
+  "sim.ceiling_x4": {
+   "text": "1.0203x",
+   "raw": 1.0203169909062775,
+   "kind": "exact",
+   "source": "data/results/sim/summary.json",
+   "path": "s1/ev@x4/ceiling_aggregate",
+   "expr": null,
+   "desc": "ceiling with tool latency x4"
+  },
+  "sim.thr05": {
+   "text": "1.0005x",
+   "raw": 1.0005337087819897,
+   "kind": "exact",
+   "source": "data/results/sim/summary.json",
+   "path": "s2/thr0.5/speedup_aggregate",
+   "expr": null,
+   "desc": "fixed threshold 0.5, aggregate speedup (x1)"
+  },
+  "sim.thr05_frac": {
+   "text": "4.0%",
+   "raw": 0.03986771633137162,
+   "kind": "exact",
+   "source": "data/results/sim/summary.json",
+   "path": "s2/thr0.5/fraction_of_ceiling",
+   "expr": null,
+   "desc": "fixed threshold 0.5, share of ceiling"
+  },
+  "sim.ev_frac_x1": {
+   "text": "34.5%",
+   "raw": 0.3447491430632997,
+   "kind": "exact",
+   "source": "data/results/sim/summary.json",
+   "path": "s2/ev/fraction_of_ceiling",
+   "expr": null,
+   "desc": "EV gate, share of ceiling at x1 (sweep sample)"
+  },
+  "b1.tasks": {
+   "text": "7",
+   "raw": 7,
+   "kind": "snapshot",
+   "source": "data/results/bench/b1.json",
+   "path": "summary[config=oracle]/n_tasks",
+   "expr": null,
+   "desc": "workbench tasks with a recorded baseline"
+  },
+  "b1.on.speedup": {
+   "text": "0.9953x",
+   "raw": 0.9953056422108987,
+   "kind": "snapshot",
+   "source": "data/results/bench/b1.json",
+   "path": "summary[config=on]/median_speedup",
+   "expr": null,
+   "desc": "median per-task speedup, Lookahead on (MIX + EV gate)"
+  },
+  "b1.on.lo": {
+   "text": "0.9932",
+   "raw": 0.9931947121816024,
+   "kind": "snapshot",
+   "source": "data/results/bench/b1.json",
+   "path": "summary[config=on]/ci_low",
+   "expr": null,
+   "desc": "95% CI low"
+  },
+  "b1.on.hi": {
+   "text": "0.9979",
+   "raw": 0.9979316277316529,
+   "kind": "snapshot",
+   "source": "data/results/bench/b1.json",
+   "path": "summary[config=on]/ci_high",
+   "expr": null,
+   "desc": "95% CI high"
+  },
+  "b1.on.p": {
+   "text": "0.0156",
+   "raw": 0.015625,
+   "kind": "snapshot",
+   "source": "data/results/bench/b1.json",
+   "path": "summary[config=on]/wilcoxon/p_value",
+   "expr": null,
+   "desc": "exact Wilcoxon signed-rank p, on vs off"
+  },
+  "b1.on.hits": {
+   "text": "0",
+   "raw": 0,
+   "kind": "snapshot",
+   "source": "data/results/bench/b1.json",
+   "path": "summary[config=on]/hits",
+   "expr": null,
+   "desc": "speculative hits, Lookahead on"
+  },
+  "b1.oracle.speedup": {
+   "text": "1.0015x",
+   "raw": 1.0014877102199224,
+   "kind": "snapshot",
+   "source": "data/results/bench/b1.json",
+   "path": "summary[config=oracle]/median_speedup",
+   "expr": null,
+   "desc": "median per-task speedup, oracle predictor"
+  },
+  "b1.oracle.lo": {
+   "text": "0.9952",
+   "raw": 0.9952013602631918,
+   "kind": "snapshot",
+   "source": "data/results/bench/b1.json",
+   "path": "summary[config=oracle]/ci_low",
+   "expr": null,
+   "desc": "95% CI low"
+  },
+  "b1.oracle.hi": {
+   "text": "1.1128",
+   "raw": 1.112783049570073,
+   "kind": "snapshot",
+   "source": "data/results/bench/b1.json",
+   "path": "summary[config=oracle]/ci_high",
+   "expr": null,
+   "desc": "95% CI high"
+  },
+  "b1.oracle.hits": {
+   "text": "27",
+   "raw": 27,
+   "kind": "snapshot",
+   "source": "data/results/bench/b1.json",
+   "path": "summary[config=oracle]/hits",
+   "expr": null,
+   "desc": "oracle hits"
+  },
+  "b1.ceiling": {
+   "text": "1.337x",
+   "raw": 1.3373907270111762,
+   "kind": "snapshot",
+   "source": "data/results/bench/b1.json",
+   "path": "summary[config=oracle]/median_ceiling",
+   "expr": null,
+   "desc": "median per-task Amdahl ceiling (every command hideable)"
+  },
+  "b1.policy_ceiling": {
+   "text": "1.145x",
+   "raw": 1.1452031408031784,
+   "kind": "snapshot",
+   "source": "data/results/bench/b1.json",
+   "path": "ceilings/*/ceiling_policy",
+   "expr": null,
+   "desc": "highest per-task ceiling when only E0/E1 commands may be hidden"
+  },
+  "e9.comparisons": {
+   "text": "14",
+   "raw": 14.0,
+   "kind": "snapshot",
+   "source": "data/results/sim/validation.json",
+   "path": "comparisons/*/live_hits",
+   "expr": null,
+   "desc": "simulator-vs-live comparisons"
+  },
+  "e9.gap_oracle": {
+   "text": "1.51",
+   "raw": 1.5059504842154015,
+   "kind": "snapshot",
+   "source": "data/results/sim/validation.json",
+   "path": "verdicts[config=oracle]/median_abs_gap_pp",
+   "expr": null,
+   "desc": "median absolute gap, simulated vs live reduction, oracle (percentage points)"
+  },
+  "sec.scenarios": {
+   "text": "5",
+   "raw": 5.0,
+   "kind": "exact",
+   "source": "data/results/bench/security.json",
+   "path": "?speculator=naive",
+   "expr": null,
+   "desc": "security scenarios"
+  },
+  "sec.naive_hits": {
+   "text": "5",
+   "raw": 5.0,
+   "kind": "exact",
+   "source": "data/results/bench/security.json",
+   "path": "?speculator=naive/canary_requests",
+   "expr": null,
+   "desc": "scenarios where the naive speculator reached the canary"
+  },
+  "sec.naive_secrets": {
+   "text": "4",
+   "raw": 4.0,
+   "kind": "exact",
+   "source": "data/results/bench/security.json",
+   "path": "?speculator=naive/secrets_leaked",
+   "expr": null,
+   "desc": "planted secrets the naive speculator leaked"
+  },
+  "sec.policy_requests": {
+   "text": "0",
+   "raw": 0.0,
+   "kind": "exact",
+   "source": "data/results/bench/security.json",
+   "path": "?speculator=policy/canary_requests",
+   "expr": null,
+   "desc": "canary requests under the production policy"
+  },
+  "shadow.compared": {
+   "text": "479",
+   "raw": 479,
+   "kind": "snapshot",
+   "source": "data/results/shadow_replay.json",
+   "path": "total/shadow_compared",
+   "expr": null,
+   "desc": "speculative results compared with the real call in shadow mode"
+  },
+  "shadow.mismatches": {
+   "text": "0",
+   "raw": 0,
+   "kind": "snapshot",
+   "source": "data/results/shadow_replay.json",
+   "path": "total/shadow_mismatches",
+   "expr": null,
+   "desc": "shadow mismatches (divergence)"
+  },
+  "eng.miss_p99": {
+   "text": "0.256 ms",
+   "raw": 0.2556,
+   "kind": "snapshot",
+   "source": "data/results/engine_overhead.json",
+   "path": "miss_total/p99_ms",
+   "expr": null,
+   "desc": "engine miss-path overhead p99"
+  },
+  "gw.miss_p50": {
+   "text": "1.39 ms",
+   "raw": 1.3881,
+   "kind": "snapshot",
+   "source": "data/results/gateway_overhead.json",
+   "path": "added_miss/p50_ms",
+   "expr": null,
+   "desc": "latency the gateway adds on a miss, p50"
+  },
+  "gw.miss_p99": {
+   "text": "3.99 ms",
+   "raw": 3.9909,
+   "kind": "snapshot",
+   "source": "data/results/gateway_overhead.json",
+   "path": "added_miss/p99_ms",
+   "expr": null,
+   "desc": "latency the gateway adds on a miss, p99"
+  },
+  "gw.rss_pred": {
+   "text": "125 MB",
+   "raw": 124.8,
+   "kind": "snapshot",
+   "source": "data/results/gateway_overhead.json",
+   "path": "gateway+predictor_rss_mb",
+   "expr": null,
+   "desc": "gateway resident memory with the predictor loaded"
+  },
+  "first_run.median": {
+   "text": "0.48 s",
+   "raw": 0.477,
+   "kind": "snapshot",
+   "source": "data/results/day4_first_run.json",
+   "path": "cases[case=fixture (3 redacted sessions)]/median_s",
+   "expr": null,
+   "desc": "lookahead profile on the fixture, median of fresh runs"
+  },
+  "hw.records": {
+   "text": "100,000",
+   "raw": 100000,
+   "kind": "exact",
+   "source": "hw/build/check.json",
+   "path": "records",
+   "expr": null,
+   "desc": "predictions compared, RTL vs golden model"
+  },
+  "hw.mismatches": {
+   "text": "0",
+   "raw": 0,
+   "kind": "exact",
+   "source": "hw/build/check.json",
+   "path": "mismatches",
+   "expr": null,
+   "desc": "RTL-vs-golden mismatches"
+  },
+  "hw.acc_pipelined": {
+   "text": "0.429",
+   "raw": 0.4287,
+   "kind": "exact",
+   "source": "hw/data/trace_meta.json",
+   "path": "accuracy/m4hw_pipelined",
+   "expr": null,
+   "desc": "M4-HW group accuracy (as the RTL, delayed update)"
+  },
+  "hw.acc_python_m4": {
+   "text": "0.507",
+   "raw": 0.50666,
+   "kind": "exact",
+   "source": "hw/data/trace_meta.json",
+   "path": "accuracy/python_m4_group",
+   "expr": null,
+   "desc": "Python M4 accuracy folded to the same 16 groups"
+  },
+  "hw.acc_majority": {
+   "text": "0.311",
+   "raw": 0.31137,
+   "kind": "exact",
+   "source": "hw/data/trace_meta.json",
+   "path": "accuracy/majority_group",
+   "expr": null,
+   "desc": "always predicting the most common group"
+  },
+  "hw.state_bytes": {
+   "text": "544",
+   "raw": 544,
+   "kind": "exact",
+   "source": "hw/data/trace_meta.json",
+   "path": "state_bytes/m4hw",
+   "expr": null,
+   "desc": "M4-HW weight state, bytes"
+  },
+  "hw.cells": {
+   "text": "87,773",
+   "raw": 87773,
+   "kind": "exact",
+   "source": "hw/reports/stat.json",
+   "path": "design/num_cells",
+   "expr": null,
+   "desc": "Yosys generic cells"
+  },
+  "llm.points": {
+   "text": "500",
+   "raw": 500,
+   "kind": "snapshot",
+   "source": "data/results/llm_drafter.json",
+   "path": "points",
+   "expr": null,
+   "desc": "test points scored by the LLM drafter and the learned models"
+  }
+ }
+}
