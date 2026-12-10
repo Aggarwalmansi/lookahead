@@ -1,0 +1,28 @@
+{
+  "measured_at": "2026-11-28T21:24:53+00:00",
+  "budget_s": 60.0,
+  "machine": "Darwin 27.2.0 arm64",
+  "python": "3.11.15",
+  "cases": [
+    {
+      "case": "fixture (3 redacted sessions)",
+      "files": 3,
+      "bytes": 2871405,
+      "sessions_profiled": 3,
+      "runs": 3,
+      "median_s": 0.477,
+      "max_s": 0.561,
+      "under_budget": true
+    },
+    {
+      "case": "500 sessions",
+      "files": 500,
+      "bytes": 477257554,
+      "sessions_profiled": 500,
+      "runs": 3,
+      "median_s": 17.352,
+      "max_s": 18.936,
+      "under_budget": true
+    }
+  ]
+}

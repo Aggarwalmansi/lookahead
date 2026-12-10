@@ -1,0 +1,343 @@
+{
+  "provenance": {
+    "script": "scripts/effects_coverage.py",
+    "git_commit": "3ad73b1",
+    "generated_at": "2026-11-29T12:31:02+00:00",
+    "python": "3.11.15"
+  },
+  "sources": {
+    "nebius_swe_agent": {
+      "label": "nebius SWE-agent",
+      "sessions": 20000,
+      "tool_calls": 535584,
+      "shell_calls": 158486,
+      "by_agent": {
+        "swe-agent": {
+          "calls": 535584,
+          "classes": {
+            "E0_LOCAL_READ": 215484,
+            "E1_HERMETIC_COMPUTE": 1096,
+            "E2_NET_READ_TRUSTED": 0,
+            "E3_NET_READ_UNTRUSTED": 0,
+            "E4_LOCAL_WRITE": 180877,
+            "E5_EXTERNAL_EFFECT": 0,
+            "UNKNOWN": 138127
+          },
+          "speculable_pct": 40.44,
+          "shell_calls": 158486,
+          "shell_classes": {
+            "E0_LOCAL_READ": 32159,
+            "E1_HERMETIC_COMPUTE": 1096,
+            "E2_NET_READ_TRUSTED": 0,
+            "E3_NET_READ_UNTRUSTED": 0,
+            "E4_LOCAL_WRITE": 0,
+            "E5_EXTERNAL_EFFECT": 0,
+            "UNKNOWN": 125231
+          }
+        }
+      },
+      "what_if_shell_e0_pct": {
+        "current": 20.29,
+        "fd_dup_and_devnull": 20.29,
+        "leading_cd": 20.65,
+        "both": 20.65
+      },
+      "unknown_shell_reasons_top": [
+        [
+          "'python' is not on the read-only allowlist",
+          67919
+        ],
+        [
+          "'rm' is not on the read-only allowlist",
+          9314
+        ],
+        [
+          "'find.' is not on the read-only allowlist",
+          3734
+        ],
+        [
+          "'dvc' is not on the read-only allowlist",
+          2891
+        ],
+        [
+          "'ls.dvc' is not on the read-only allowlist",
+          2756
+        ],
+        [
+          "path-qualified command",
+          2499
+        ],
+        [
+          "control character (newline or similar)",
+          2339
+        ],
+        [
+          "'pip' is not on the read-only allowlist",
+          1946
+        ],
+        [
+          "'cd..' is not on the read-only allowlist",
+          1879
+        ],
+        [
+          "'echo' is not on the read-only allowlist",
+          1613
+        ],
+        [
+          "'cd' is not on the read-only allowlist",
+          1467
+        ],
+        [
+          "'mkdir.dvc' is not on the read-only allowlist",
+          1206
+        ],
+        [
+          "redirection",
+          1182
+        ],
+        [
+          "'ls.git' is not on the read-only allowlist",
+          986
+        ],
+        [
+          "'curl' is not on the read-only allowlist",
+          944
+        ]
+      ]
+    },
+    "open_swe_traces": {
+      "label": "Open-SWE",
+      "sessions": 20000,
+      "tool_calls": 1196297,
+      "shell_calls": 857599,
+      "by_agent": {
+        "claude-code": {
+          "calls": 173536,
+          "classes": {
+            "E0_LOCAL_READ": 48149,
+            "E1_HERMETIC_COMPUTE": 8,
+            "E2_NET_READ_TRUSTED": 0,
+            "E3_NET_READ_UNTRUSTED": 0,
+            "E4_LOCAL_WRITE": 19687,
+            "E5_EXTERNAL_EFFECT": 0,
+            "UNKNOWN": 105692
+          },
+          "speculable_pct": 27.75,
+          "shell_calls": 127438,
+          "shell_classes": {
+            "E0_LOCAL_READ": 21738,
+            "E1_HERMETIC_COMPUTE": 8,
+            "E2_NET_READ_TRUSTED": 0,
+            "E3_NET_READ_UNTRUSTED": 0,
+            "E4_LOCAL_WRITE": 0,
+            "E5_EXTERNAL_EFFECT": 0,
+            "UNKNOWN": 105692
+          }
+        },
+        "mini-swe-agent": {
+          "calls": 209314,
+          "classes": {
+            "E0_LOCAL_READ": 32803,
+            "E1_HERMETIC_COMPUTE": 1,
+            "E2_NET_READ_TRUSTED": 0,
+            "E3_NET_READ_UNTRUSTED": 0,
+            "E4_LOCAL_WRITE": 0,
+            "E5_EXTERNAL_EFFECT": 0,
+            "UNKNOWN": 176510
+          },
+          "speculable_pct": 15.67,
+          "shell_calls": 209314,
+          "shell_classes": {
+            "E0_LOCAL_READ": 32803,
+            "E1_HERMETIC_COMPUTE": 1,
+            "E2_NET_READ_TRUSTED": 0,
+            "E3_NET_READ_UNTRUSTED": 0,
+            "E4_LOCAL_WRITE": 0,
+            "E5_EXTERNAL_EFFECT": 0,
+            "UNKNOWN": 176510
+          }
+        },
+        "opencode": {
+          "calls": 183840,
+          "classes": {
+            "E0_LOCAL_READ": 60629,
+            "E1_HERMETIC_COMPUTE": 17,
+            "E2_NET_READ_TRUSTED": 0,
+            "E3_NET_READ_UNTRUSTED": 31,
+            "E4_LOCAL_WRITE": 26315,
+            "E5_EXTERNAL_EFFECT": 0,
+            "UNKNOWN": 96848
+          },
+          "speculable_pct": 32.99,
+          "shell_calls": 114538,
+          "shell_classes": {
+            "E0_LOCAL_READ": 19300,
+            "E1_HERMETIC_COMPUTE": 17,
+            "E2_NET_READ_TRUSTED": 0,
+            "E3_NET_READ_UNTRUSTED": 0,
+            "E4_LOCAL_WRITE": 0,
+            "E5_EXTERNAL_EFFECT": 0,
+            "UNKNOWN": 95221
+          }
+        },
+        "openhands": {
+          "calls": 289771,
+          "classes": {
+            "E0_LOCAL_READ": 55164,
+            "E1_HERMETIC_COMPUTE": 10,
+            "E2_NET_READ_TRUSTED": 0,
+            "E3_NET_READ_UNTRUSTED": 0,
+            "E4_LOCAL_WRITE": 51837,
+            "E5_EXTERNAL_EFFECT": 0,
+            "UNKNOWN": 182760
+          },
+          "speculable_pct": 19.04,
+          "shell_calls": 186912,
+          "shell_classes": {
+            "E0_LOCAL_READ": 16408,
+            "E1_HERMETIC_COMPUTE": 10,
+            "E2_NET_READ_TRUSTED": 0,
+            "E3_NET_READ_UNTRUSTED": 0,
+            "E4_LOCAL_WRITE": 0,
+            "E5_EXTERNAL_EFFECT": 0,
+            "UNKNOWN": 170494
+          }
+        },
+        "swe-agent": {
+          "calls": 339836,
+          "classes": {
+            "E0_LOCAL_READ": 85690,
+            "E1_HERMETIC_COMPUTE": 0,
+            "E2_NET_READ_TRUSTED": 0,
+            "E3_NET_READ_UNTRUSTED": 0,
+            "E4_LOCAL_WRITE": 59328,
+            "E5_EXTERNAL_EFFECT": 0,
+            "UNKNOWN": 194818
+          },
+          "speculable_pct": 25.22,
+          "shell_calls": 219397,
+          "shell_classes": {
+            "E0_LOCAL_READ": 32598,
+            "E1_HERMETIC_COMPUTE": 0,
+            "E2_NET_READ_TRUSTED": 0,
+            "E3_NET_READ_UNTRUSTED": 0,
+            "E4_LOCAL_WRITE": 0,
+            "E5_EXTERNAL_EFFECT": 0,
+            "UNKNOWN": 186799
+          }
+        }
+      },
+      "what_if_shell_e0_pct": {
+        "current": 14.32,
+        "fd_dup_and_devnull": 15.76,
+        "leading_cd": 23.35,
+        "both": 25.37
+      },
+      "unknown_shell_reasons_top": [
+        [
+          "redirection",
+          300901
+        ],
+        [
+          "'cd' is not on the read-only allowlist",
+          217789
+        ],
+        [
+          "expansion or escape inside double quotes",
+          94730
+        ],
+        [
+          "control character inside quotes",
+          31511
+        ],
+        [
+          "'sed' is not on the read-only allowlist",
+          29362
+        ],
+        [
+          "'echo' is not on the read-only allowlist",
+          14289
+        ],
+        [
+          "variable or command substitution",
+          10433
+        ],
+        [
+          "'rm' is not on the read-only allowlist",
+          5274
+        ],
+        [
+          "'python' is not on the read-only allowlist",
+          3867
+        ],
+        [
+          "brace group or expansion",
+          2966
+        ],
+        [
+          "control character (newline or similar)",
+          2358
+        ],
+        [
+          "'xargs' is not on the read-only allowlist",
+          2097
+        ],
+        [
+          "subshell or expansion",
+          1908
+        ],
+        [
+          "'python3' is not on the read-only allowlist",
+          1860
+        ],
+        [
+          "'cp' is not on the read-only allowlist",
+          1764
+        ]
+      ]
+    },
+    "claude_code": {
+      "label": "owner's Claude Code",
+      "sessions": 7,
+      "tool_calls": 1217,
+      "shell_calls": 875,
+      "by_agent": {
+        "claude-code": {
+          "calls": 1217,
+          "classes": {
+            "E0_LOCAL_READ": 44,
+            "E1_HERMETIC_COMPUTE": 0,
+            "E2_NET_READ_TRUSTED": 0,
+            "E3_NET_READ_UNTRUSTED": 20,
+            "E4_LOCAL_WRITE": 103,
+            "E5_EXTERNAL_EFFECT": 0,
+            "UNKNOWN": 1050
+          },
+          "speculable_pct": 3.62,
+          "shell_calls": 875,
+          "shell_classes": {
+            "E0_LOCAL_READ": 39,
+            "E1_HERMETIC_COMPUTE": 0,
+            "E2_NET_READ_TRUSTED": 0,
+            "E3_NET_READ_UNTRUSTED": 0,
+            "E4_LOCAL_WRITE": 0,
+            "E5_EXTERNAL_EFFECT": 0,
+            "UNKNOWN": 836
+          }
+        }
+      },
+      "what_if_shell_e0_pct": {
+        "current": 4.46,
+        "fd_dup_and_devnull": 4.8,
+        "leading_cd": 4.69,
+        "both": 5.03
+      }
+    }
+  },
+  "classify_shell_latency": {
+    "n": 1016960,
+    "p50_us": 15.29,
+    "p99_us": 54.5,
+    "max_us": 660.67
+  }
+}

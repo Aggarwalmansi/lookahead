@@ -1,0 +1,2001 @@
+{
+  "provenance": {
+    "script": "scripts/shadow_replay.py",
+    "git_commit": "3810d14",
+    "bundle": "8bb8d21b9143b076",
+    "generated_at": "2026-11-29T14:25:22+00:00",
+    "python": "3.11.15",
+    "machine": "Darwin arm64",
+    "seed": 0,
+    "sessions": 50,
+    "steps": 40,
+    "think_s": [
+      0.2,
+      1.0
+    ],
+    "wall_s": 1634.7
+  },
+  "total": {
+    "real_calls": 1955,
+    "eligible_calls": 1614,
+    "speculations_issued": 1508,
+    "speculations_started": 1496,
+    "speculations_done": 1460,
+    "useful": 460,
+    "shadow_would_hit": 478,
+    "shadow_would_partial": 119,
+    "shadow_compared": 479,
+    "shadow_mismatches": 0,
+    "cpu_seconds_wasted": 201.59999999999962,
+    "squashes": {
+      "changed_during_run": 20,
+      "deferred_racy": 50,
+      "fence": 459,
+      "shadow_not_started": 12,
+      "watcher": 161
+    },
+    "refused": {
+      "E4_LOCAL_WRITE": 85
+    },
+    "shadow_by_tool": {
+      "git_diff": 162,
+      "git_status": 100,
+      "list_dir": 2,
+      "read_file": 214,
+      "run_tests": 1
+    },
+    "shadow_mismatch_by_tool": {}
+  },
+  "sessions": [
+    {
+      "real_calls": 39,
+      "eligible_calls": 32,
+      "speculations_issued": 29,
+      "speculations_started": 29,
+      "speculations_done": 28,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 39,
+      "squashes": {
+        "deferred_racy": 1,
+        "fence": 9
+      },
+      "refused": {},
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 2.5099999999999993,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.0002509999999999999,
+      "shadow_compared": 8,
+      "shadow_would_hit": 8,
+      "shadow_would_partial": 1,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 4,
+        "git_status": 2,
+        "read_file": 2
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 8,
+      "accuracy": 0.2857142857142857,
+      "coverage": 0.25,
+      "outcomes": {
+        "miss": 32
+      },
+      "dropped_candidates": 118
+    },
+    {
+      "real_calls": 39,
+      "eligible_calls": 33,
+      "speculations_issued": 32,
+      "speculations_started": 31,
+      "speculations_done": 29,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 39,
+      "squashes": {
+        "changed_during_run": 2,
+        "deferred_racy": 2,
+        "fence": 11,
+        "shadow_not_started": 1,
+        "watcher": 1
+      },
+      "refused": {
+        "E4_LOCAL_WRITE": 3
+      },
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 1.4000000000000037,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.00013199999999999996,
+      "shadow_compared": 12,
+      "shadow_would_hit": 11,
+      "shadow_would_partial": 1,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 2,
+        "git_status": 3,
+        "read_file": 6,
+        "run_tests": 1
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 12,
+      "accuracy": 0.41379310344827586,
+      "coverage": 0.3333333333333333,
+      "outcomes": {
+        "miss": 33
+      },
+      "dropped_candidates": 100
+    },
+    {
+      "real_calls": 39,
+      "eligible_calls": 32,
+      "speculations_issued": 26,
+      "speculations_started": 26,
+      "speculations_done": 26,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 39,
+      "squashes": {
+        "fence": 8,
+        "watcher": 3
+      },
+      "refused": {
+        "E4_LOCAL_WRITE": 3
+      },
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 4.840000000000003,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.00048400000000000043,
+      "shadow_compared": 7,
+      "shadow_would_hit": 7,
+      "shadow_would_partial": 3,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 3,
+        "git_status": 2,
+        "read_file": 2
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 7,
+      "accuracy": 0.2692307692307692,
+      "coverage": 0.21875,
+      "outcomes": {
+        "miss": 32
+      },
+      "dropped_candidates": 89
+    },
+    {
+      "real_calls": 40,
+      "eligible_calls": 33,
+      "speculations_issued": 28,
+      "speculations_started": 28,
+      "speculations_done": 28,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 40,
+      "squashes": {
+        "deferred_racy": 2,
+        "fence": 12,
+        "watcher": 1
+      },
+      "refused": {},
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 3.769999999999998,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.00037699999999999984,
+      "shadow_compared": 10,
+      "shadow_would_hit": 10,
+      "shadow_would_partial": 2,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 3,
+        "git_status": 2,
+        "read_file": 5
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 9,
+      "accuracy": 0.32142857142857145,
+      "coverage": 0.30303030303030304,
+      "outcomes": {
+        "miss": 33
+      },
+      "dropped_candidates": 93
+    },
+    {
+      "real_calls": 39,
+      "eligible_calls": 33,
+      "speculations_issued": 29,
+      "speculations_started": 28,
+      "speculations_done": 26,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 39,
+      "squashes": {
+        "deferred_racy": 1,
+        "fence": 10,
+        "shadow_not_started": 1
+      },
+      "refused": {},
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 1.3099999999999956,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.00013099999999999955,
+      "shadow_compared": 10,
+      "shadow_would_hit": 10,
+      "shadow_would_partial": 1,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 3,
+        "git_status": 2,
+        "read_file": 5
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 10,
+      "accuracy": 0.38461538461538464,
+      "coverage": 0.30303030303030304,
+      "outcomes": {
+        "miss": 33
+      },
+      "dropped_candidates": 107
+    },
+    {
+      "real_calls": 40,
+      "eligible_calls": 33,
+      "speculations_issued": 34,
+      "speculations_started": 34,
+      "speculations_done": 34,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 40,
+      "squashes": {
+        "fence": 11,
+        "watcher": 3
+      },
+      "refused": {
+        "E4_LOCAL_WRITE": 3
+      },
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 7.830000000000013,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.0007830000000000015,
+      "shadow_compared": 9,
+      "shadow_would_hit": 9,
+      "shadow_would_partial": 3,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 4,
+        "git_status": 1,
+        "read_file": 4
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 9,
+      "accuracy": 0.2647058823529412,
+      "coverage": 0.2727272727272727,
+      "outcomes": {
+        "miss": 33
+      },
+      "dropped_candidates": 88
+    },
+    {
+      "real_calls": 40,
+      "eligible_calls": 32,
+      "speculations_issued": 29,
+      "speculations_started": 29,
+      "speculations_done": 29,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 40,
+      "squashes": {
+        "deferred_racy": 4,
+        "fence": 11,
+        "watcher": 3
+      },
+      "refused": {
+        "E4_LOCAL_WRITE": 5
+      },
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 8.409999999999982,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.0008409999999999982,
+      "shadow_compared": 10,
+      "shadow_would_hit": 10,
+      "shadow_would_partial": 3,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 4,
+        "git_status": 1,
+        "read_file": 5
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 8,
+      "accuracy": 0.27586206896551724,
+      "coverage": 0.3125,
+      "outcomes": {
+        "miss": 32
+      },
+      "dropped_candidates": 97
+    },
+    {
+      "real_calls": 39,
+      "eligible_calls": 33,
+      "speculations_issued": 35,
+      "speculations_started": 35,
+      "speculations_done": 35,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 39,
+      "squashes": {
+        "deferred_racy": 1,
+        "fence": 10,
+        "watcher": 3
+      },
+      "refused": {},
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 7.080000000000005,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.0007080000000000005,
+      "shadow_compared": 12,
+      "shadow_would_hit": 12,
+      "shadow_would_partial": 4,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 2,
+        "git_status": 3,
+        "read_file": 7
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 12,
+      "accuracy": 0.34285714285714286,
+      "coverage": 0.36363636363636365,
+      "outcomes": {
+        "miss": 33
+      },
+      "dropped_candidates": 95
+    },
+    {
+      "real_calls": 39,
+      "eligible_calls": 32,
+      "speculations_issued": 31,
+      "speculations_started": 30,
+      "speculations_done": 29,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 39,
+      "squashes": {
+        "fence": 8,
+        "shadow_not_started": 1,
+        "watcher": 5
+      },
+      "refused": {
+        "E4_LOCAL_WRITE": 2
+      },
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 6.099999999999994,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.0006099999999999995,
+      "shadow_compared": 10,
+      "shadow_would_hit": 10,
+      "shadow_would_partial": 3,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 5,
+        "git_status": 2,
+        "read_file": 3
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 10,
+      "accuracy": 0.3448275862068966,
+      "coverage": 0.3125,
+      "outcomes": {
+        "miss": 32
+      },
+      "dropped_candidates": 99
+    },
+    {
+      "real_calls": 39,
+      "eligible_calls": 32,
+      "speculations_issued": 33,
+      "speculations_started": 33,
+      "speculations_done": 33,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 39,
+      "squashes": {
+        "fence": 9,
+        "watcher": 4
+      },
+      "refused": {
+        "E4_LOCAL_WRITE": 3
+      },
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 3.730000000000008,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.00037300000000000077,
+      "shadow_compared": 10,
+      "shadow_would_hit": 10,
+      "shadow_would_partial": 3,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 5,
+        "git_status": 2,
+        "read_file": 3
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 10,
+      "accuracy": 0.30303030303030304,
+      "coverage": 0.3125,
+      "outcomes": {
+        "miss": 32
+      },
+      "dropped_candidates": 98
+    },
+    {
+      "real_calls": 40,
+      "eligible_calls": 34,
+      "speculations_issued": 34,
+      "speculations_started": 34,
+      "speculations_done": 34,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 40,
+      "squashes": {
+        "fence": 11,
+        "watcher": 1
+      },
+      "refused": {},
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 2.5699999999999648,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.00025699999999999643,
+      "shadow_compared": 13,
+      "shadow_would_hit": 13,
+      "shadow_would_partial": 3,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 3,
+        "git_status": 2,
+        "read_file": 8
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 13,
+      "accuracy": 0.38235294117647056,
+      "coverage": 0.38235294117647056,
+      "outcomes": {
+        "miss": 34
+      },
+      "dropped_candidates": 97
+    },
+    {
+      "real_calls": 38,
+      "eligible_calls": 32,
+      "speculations_issued": 20,
+      "speculations_started": 20,
+      "speculations_done": 20,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 38,
+      "squashes": {
+        "deferred_racy": 1,
+        "fence": 4,
+        "watcher": 4
+      },
+      "refused": {
+        "E4_LOCAL_WRITE": 2
+      },
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 2.4199999999999835,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.00024199999999999837,
+      "shadow_compared": 6,
+      "shadow_would_hit": 6,
+      "shadow_would_partial": 2,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 1,
+        "git_status": 1,
+        "read_file": 4
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 6,
+      "accuracy": 0.3,
+      "coverage": 0.1875,
+      "outcomes": {
+        "miss": 32
+      },
+      "dropped_candidates": 91
+    },
+    {
+      "real_calls": 39,
+      "eligible_calls": 31,
+      "speculations_issued": 29,
+      "speculations_started": 29,
+      "speculations_done": 29,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 39,
+      "squashes": {
+        "changed_during_run": 1,
+        "fence": 12,
+        "watcher": 3
+      },
+      "refused": {
+        "E4_LOCAL_WRITE": 10
+      },
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 7.219999999999974,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.0007199999999999983,
+      "shadow_compared": 9,
+      "shadow_would_hit": 9,
+      "shadow_would_partial": 4,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 3,
+        "git_status": 2,
+        "read_file": 4
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 9,
+      "accuracy": 0.3103448275862069,
+      "coverage": 0.2903225806451613,
+      "outcomes": {
+        "miss": 31
+      },
+      "dropped_candidates": 110
+    },
+    {
+      "real_calls": 38,
+      "eligible_calls": 31,
+      "speculations_issued": 25,
+      "speculations_started": 25,
+      "speculations_done": 24,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 38,
+      "squashes": {
+        "changed_during_run": 1,
+        "deferred_racy": 1,
+        "fence": 8,
+        "watcher": 4
+      },
+      "refused": {
+        "E4_LOCAL_WRITE": 4
+      },
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 3.7000000000000064,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.00036700000000000247,
+      "shadow_compared": 6,
+      "shadow_would_hit": 6,
+      "shadow_would_partial": 2,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 4,
+        "git_status": 2
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 6,
+      "accuracy": 0.25,
+      "coverage": 0.1935483870967742,
+      "outcomes": {
+        "miss": 31
+      },
+      "dropped_candidates": 115
+    },
+    {
+      "real_calls": 40,
+      "eligible_calls": 33,
+      "speculations_issued": 37,
+      "speculations_started": 37,
+      "speculations_done": 36,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 40,
+      "squashes": {
+        "deferred_racy": 1,
+        "fence": 13,
+        "watcher": 4
+      },
+      "refused": {},
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 5.440000000000053,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.0005440000000000054,
+      "shadow_compared": 13,
+      "shadow_would_hit": 13,
+      "shadow_would_partial": 4,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 5,
+        "git_status": 2,
+        "read_file": 6
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 13,
+      "accuracy": 0.3611111111111111,
+      "coverage": 0.3939393939393939,
+      "outcomes": {
+        "miss": 33
+      },
+      "dropped_candidates": 106
+    },
+    {
+      "real_calls": 39,
+      "eligible_calls": 33,
+      "speculations_issued": 25,
+      "speculations_started": 25,
+      "speculations_done": 23,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 39,
+      "squashes": {
+        "deferred_racy": 2,
+        "fence": 7,
+        "watcher": 3
+      },
+      "refused": {
+        "E4_LOCAL_WRITE": 6
+      },
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 2.410000000000011,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.00024100000000000111,
+      "shadow_compared": 8,
+      "shadow_would_hit": 8,
+      "shadow_would_partial": 1,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 1,
+        "git_status": 2,
+        "read_file": 5
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 8,
+      "accuracy": 0.34782608695652173,
+      "coverage": 0.24242424242424243,
+      "outcomes": {
+        "miss": 33
+      },
+      "dropped_candidates": 107
+    },
+    {
+      "real_calls": 39,
+      "eligible_calls": 31,
+      "speculations_issued": 31,
+      "speculations_started": 30,
+      "speculations_done": 28,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 39,
+      "squashes": {
+        "deferred_racy": 2,
+        "fence": 10,
+        "shadow_not_started": 1,
+        "watcher": 4
+      },
+      "refused": {
+        "E4_LOCAL_WRITE": 2
+      },
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 4.859999999999982,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.0004859999999999982,
+      "shadow_compared": 7,
+      "shadow_would_hit": 7,
+      "shadow_would_partial": 3,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 4,
+        "git_status": 1,
+        "read_file": 2
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 7,
+      "accuracy": 0.25,
+      "coverage": 0.22580645161290322,
+      "outcomes": {
+        "miss": 31
+      },
+      "dropped_candidates": 103
+    },
+    {
+      "real_calls": 39,
+      "eligible_calls": 33,
+      "speculations_issued": 28,
+      "speculations_started": 28,
+      "speculations_done": 27,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 39,
+      "squashes": {
+        "deferred_racy": 1,
+        "fence": 6,
+        "watcher": 2
+      },
+      "refused": {
+        "E4_LOCAL_WRITE": 2
+      },
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 2.459999999999992,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.0002459999999999992,
+      "shadow_compared": 10,
+      "shadow_would_hit": 10,
+      "shadow_would_partial": 1,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 4,
+        "git_status": 3,
+        "read_file": 3
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 10,
+      "accuracy": 0.37037037037037035,
+      "coverage": 0.30303030303030304,
+      "outcomes": {
+        "miss": 33
+      },
+      "dropped_candidates": 100
+    },
+    {
+      "real_calls": 39,
+      "eligible_calls": 33,
+      "speculations_issued": 27,
+      "speculations_started": 27,
+      "speculations_done": 27,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 39,
+      "squashes": {
+        "fence": 9,
+        "watcher": 1
+      },
+      "refused": {},
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 2.479999999999997,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.00024799999999999974,
+      "shadow_compared": 10,
+      "shadow_would_hit": 10,
+      "shadow_would_partial": 1,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 3,
+        "git_status": 2,
+        "read_file": 5
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 9,
+      "accuracy": 0.3333333333333333,
+      "coverage": 0.30303030303030304,
+      "outcomes": {
+        "miss": 33
+      },
+      "dropped_candidates": 90
+    },
+    {
+      "real_calls": 39,
+      "eligible_calls": 32,
+      "speculations_issued": 28,
+      "speculations_started": 28,
+      "speculations_done": 27,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 39,
+      "squashes": {
+        "deferred_racy": 4,
+        "fence": 10,
+        "watcher": 4
+      },
+      "refused": {},
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 2.639999999999924,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.00026399999999999243,
+      "shadow_compared": 10,
+      "shadow_would_hit": 10,
+      "shadow_would_partial": 0,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 4,
+        "git_status": 2,
+        "read_file": 4
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 9,
+      "accuracy": 0.3333333333333333,
+      "coverage": 0.3125,
+      "outcomes": {
+        "miss": 32
+      },
+      "dropped_candidates": 103
+    },
+    {
+      "real_calls": 39,
+      "eligible_calls": 33,
+      "speculations_issued": 36,
+      "speculations_started": 36,
+      "speculations_done": 36,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 39,
+      "squashes": {
+        "deferred_racy": 2,
+        "fence": 12,
+        "watcher": 4
+      },
+      "refused": {},
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 3.6700000000000585,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.0003670000000000059,
+      "shadow_compared": 12,
+      "shadow_would_hit": 12,
+      "shadow_would_partial": 2,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 3,
+        "git_status": 2,
+        "read_file": 7
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 12,
+      "accuracy": 0.3333333333333333,
+      "coverage": 0.36363636363636365,
+      "outcomes": {
+        "miss": 33
+      },
+      "dropped_candidates": 98
+    },
+    {
+      "real_calls": 40,
+      "eligible_calls": 32,
+      "speculations_issued": 31,
+      "speculations_started": 31,
+      "speculations_done": 31,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 40,
+      "squashes": {
+        "deferred_racy": 1,
+        "fence": 15,
+        "watcher": 1
+      },
+      "refused": {
+        "E4_LOCAL_WRITE": 3
+      },
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 3.820000000000057,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.0003820000000000057,
+      "shadow_compared": 12,
+      "shadow_would_hit": 12,
+      "shadow_would_partial": 3,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 4,
+        "git_status": 2,
+        "read_file": 6
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 10,
+      "accuracy": 0.3225806451612903,
+      "coverage": 0.375,
+      "outcomes": {
+        "miss": 32
+      },
+      "dropped_candidates": 105
+    },
+    {
+      "real_calls": 39,
+      "eligible_calls": 32,
+      "speculations_issued": 33,
+      "speculations_started": 33,
+      "speculations_done": 32,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 39,
+      "squashes": {
+        "fence": 13,
+        "watcher": 2
+      },
+      "refused": {
+        "E4_LOCAL_WRITE": 6
+      },
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 3.800000000000159,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.0003800000000000159,
+      "shadow_compared": 10,
+      "shadow_would_hit": 10,
+      "shadow_would_partial": 1,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 4,
+        "git_status": 2,
+        "read_file": 4
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 9,
+      "accuracy": 0.28125,
+      "coverage": 0.3125,
+      "outcomes": {
+        "miss": 32
+      },
+      "dropped_candidates": 98
+    },
+    {
+      "real_calls": 40,
+      "eligible_calls": 33,
+      "speculations_issued": 37,
+      "speculations_started": 37,
+      "speculations_done": 36,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 40,
+      "squashes": {
+        "changed_during_run": 2,
+        "fence": 15,
+        "watcher": 2
+      },
+      "refused": {},
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 6.259999999999907,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.0006209999999999929,
+      "shadow_compared": 10,
+      "shadow_would_hit": 10,
+      "shadow_would_partial": 4,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 3,
+        "git_status": 2,
+        "read_file": 5
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 10,
+      "accuracy": 0.2777777777777778,
+      "coverage": 0.30303030303030304,
+      "outcomes": {
+        "miss": 33
+      },
+      "dropped_candidates": 94
+    },
+    {
+      "real_calls": 38,
+      "eligible_calls": 31,
+      "speculations_issued": 28,
+      "speculations_started": 27,
+      "speculations_done": 25,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 38,
+      "squashes": {
+        "fence": 8,
+        "shadow_not_started": 1,
+        "watcher": 3
+      },
+      "refused": {
+        "E4_LOCAL_WRITE": 6
+      },
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 2.4799999999999383,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.00024799999999999383,
+      "shadow_compared": 10,
+      "shadow_would_hit": 10,
+      "shadow_would_partial": 1,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 3,
+        "git_status": 3,
+        "read_file": 4
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 10,
+      "accuracy": 0.4,
+      "coverage": 0.3225806451612903,
+      "outcomes": {
+        "miss": 31
+      },
+      "dropped_candidates": 97
+    },
+    {
+      "real_calls": 39,
+      "eligible_calls": 32,
+      "speculations_issued": 30,
+      "speculations_started": 30,
+      "speculations_done": 29,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 39,
+      "squashes": {
+        "changed_during_run": 1,
+        "fence": 7,
+        "watcher": 1
+      },
+      "refused": {
+        "E4_LOCAL_WRITE": 3
+      },
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 1.299999999999958,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.00012599999999999696,
+      "shadow_compared": 8,
+      "shadow_would_hit": 8,
+      "shadow_would_partial": 2,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 3,
+        "git_status": 2,
+        "read_file": 3
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 8,
+      "accuracy": 0.27586206896551724,
+      "coverage": 0.25,
+      "outcomes": {
+        "miss": 32
+      },
+      "dropped_candidates": 117
+    },
+    {
+      "real_calls": 39,
+      "eligible_calls": 32,
+      "speculations_issued": 34,
+      "speculations_started": 34,
+      "speculations_done": 33,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 39,
+      "squashes": {
+        "fence": 8,
+        "watcher": 5
+      },
+      "refused": {},
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 6.02999999999995,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.000602999999999995,
+      "shadow_compared": 11,
+      "shadow_would_hit": 11,
+      "shadow_would_partial": 4,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 4,
+        "git_status": 3,
+        "read_file": 4
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 11,
+      "accuracy": 0.3333333333333333,
+      "coverage": 0.34375,
+      "outcomes": {
+        "miss": 32
+      },
+      "dropped_candidates": 99
+    },
+    {
+      "real_calls": 39,
+      "eligible_calls": 32,
+      "speculations_issued": 24,
+      "speculations_started": 24,
+      "speculations_done": 24,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 39,
+      "squashes": {
+        "fence": 6,
+        "watcher": 1
+      },
+      "refused": {},
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 1.2999999999999652,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.00012999999999999652,
+      "shadow_compared": 9,
+      "shadow_would_hit": 9,
+      "shadow_would_partial": 1,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 4,
+        "git_status": 2,
+        "read_file": 3
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 9,
+      "accuracy": 0.375,
+      "coverage": 0.28125,
+      "outcomes": {
+        "miss": 32
+      },
+      "dropped_candidates": 98
+    },
+    {
+      "real_calls": 39,
+      "eligible_calls": 33,
+      "speculations_issued": 30,
+      "speculations_started": 29,
+      "speculations_done": 28,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 39,
+      "squashes": {
+        "fence": 12,
+        "shadow_not_started": 1
+      },
+      "refused": {
+        "E4_LOCAL_WRITE": 3
+      },
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 0.21000000000009145,
+      "inr_saved": 0.0,
+      "inr_wasted": 2.1000000000009147e-05,
+      "shadow_compared": 9,
+      "shadow_would_hit": 9,
+      "shadow_would_partial": 0,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 3,
+        "git_status": 2,
+        "read_file": 4
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 9,
+      "accuracy": 0.32142857142857145,
+      "coverage": 0.2727272727272727,
+      "outcomes": {
+        "miss": 33
+      },
+      "dropped_candidates": 81
+    },
+    {
+      "real_calls": 40,
+      "eligible_calls": 34,
+      "speculations_issued": 28,
+      "speculations_started": 28,
+      "speculations_done": 27,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 40,
+      "squashes": {
+        "changed_during_run": 1,
+        "fence": 12,
+        "watcher": 1
+      },
+      "refused": {},
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 2.619999999999955,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.0002589999999999975,
+      "shadow_compared": 6,
+      "shadow_would_hit": 6,
+      "shadow_would_partial": 1,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_status": 1,
+        "read_file": 5
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 5,
+      "accuracy": 0.18518518518518517,
+      "coverage": 0.17647058823529413,
+      "outcomes": {
+        "miss": 34
+      },
+      "dropped_candidates": 93
+    },
+    {
+      "real_calls": 40,
+      "eligible_calls": 33,
+      "speculations_issued": 26,
+      "speculations_started": 26,
+      "speculations_done": 26,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 40,
+      "squashes": {
+        "changed_during_run": 2,
+        "fence": 9,
+        "watcher": 1
+      },
+      "refused": {
+        "E4_LOCAL_WRITE": 2
+      },
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 1.4399999999999569,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.0001379999999999976,
+      "shadow_compared": 8,
+      "shadow_would_hit": 8,
+      "shadow_would_partial": 0,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 2,
+        "git_status": 2,
+        "read_file": 4
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 8,
+      "accuracy": 0.3076923076923077,
+      "coverage": 0.24242424242424243,
+      "outcomes": {
+        "miss": 33
+      },
+      "dropped_candidates": 103
+    },
+    {
+      "real_calls": 39,
+      "eligible_calls": 31,
+      "speculations_issued": 31,
+      "speculations_started": 31,
+      "speculations_done": 31,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 39,
+      "squashes": {
+        "changed_during_run": 1,
+        "deferred_racy": 2,
+        "fence": 12,
+        "watcher": 7
+      },
+      "refused": {
+        "E4_LOCAL_WRITE": 4
+      },
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 8.439999999999918,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.0008409999999999926,
+      "shadow_compared": 6,
+      "shadow_would_hit": 6,
+      "shadow_would_partial": 4,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 2,
+        "git_status": 1,
+        "read_file": 3
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 6,
+      "accuracy": 0.1935483870967742,
+      "coverage": 0.1935483870967742,
+      "outcomes": {
+        "miss": 31
+      },
+      "dropped_candidates": 109
+    },
+    {
+      "real_calls": 40,
+      "eligible_calls": 34,
+      "speculations_issued": 34,
+      "speculations_started": 34,
+      "speculations_done": 33,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 40,
+      "squashes": {
+        "deferred_racy": 2,
+        "fence": 7,
+        "watcher": 5
+      },
+      "refused": {},
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 7.1399999999999455,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.0007139999999999946,
+      "shadow_compared": 13,
+      "shadow_would_hit": 13,
+      "shadow_would_partial": 4,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 3,
+        "git_status": 3,
+        "list_dir": 1,
+        "read_file": 6
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 12,
+      "accuracy": 0.36363636363636365,
+      "coverage": 0.38235294117647056,
+      "outcomes": {
+        "miss": 34
+      },
+      "dropped_candidates": 99
+    },
+    {
+      "real_calls": 39,
+      "eligible_calls": 31,
+      "speculations_issued": 26,
+      "speculations_started": 26,
+      "speculations_done": 25,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 39,
+      "squashes": {
+        "changed_during_run": 1,
+        "fence": 7,
+        "watcher": 4
+      },
+      "refused": {
+        "E4_LOCAL_WRITE": 3
+      },
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 3.719999999999965,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.0003689999999999982,
+      "shadow_compared": 6,
+      "shadow_would_hit": 6,
+      "shadow_would_partial": 3,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 3,
+        "git_status": 1,
+        "read_file": 2
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 6,
+      "accuracy": 0.24,
+      "coverage": 0.1935483870967742,
+      "outcomes": {
+        "miss": 31
+      },
+      "dropped_candidates": 104
+    },
+    {
+      "real_calls": 39,
+      "eligible_calls": 33,
+      "speculations_issued": 26,
+      "speculations_started": 26,
+      "speculations_done": 26,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 39,
+      "squashes": {
+        "fence": 10,
+        "watcher": 2
+      },
+      "refused": {},
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 6.029999999999921,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.0006029999999999922,
+      "shadow_compared": 9,
+      "shadow_would_hit": 9,
+      "shadow_would_partial": 3,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 2,
+        "git_status": 3,
+        "read_file": 4
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 9,
+      "accuracy": 0.34615384615384615,
+      "coverage": 0.2727272727272727,
+      "outcomes": {
+        "miss": 33
+      },
+      "dropped_candidates": 105
+    },
+    {
+      "real_calls": 39,
+      "eligible_calls": 32,
+      "speculations_issued": 31,
+      "speculations_started": 30,
+      "speculations_done": 29,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 39,
+      "squashes": {
+        "changed_during_run": 2,
+        "deferred_racy": 1,
+        "fence": 9,
+        "shadow_not_started": 1,
+        "watcher": 3
+      },
+      "refused": {
+        "E4_LOCAL_WRITE": 2
+      },
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 3.7499999999999005,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.0003679999999999925,
+      "shadow_compared": 9,
+      "shadow_would_hit": 9,
+      "shadow_would_partial": 2,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 4,
+        "git_status": 2,
+        "read_file": 3
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 9,
+      "accuracy": 0.3103448275862069,
+      "coverage": 0.28125,
+      "outcomes": {
+        "miss": 32
+      },
+      "dropped_candidates": 110
+    },
+    {
+      "real_calls": 38,
+      "eligible_calls": 31,
+      "speculations_issued": 26,
+      "speculations_started": 26,
+      "speculations_done": 25,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 38,
+      "squashes": {
+        "changed_during_run": 2,
+        "deferred_racy": 3,
+        "fence": 5,
+        "watcher": 8
+      },
+      "refused": {},
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 6.1899999999999835,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.0006140000000000013,
+      "shadow_compared": 5,
+      "shadow_would_hit": 5,
+      "shadow_would_partial": 3,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 1,
+        "git_status": 2,
+        "read_file": 2
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 3,
+      "accuracy": 0.12,
+      "coverage": 0.16129032258064516,
+      "outcomes": {
+        "miss": 31
+      },
+      "dropped_candidates": 98
+    },
+    {
+      "real_calls": 38,
+      "eligible_calls": 31,
+      "speculations_issued": 28,
+      "speculations_started": 27,
+      "speculations_done": 26,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 38,
+      "squashes": {
+        "deferred_racy": 1,
+        "fence": 5,
+        "shadow_not_started": 1,
+        "watcher": 5
+      },
+      "refused": {},
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 3.5999999999999535,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.0003599999999999954,
+      "shadow_compared": 10,
+      "shadow_would_hit": 10,
+      "shadow_would_partial": 3,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 4,
+        "git_status": 2,
+        "read_file": 4
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 10,
+      "accuracy": 0.38461538461538464,
+      "coverage": 0.3225806451612903,
+      "outcomes": {
+        "miss": 31
+      },
+      "dropped_candidates": 111
+    },
+    {
+      "real_calls": 40,
+      "eligible_calls": 33,
+      "speculations_issued": 39,
+      "speculations_started": 39,
+      "speculations_done": 39,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 40,
+      "squashes": {
+        "fence": 8,
+        "watcher": 4
+      },
+      "refused": {},
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 6.020000000000056,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.0006020000000000056,
+      "shadow_compared": 12,
+      "shadow_would_hit": 12,
+      "shadow_would_partial": 5,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 5,
+        "git_status": 3,
+        "read_file": 4
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 12,
+      "accuracy": 0.3076923076923077,
+      "coverage": 0.36363636363636365,
+      "outcomes": {
+        "miss": 33
+      },
+      "dropped_candidates": 98
+    },
+    {
+      "real_calls": 39,
+      "eligible_calls": 33,
+      "speculations_issued": 28,
+      "speculations_started": 28,
+      "speculations_done": 27,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 39,
+      "squashes": {
+        "deferred_racy": 1,
+        "fence": 9,
+        "watcher": 5
+      },
+      "refused": {},
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 3.60000000000003,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.000360000000000003,
+      "shadow_compared": 11,
+      "shadow_would_hit": 11,
+      "shadow_would_partial": 2,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 3,
+        "git_status": 2,
+        "read_file": 6
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 9,
+      "accuracy": 0.3333333333333333,
+      "coverage": 0.3333333333333333,
+      "outcomes": {
+        "miss": 33
+      },
+      "dropped_candidates": 105
+    },
+    {
+      "real_calls": 39,
+      "eligible_calls": 32,
+      "speculations_issued": 32,
+      "speculations_started": 30,
+      "speculations_done": 28,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 39,
+      "squashes": {
+        "deferred_racy": 3,
+        "fence": 8,
+        "shadow_not_started": 2,
+        "watcher": 3
+      },
+      "refused": {},
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 2.5100000000000477,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.0002510000000000048,
+      "shadow_compared": 12,
+      "shadow_would_hit": 12,
+      "shadow_would_partial": 2,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 3,
+        "git_status": 3,
+        "read_file": 6
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 11,
+      "accuracy": 0.39285714285714285,
+      "coverage": 0.375,
+      "outcomes": {
+        "miss": 32
+      },
+      "dropped_candidates": 99
+    },
+    {
+      "real_calls": 38,
+      "eligible_calls": 30,
+      "speculations_issued": 31,
+      "speculations_started": 30,
+      "speculations_done": 29,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 38,
+      "squashes": {
+        "changed_during_run": 2,
+        "deferred_racy": 1,
+        "fence": 7,
+        "shadow_not_started": 1,
+        "watcher": 5
+      },
+      "refused": {},
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 3.709999999999898,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.000366999999999991,
+      "shadow_compared": 9,
+      "shadow_would_hit": 9,
+      "shadow_would_partial": 3,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 4,
+        "git_status": 1,
+        "read_file": 4
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 9,
+      "accuracy": 0.3103448275862069,
+      "coverage": 0.3,
+      "outcomes": {
+        "miss": 30
+      },
+      "dropped_candidates": 105
+    },
+    {
+      "real_calls": 38,
+      "eligible_calls": 31,
+      "speculations_issued": 30,
+      "speculations_started": 30,
+      "speculations_done": 30,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 38,
+      "squashes": {
+        "deferred_racy": 1,
+        "fence": 6,
+        "watcher": 6
+      },
+      "refused": {
+        "E4_LOCAL_WRITE": 3
+      },
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 2.4900000000000375,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.00024900000000000383,
+      "shadow_compared": 11,
+      "shadow_would_hit": 11,
+      "shadow_would_partial": 2,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 4,
+        "git_status": 2,
+        "read_file": 5
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 11,
+      "accuracy": 0.36666666666666664,
+      "coverage": 0.3548387096774194,
+      "outcomes": {
+        "miss": 31
+      },
+      "dropped_candidates": 93
+    },
+    {
+      "real_calls": 40,
+      "eligible_calls": 34,
+      "speculations_issued": 28,
+      "speculations_started": 28,
+      "speculations_done": 27,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 40,
+      "squashes": {
+        "deferred_racy": 3,
+        "fence": 6,
+        "watcher": 4
+      },
+      "refused": {},
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 1.3800000000000097,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.00013800000000000097,
+      "shadow_compared": 13,
+      "shadow_would_hit": 13,
+      "shadow_would_partial": 1,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 4,
+        "git_status": 2,
+        "list_dir": 1,
+        "read_file": 6
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 12,
+      "accuracy": 0.4444444444444444,
+      "coverage": 0.38235294117647056,
+      "outcomes": {
+        "miss": 34
+      },
+      "dropped_candidates": 99
+    },
+    {
+      "real_calls": 39,
+      "eligible_calls": 31,
+      "speculations_issued": 35,
+      "speculations_started": 35,
+      "speculations_done": 34,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 39,
+      "squashes": {
+        "deferred_racy": 1,
+        "fence": 7,
+        "watcher": 7
+      },
+      "refused": {},
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 5.999999999999943,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.0005999999999999944,
+      "shadow_compared": 12,
+      "shadow_would_hit": 12,
+      "shadow_would_partial": 5,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 5,
+        "git_status": 2,
+        "read_file": 5
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 12,
+      "accuracy": 0.35294117647058826,
+      "coverage": 0.3870967741935484,
+      "outcomes": {
+        "miss": 31
+      },
+      "dropped_candidates": 102
+    },
+    {
+      "real_calls": 38,
+      "eligible_calls": 32,
+      "speculations_issued": 33,
+      "speculations_started": 33,
+      "speculations_done": 33,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 38,
+      "squashes": {
+        "fence": 11,
+        "watcher": 4
+      },
+      "refused": {},
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 2.4899999999999345,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.0002489999999999935,
+      "shadow_compared": 10,
+      "shadow_would_hit": 10,
+      "shadow_would_partial": 3,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 3,
+        "git_status": 2,
+        "read_file": 5
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 8,
+      "accuracy": 0.24242424242424243,
+      "coverage": 0.3125,
+      "outcomes": {
+        "miss": 32
+      },
+      "dropped_candidates": 93
+    },
+    {
+      "real_calls": 39,
+      "eligible_calls": 33,
+      "speculations_issued": 27,
+      "speculations_started": 27,
+      "speculations_done": 26,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 39,
+      "squashes": {
+        "deferred_racy": 1,
+        "fence": 9,
+        "watcher": 4
+      },
+      "refused": {},
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 4.910000000000256,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.0004910000000000256,
+      "shadow_compared": 6,
+      "shadow_would_hit": 6,
+      "shadow_would_partial": 1,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 1,
+        "git_status": 1,
+        "read_file": 4
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 6,
+      "accuracy": 0.23076923076923078,
+      "coverage": 0.18181818181818182,
+      "outcomes": {
+        "miss": 33
+      },
+      "dropped_candidates": 90
+    },
+    {
+      "real_calls": 40,
+      "eligible_calls": 32,
+      "speculations_issued": 29,
+      "speculations_started": 28,
+      "speculations_done": 27,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 40,
+      "squashes": {
+        "deferred_racy": 2,
+        "fence": 11,
+        "shadow_not_started": 1,
+        "watcher": 4
+      },
+      "refused": {
+        "E4_LOCAL_WRITE": 5
+      },
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 4.929999999999982,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.0004929999999999982,
+      "shadow_compared": 9,
+      "shadow_would_hit": 9,
+      "shadow_would_partial": 2,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 4,
+        "git_status": 2,
+        "read_file": 3
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 8,
+      "accuracy": 0.2962962962962963,
+      "coverage": 0.28125,
+      "outcomes": {
+        "miss": 32
+      },
+      "dropped_candidates": 96
+    },
+    {
+      "real_calls": 39,
+      "eligible_calls": 33,
+      "speculations_issued": 34,
+      "speculations_started": 34,
+      "speculations_done": 33,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 39,
+      "squashes": {
+        "fence": 11,
+        "watcher": 2
+      },
+      "refused": {},
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 2.549999999999926,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.00025499999999999265,
+      "shadow_compared": 11,
+      "shadow_would_hit": 11,
+      "shadow_would_partial": 2,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 3,
+        "git_status": 2,
+        "read_file": 6
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 11,
+      "accuracy": 0.3333333333333333,
+      "coverage": 0.3333333333333333,
+      "outcomes": {
+        "miss": 33
+      },
+      "dropped_candidates": 89
+    },
+    {
+      "real_calls": 39,
+      "eligible_calls": 32,
+      "speculations_issued": 33,
+      "speculations_started": 33,
+      "speculations_done": 33,
+      "hits": 0,
+      "partial_hits": 0,
+      "cache_hits": 0,
+      "misses": 39,
+      "squashes": {
+        "changed_during_run": 2,
+        "deferred_racy": 2,
+        "fence": 5,
+        "watcher": 5
+      },
+      "refused": {},
+      "seconds_saved": 0.0,
+      "cpu_seconds_wasted": 6.030000000000012,
+      "inr_saved": 0.0,
+      "inr_wasted": 0.0005970000000000045,
+      "shadow_compared": 10,
+      "shadow_would_hit": 10,
+      "shadow_would_partial": 5,
+      "shadow_mismatches": 0,
+      "shadow_by_tool": {
+        "git_diff": 4,
+        "git_status": 2,
+        "read_file": 4
+      },
+      "shadow_mismatch_by_tool": {},
+      "useful": 10,
+      "accuracy": 0.30303030303030304,
+      "coverage": 0.3125,
+      "outcomes": {
+        "miss": 32
+      },
+      "dropped_candidates": 110
+    }
+  ],
+  "acceptance": {
+    "zero_shadow_mismatches": true
+  }
+}

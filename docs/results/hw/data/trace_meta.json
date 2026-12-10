@@ -1,0 +1,30 @@
+{
+ "generated_by": "hw/golden.py trace",
+ "seed": 0,
+ "n_records": 100000,
+ "n_test_sessions": 2305,
+ "train_sessions": 6777,
+ "train_records": 300090,
+ "split": "test (repo-level, data/splits/sessions.json)",
+ "datasets": [
+  "nebius_swe_agent",
+  "open_swe_traces"
+ ],
+ "bundle": "8bb8d21b9143b076",
+ "files": {
+  "trace.hex": "4de5de998cad426b8d2bb8cf8167fe7535c0228c57bd0ba212e1f1276162d17d",
+  "weights_init.hex": "bfd28b5561dae75fd2f5ea2fd6f9df09ccfda3172f711f5f3488804a3fe4851e"
+ },
+ "accuracy": {
+  "m4hw_pipelined": 0.4287,
+  "m4hw_immediate": 0.43729,
+  "python_m4_group": 0.50666,
+  "python_m4_class": 0.49818,
+  "majority_group": 0.31137
+ },
+ "state_bytes": {
+  "m4hw": 544,
+  "python_m4": 90134,
+  "m1_json": 4852203
+ }
+}

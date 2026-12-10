@@ -1,0 +1,39 @@
+{
+  "provenance": {
+    "script": "scripts/engine_overhead.py",
+    "git_commit": "3810d14",
+    "generated_at": "2026-11-29T14:25:41+00:00",
+    "python": "3.11.15",
+    "machine": "Darwin arm64",
+    "seed": 0,
+    "repo_files": 226
+  },
+  "lookup": {
+    "n": 10000,
+    "p50_ms": 0.0392,
+    "p99_ms": 0.0465,
+    "max_ms": 0.5035
+  },
+  "record": {
+    "n": 10000,
+    "p50_ms": 0.1447,
+    "p99_ms": 0.2162,
+    "max_ms": 24.0529
+  },
+  "miss_total": {
+    "n": 10000,
+    "p50_ms": 0.1838,
+    "p99_ms": 0.2556,
+    "max_ms": 24.0744
+  },
+  "hit": {
+    "n": 10000,
+    "p50_ms": 0.0261,
+    "p99_ms": 0.0322,
+    "max_ms": 0.0584
+  },
+  "candidates_admitted": 20400,
+  "acceptance": {
+    "miss_p99_under_1ms": true
+  }
+}

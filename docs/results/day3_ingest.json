@@ -1,0 +1,87 @@
+{
+  "generated_at": "2026-11-28T18:57:57+00:00",
+  "git_commit": "98d5656d66da29c2f2c24c7361e7ab2e9e1f4650",
+  "machine": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "python": "3.11.15",
+    "cpu_count": 8
+  },
+  "budget_s": 600.0,
+  "datasets": {
+    "nebius": {
+      "rows": 20000,
+      "sessions": 20000,
+      "rows_failed": 0,
+      "steps": 535584,
+      "tool_calls": 535584,
+      "missing_results": 20000,
+      "unmatched_results": 0,
+      "no_action_turns": 0,
+      "args_parse_errors": 8,
+      "unknown_tools": {},
+      "errors": {},
+      "repos": 493,
+      "elapsed_s": 83.855,
+      "revision": "68195a1450865274106246d0d0296a1d6807b88e",
+      "ltf": "data/ltf/nebius_swe_agent.ltf.jsonl",
+      "ltf_bytes": 600403524,
+      "under_budget": true,
+      "validate_ok": true,
+      "validate_errors": []
+    },
+    "open_swe": {
+      "rows": 20000,
+      "sessions": 20000,
+      "rows_failed": 0,
+      "steps": 1139344,
+      "tool_calls": 1196297,
+      "missing_results": 12000,
+      "unmatched_results": 0,
+      "no_action_turns": 0,
+      "args_parse_errors": 0,
+      "unknown_tools": {},
+      "errors": {},
+      "repos": 2963,
+      "elapsed_s": 268.106,
+      "revision": "4fa4c2ae9afc6b397bc50391d43450c79993c138",
+      "ltf": "data/ltf/open_swe_traces.ltf.jsonl",
+      "ltf_bytes": 1548797663,
+      "under_budget": true,
+      "validate_ok": true,
+      "validate_errors": []
+    }
+  },
+  "splits": {
+    "seed": 0,
+    "fractions": {
+      "train": 0.7,
+      "validation": 0.15,
+      "test": 0.15
+    },
+    "n_repos": 3353,
+    "n_sessions": 40005,
+    "repos_per_split": {
+      "train": 2347,
+      "validation": 503,
+      "test": 503
+    },
+    "sessions_per_split": {
+      "train": {
+        "claude_code_log": 4,
+        "nebius_swe_agent": 12702,
+        "open_swe_traces": 14208
+      },
+      "validation": {
+        "claude_code_log": 1,
+        "nebius_swe_agent": 4612,
+        "open_swe_traces": 2936
+      },
+      "test": {
+        "nebius_swe_agent": 2686,
+        "open_swe_traces": 2856
+      }
+    },
+    "zero_overlap": true,
+    "overlapping_repos": 0
+  }
+}

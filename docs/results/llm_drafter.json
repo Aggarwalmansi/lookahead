@@ -1,0 +1,93 @@
+{
+ "generated_at": "2026-11-29T09:35:16+00:00",
+ "bundle": "8bb8d21b9143b076",
+ "model": "gemma3:1b",
+ "model_digest": "8648f39daa8fbf5b18c7b4e6a8fb4990c692751d49917417b8842ca5758e7ffc",
+ "ollama_version": "0.40.17",
+ "prompt_version": 2,
+ "points": 500,
+ "sessions": 250,
+ "seed": 0,
+ "note": "gemma3:1b via local Ollama 0.40.17 (digest 8648f39daa8f), prompt v2, temperature 0, on 500 seeded points from 250 public test sessions; the prompt holds the last 16 canonical tools and statuses only. M1/M2/MIX are scored on the same points. Name accuracy only (the drafter proposes no arguments); a reply with no valid tool counts as a miss.",
+ "models": {
+  "LLM gemma3:1b": {
+   "points": 500,
+   "repos": 100,
+   "name_top1": {
+    "value": 0.234,
+    "ci95_lo": 0.18593073593073592,
+    "ci95_hi": 0.2845994501435567
+   },
+   "name_top3": {
+    "value": 0.234,
+    "ci95_lo": 0.18593073593073592,
+    "ci95_hi": 0.2845994501435567
+   },
+   "exact_top1": {
+    "value": 0.0,
+    "ci95_lo": 0.0,
+    "ci95_hi": 0.0
+   },
+   "answered": 500,
+   "latency_ms_p50": 595.134187497024,
+   "latency_ms_p99": 714.5454328373306
+  },
+  "M1": {
+   "points": 500,
+   "repos": 100,
+   "name_top1": {
+    "value": 0.524,
+    "ci95_lo": 0.4675566937477923,
+    "ci95_hi": 0.5738464892576834
+   },
+   "name_top3": {
+    "value": 0.814,
+    "ci95_lo": 0.7782507547129979,
+    "ci95_hi": 0.8496642137858963
+   },
+   "exact_top1": {
+    "value": 0.074,
+    "ci95_lo": 0.04761200338123415,
+    "ci95_hi": 0.09804488269296158
+   }
+  },
+  "M2": {
+   "points": 500,
+   "repos": 100,
+   "name_top1": {
+    "value": 0.574,
+    "ci95_lo": 0.5213853186570644,
+    "ci95_hi": 0.6221352721474943
+   },
+   "name_top3": {
+    "value": 0.888,
+    "ci95_lo": 0.860453488372093,
+    "ci95_hi": 0.9156289048473967
+   },
+   "exact_top1": {
+    "value": 0.1,
+    "ci95_lo": 0.06950651003341587,
+    "ci95_hi": 0.13036229879971237
+   }
+  },
+  "MIX": {
+   "points": 500,
+   "repos": 100,
+   "name_top1": {
+    "value": 0.574,
+    "ci95_lo": 0.5235134431221702,
+    "ci95_hi": 0.6230781584582441
+   },
+   "name_top3": {
+    "value": 0.89,
+    "ci95_lo": 0.8625906118705249,
+    "ci95_hi": 0.9163463769909724
+   },
+   "exact_top1": {
+    "value": 0.102,
+    "ci95_lo": 0.07142131242740998,
+    "ci95_hi": 0.1320001808318264
+   }
+  }
+ }
+}

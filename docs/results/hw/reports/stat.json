@@ -1,0 +1,67 @@
+{
+   "creator": "Yosys 0.71+post (git sha1 5628c13240f670b97aaaca3d47940c4afb8ff572, Release, AppleClang clang++ 21.0.0.21000401)",
+   "invocation": "stat -json ",
+   "modules": {
+      "\\predictor": {
+         "num_wires":         75111,
+         "num_wire_bits":     112100,
+         "num_pub_wires":     46,
+         "num_pub_wire_bits": 5186,
+         "num_ports":         9,
+         "num_port_bits":     58,
+         "num_memories":      0,
+         "num_memory_bits":   0,
+         "num_processes":     0,
+         "num_cells":         87773,
+         "num_submodules":       0,
+         "num_cells_by_type": {
+            "$_ANDNOT_": 10051,
+            "$_AND_": 14267,
+            "$_DFF_P_": 336,
+            "$_MUX_": 1458,
+            "$_NAND_": 18374,
+            "$_NOR_": 2371,
+            "$_NOT_": 844,
+            "$_ORNOT_": 1459,
+            "$_OR_": 8198,
+            "$_SDFFCE_PN0P_": 544,
+            "$_SDFFCE_PN1P_": 3808,
+            "$_SDFF_PN1_": 12,
+            "$_SDFF_PP0_": 3,
+            "$_XNOR_": 14582,
+            "$_XOR_": 11466
+         }
+      }
+   },
+      "design": {
+         "num_wires":         75111,
+         "num_wire_bits":     112100,
+         "num_pub_wires":     46,
+         "num_pub_wire_bits": 5186,
+         "num_ports":         9,
+         "num_port_bits":     58,
+         "num_memories":      0,
+         "num_memory_bits":   0,
+         "num_processes":     0,
+         "num_cells":         87773,
+         "num_submodules":       0,
+         "num_cells_by_type": {
+            "$_ANDNOT_": 10051,
+            "$_AND_": 14267,
+            "$_DFF_P_": 336,
+            "$_MUX_": 1458,
+            "$_NAND_": 18374,
+            "$_NOR_": 2371,
+            "$_NOT_": 844,
+            "$_ORNOT_": 1459,
+            "$_OR_": 8198,
+            "$_SDFFCE_PN0P_": 544,
+            "$_SDFFCE_PN1P_": 3808,
+            "$_SDFF_PN1_": 12,
+            "$_SDFF_PP0_": 3,
+            "$_XNOR_": 14582,
+            "$_XOR_": 11466
+         }
+      }
+}
+

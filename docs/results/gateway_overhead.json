@@ -1,0 +1,76 @@
+{
+  "direct": {
+    "n": 10000,
+    "p50_ms": 1.9883,
+    "p99_ms": 2.9546,
+    "max_ms": 39.4789
+  },
+  "gateway": {
+    "n": 10000,
+    "p50_ms": 3.3764,
+    "p99_ms": 6.9455,
+    "max_ms": 68.437
+  },
+  "gateway_handler_ms": {
+    "miss": {
+      "n": 10200,
+      "p50": 2.157,
+      "p99": 4.2604
+    }
+  },
+  "gateway_rss_mb": 63.5,
+  "gateway+predictor": {
+    "n": 10000,
+    "p50_ms": 4.2426,
+    "p99_ms": 5.99,
+    "max_ms": 86.2059
+  },
+  "gateway+predictor_rss_mb": 124.8,
+  "hit": {
+    "n": 10000,
+    "p50_ms": 1.177,
+    "p99_ms": 1.2342,
+    "max_ms": 2.8344
+  },
+  "hit_handler_ms": {
+    "miss": {
+      "n": 1,
+      "p50": 2.2067,
+      "p99": 2.2067
+    },
+    "hit": {
+      "n": 10199,
+      "p50": 0.0434,
+      "p99": 0.0484
+    }
+  },
+  "direct_read": {
+    "n": 10000,
+    "p50_ms": 0.9159,
+    "p99_ms": 1.0223,
+    "max_ms": 26.3762
+  },
+  "added_miss": {
+    "p50_ms": 1.3881,
+    "p99_ms": 3.9909
+  },
+  "added_miss_with_predictor": {
+    "p50_ms": 2.2543,
+    "p99_ms": 3.0354
+  },
+  "acceptance": {
+    "miss_added_p50_under_2ms": true,
+    "miss_added_p99_under_5ms": true,
+    "hit_p50_under_1ms (gateway handler)": true,
+    "rss_under_150mb": true
+  },
+  "provenance": {
+    "script": "scripts/gateway_overhead.py",
+    "git_commit": "5df4718",
+    "generated_at": "2026-12-01T17:25:49+00:00",
+    "python": "3.11.15",
+    "machine": "Darwin arm64",
+    "n": 10000,
+    "bundle": "8bb8d21b9143b076"
+  }
+}
