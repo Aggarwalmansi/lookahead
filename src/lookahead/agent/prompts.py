@@ -172,6 +172,15 @@ def parse_actions(text: str) -> list[str]:
     return [m.strip() for m in _ACTION_RE.findall(text)]
 
 
+def first_action_only(text: str) -> str:
+    """``text`` cut right after its first complete action block, as a stop
+    sequence would cut it (ADR 0023, day 13). Small models plan a whole task
+    in one reply, many fenced actions at once. Upstream rejects that, so they
+    never act. Text with no complete action block is returned unchanged."""
+    m = _ACTION_RE.search(text)
+    return text if m is None else text[: m.end()]
+
+
 #: Default reprs carry memory addresses ("<X object at 0x10f3a2b50>"), new on every run.
 _ADDRESS = re.compile(r"(\bat 0x)[0-9a-fA-F]+\b")
 

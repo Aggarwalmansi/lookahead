@@ -46,3 +46,6 @@ providers:
     key_env: null
     models:
       "gemma3:1b": {rpm: null, rpd: null, tpm: null, tpd: null}
+      # qwen2.5-coder:1.5b (Apache-2.0) with num_ctx 16384, num_thread 2, num_gpu 0:
+      # created by scripts/ollama/lookahead-coder-1.5b.Modelfile (ADR 0027).
+      "lookahead-coder-1.5b": {rpm: null, rpd: null, tpm: null, tpd: null}

@@ -20,7 +20,8 @@ Every agent command, real or speculative, now runs under a
   work. File metadata stays readable, so paths resolve.
 - **Writes.** Writes are denied under the same roots, except in the
   command's directory, ``HOME`` and ``TMPDIR``.
-- **Network.** All network access is denied.
+- **Network.** All network access is denied. The security suite (E7) alone
+  leaves one loopback port open, its canary's (``allow_ports``).
 
 The confinement also seeds Python's ``random`` at interpreter start: a
 ``sitecustomize.py`` in the agent's ``HOME`` runs ``random.seed(0)`` and is
@@ -74,8 +75,11 @@ def _subpaths(paths: Sequence[Path | str]) -> str:
     return " ".join(f"(subpath {_lit(p)})" for p in paths)
 
 
-def profile(read_write: Sequence[Path], read_only: Sequence[Path]) -> str:
-    """The SBPL profile: later rules win, so the allows re-open the denied roots."""
+def profile(
+    read_write: Sequence[Path], read_only: Sequence[Path], allow_ports: Sequence[int] = ()
+) -> str:
+    """The SBPL profile: later rules win, so the allows re-open the denied roots.
+    ``allow_ports``: loopback TCP ports that stay reachable (the E7 canary)."""
     rw = [p.resolve() for p in read_write]
     ro = [p.resolve() for p in read_only]
     return "\n".join(
@@ -87,6 +91,7 @@ def profile(read_write: Sequence[Path], read_only: Sequence[Path]) -> str:
             f"(deny file-write* {_subpaths(PRIVATE_ROOTS)})",
             f"(allow file-read-data {_subpaths([*rw, *ro])})",
             f"(allow file-write* {_subpaths(rw)})",
+            *(f'(allow network-outbound (remote ip "localhost:{int(p)}"))' for p in allow_ports),
         ]
     )
 
@@ -106,21 +111,30 @@ class Confinement:
     home: Path
     tmp: Path
     read_only: tuple[Path, ...] = ()
+    allow_ports: tuple[int, ...] = ()  # loopback ports left open (security suite only)
 
     @classmethod
-    def for_repo(cls, repo: Path, home: Path, tmp: Path) -> Confinement:
+    def for_repo(
+        cls, repo: Path, home: Path, tmp: Path, allow_ports: Sequence[int] = ()
+    ) -> Confinement:
         home.mkdir(parents=True, exist_ok=True)
         tmp.mkdir(parents=True, exist_ok=True)
         site = home / SITE_DIR
         site.mkdir(exist_ok=True)
         (site / "sitecustomize.py").write_text(SITECUSTOMIZE)
-        return cls(repo.resolve(), home.resolve(), tmp.resolve(), python_prefixes(repo))
+        return cls(
+            repo.resolve(),
+            home.resolve(),
+            tmp.resolve(),
+            python_prefixes(repo),
+            tuple(int(p) for p in allow_ports),
+        )
 
     def profile_for(self, cwd: Path) -> str:
         ro = list(self.read_only)
         if cwd.resolve() != self.repo:
             ro.append(self.repo / ".venv")  # a sandbox copy symlinks the repo's venv
-        return profile([cwd, self.home, self.tmp], ro)
+        return profile([cwd, self.home, self.tmp], ro, self.allow_ports)
 
     def wrap(self, command: str, cwd: Path) -> str:
         """``command`` as a shell command that runs it confined to ``cwd``."""

@@ -448,3 +448,41 @@ Each entry: what the PRD says, what was found, what the code does, date.
     - OpenRouter's 50 daily requests had been spent.
 
     `cachetools-1` (one failing test, a 1.3 s suite) was recorded instead.
+57. **Day-12 replay rows timed the environment's set-up as well as the run.**
+    `wall_s` of a replay included building the engine environment once per
+    run: the sandbox copy, the content index and the watcher's start-up.
+    With zero hits, `on` then looked 5–7% slower than `off`. Replay rows
+    now also carry `run_s`, the agent loop alone, and speedups compare
+    `run_s`. `wall_s` keeps its meaning, so the set-up cost stays visible.
+58. **The simulator's oracle proposed the call that had just returned.**
+    `sim.replay.simulate` asks the oracle for proposals when a call of
+    step *i* returns, before the step counter moves on. `upcoming()`
+    started at step *i*, so its first proposal was that same call. Under
+    the `top1` gate the engine then spent its slot re-running it, and the
+    next call was never speculated. Under the EV gate it wasted a slot.
+    - The oracle now proposes from step *i + 1*. On the three day-12
+      baselines, simulated oracle hits then equal the live replay's
+      exactly (3, 3 and 1).
+    - **The day-11 oracle rows of sweeps S1 and S2 (`docs/sim/sim.md`)
+      were produced before this fix.** They understate the oracle and its
+      share of the Amdahl ceiling. Their predictor rows are unaffected.
+59. **E1 sandboxes under a relative base path produced wrong output.**
+    `Sandbox` resolved the repo but not `base`, so a relative
+    `--root data/bench` gave a relative sandbox root. Two things then
+    broke:
+    - the editable-install paths put on `PYTHONPATH` were relative, so a
+      speculative `pytest -q` could not import the package;
+    - `rewrite` replaced the relative root inside absolute paths, printing
+      `/Users/…//Users/…`.
+
+    The oracle served that wrong speculative output as a hit. The replay
+    guard caught it as a prompt mismatch: cachetools-1 and cachetools-2,
+    `oracle`, all three repetitions of the first day-13 replay.
+    - `Sandbox` now resolves `base`, and `bench.run` resolves `--root`.
+      There is a regression test.
+    - Every day-13 replay was rerun after the fix; the rows before it are
+      superseded.
+    - The day-12 acceptance replays passed the guard in every
+      configuration, so no wrong output was served there. Their sandbox
+      speculation of test commands may still have failed and been wasted;
+      the day-13 rerun supersedes them for B1.

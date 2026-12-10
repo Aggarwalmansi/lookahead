@@ -249,7 +249,11 @@ def simulate(
     pos = {"step": 0}
 
     def upcoming() -> list[SimCall]:
-        i = pos["step"]
+        # Proposals are made when a call of step ``pos`` returns, before ``pos``
+        # moves on; every call of that step is already issued, so the next calls
+        # start at step ``pos + 1`` (day 13: including step ``pos`` made the
+        # oracle re-run the call that had just returned; CORRECTIONS 58).
+        i = pos["step"] + 1
         out: list[SimCall] = []
         for st in sess.steps[i : i + 2]:
             out.extend(st.calls)

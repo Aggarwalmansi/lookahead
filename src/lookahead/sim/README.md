@@ -13,6 +13,7 @@ models) and 0022 (replay).
 | `trace` | `stream_sessions(path, keep)`, `session_from_records(header, steps) -> SimSession` (`seq`, `steps` of `SimCall`s); `kind_of(tool, path, command)`; `engine_call(kind, sig, path)` |
 | `replay` | `simulate(session, SimConfig, latency, predictor_factory) -> SessionResult` (`speedup`, `ceiling`, `stale_hits`, ...); `SimConfig(predictor, gate, latency_scale, max_concurrent, cpu_per_min, cache, coherence, risk_aversion, seed)`; `PredictorSource`, `OracleSource` |
 | `sweep` | `run(sessions, configs, latency, bundle_path, workers)` (multiprocessing), `summarise(rows)`, `bootstrap`; `S1_SCALES`, `S1_POLICIES`, `S2_CONFIGS`, `s1_configs` |
+| `validate` | `compare(rows, baselines, latency, predictor_factory)` -> `Comparison`s (live vs simulated reduction and hits, E9); `verdicts(comparisons)`; `baseline_session(ltf)`; `SIM_CONFIGS` |
 
 Script: `make sim` (`scripts/simulate.py`) writes `docs/sim/sim.md`, its
 figures, and `data/results/sim/*.parquet`.

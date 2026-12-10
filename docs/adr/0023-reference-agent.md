@@ -64,3 +64,14 @@ Option 2 (chosen by the owner on day 12): `src/lookahead/agent/`, with
 - **Confinement.** Commands are model-chosen and run on the host, so
   under the benchmark they run confined (ADR 0026, added on day 12 after
   an unconfined run left its task folder).
+- **First action only (day 13).** Small local models plan a whole task in
+  one reply, about ten fenced actions at once. Upstream answers that with a
+  format error, so after three such replies the run ends with nothing done.
+  This happened in 3 of the first 4 day-13 recordings.
+  - With `AgentConfig.first_action_only` (`record --first-action-only`),
+    each reply is cut right after its first complete action block before it
+    is parsed and added to the history, as a stop sequence would cut it.
+  - The flag is stored in the recording's meta, and replays apply the same
+    cut. Prompts and hashes are therefore identical across configurations.
+  - This departs from upstream, which keeps the whole reply. It is off by
+    default, and the day-12 hosted recordings did not use it.

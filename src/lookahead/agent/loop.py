@@ -59,6 +59,9 @@ SPECULABLE = frozenset({"E0_LOCAL_READ", "E1_HERMETIC_COMPUTE"})
 class AgentConfig:
     step_limit: int = 40
     max_consecutive_format_errors: int = 3
+    #: Cut each reply after its first action block (``prompts.first_action_only``).
+    #: A recording stores it in its meta, and replays must use the same value.
+    first_action_only: bool = False
 
 
 @dataclass
@@ -188,8 +191,9 @@ class Agent:
                 prompt_segments=segs,
                 stop_reason=comp.finish_reason,
             )
-            messages.append({"role": "assistant", "content": comp.text})
-            actions = prompts.parse_actions(comp.text)
+            text = prompts.first_action_only(comp.text) if c.first_action_only else comp.text
+            messages.append({"role": "assistant", "content": text})
+            actions = prompts.parse_actions(text)
             if len(actions) != 1:
                 steps.append(Step(step_idx=i, llm_call=llm))
                 fmt_errors += 1

@@ -1,0 +1,5 @@
+FROM qwen2.5-coder:1.5b
+PARAMETER num_ctx 16384
+PARAMETER num_thread 2
+PARAMETER num_gpu 0
+PARAMETER temperature 0

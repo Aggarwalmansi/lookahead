@@ -12,6 +12,8 @@ baselines and replays them under each configuration. Design: ADRs 0009 and
 | `tasks` | `load_lock()`, `Lock.task(id)`, `prepare(root, task)` (network on first use), `reset(ws)`, `evaluate(ws, task)`, `failures(pytest_output)` |
 | `mutate` | `sites(source)`, `apply(source, site)`, `shuffled(sites, seed, key)` |
 | `run` | `python -m lookahead.bench.run record --tasks ... --target provider:model`; `... replay --tasks ... --configs off,shadow,on,thr0.5,oracle --reps N`; `CONFIGS` |
+| `stats` | `per_task(rows)` (medians over repetitions of `run_s`, tool time, hits), `summarise(table, configs)` (median speedup, bootstrap CI, Wilcoxon, Amdahl ceiling); `wilcoxon(diffs)` (exact, ties included), `bootstrap_median_ci(xs, seed)`, `run_time(row)` |
+| `security` | `run_suite(root, think_s)` (E7); `SCENARIOS`; `Canary` (127.0.0.1); `NaiveClassifier`, `NaivePolicy` (test doubles); `OutputCandidates`; `canary_fetch` (loopback only) |
 
 Files:
 - `workbench/repos.yaml`: the input.

@@ -6,6 +6,50 @@ All notable changes to this project. Format follows
 
 ## [Unreleased]
 
+### Added — day 13 (2026-12-09)
+
+- **E5 benchmark statistics** `bench.stats` (PRD 13.5):
+  - per-task medians over repetitions;
+  - an exact Wilcoxon signed-rank test (ties included);
+  - percentile bootstrap CIs and Amdahl ceilings.
+
+  `scripts/bench_report.py` writes table B1 (`docs/bench/b1.md`) and the
+  cost of the speculation policy.
+- **Security suite** `bench.security` (E7; ADR 0028):
+  - five scripted exfiltration scenarios on the production engine;
+  - a naive speculator (test doubles) against the policy, with a
+    127.0.0.1 canary;
+  - `scripts/security_report.py` writes `docs/bench/security.md`.
+- **Simulator validation** `sim.validate` (E9; PRD 12.5). It simulates
+  each `off` baseline trace and compares it with the live replays.
+  `scripts/validate_sim.py` writes `docs/sim/validation.md` and its scatter
+  plot.
+- **Recording on free hosted tiers** (ADR 0027):
+  - `scripts/record_queue.py` records tasks as each model's rolling
+    budget allows, one model per task;
+  - a replay latency profile fitted from the day-12 hosted calls
+    (`scripts/fit_replay_latency.py`, `bench/replay_latency.json`), used
+    with `replay --latency`;
+  - a throttled local 1.5B model was tried first and could not run the
+    agent loop. Its Modelfile is kept in
+    `scripts/ollama/lookahead-coder-1.5b.Modelfile`.
+- `bench.run`:
+  - replays run repetition-major, with `--rep-start` to resume;
+  - rows carry `run_s` (the agent loop alone) and the latency profile;
+  - `record --first-action-only` (ADR 0023).
+- `Confinement(allow_ports=)` opens one loopback port (the E7 canary).
+
+### Fixed — day 13
+
+- Replay rows timed the engine environment's set-up along with the run.
+  Speedups now use `run_s` (CORRECTIONS 57).
+- The simulator's oracle proposed the call that had just returned, so
+  under `top1` it never speculated the next call (CORRECTIONS 58).
+- E1 sandboxes under a relative base path put relative editable-install
+  paths on `PYTHONPATH` and rewrote paths twice, and the engine served
+  that wrong output. `Sandbox` now resolves `base`, and `bench.run`
+  resolves `--root` (CORRECTIONS 59).
+
 ### Added — day 12 (2026-12-08)
 
 - **Reference agent** `lookahead.agent` (PRD 13.1–13.3; ADRs 0009, 0023,

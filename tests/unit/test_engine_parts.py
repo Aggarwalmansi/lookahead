@@ -483,3 +483,18 @@ def test_sandbox_sync_drift_and_links(tmp_path: Path) -> None:
     finally:
         sb.close()
     assert not sb.root.exists()
+
+
+def test_sandbox_root_is_absolute_under_a_relative_base(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (tmp_path / "sbx").mkdir()
+    monkeypatch.chdir(tmp_path)
+    sb = Sandbox(repo, base=Path("sbx"))
+    try:
+        assert sb.root.is_absolute()
+        assert sb.rewrite(f"{sb.root}/src/a.py") == f"{repo.resolve()}/src/a.py"
+    finally:
+        sb.close()

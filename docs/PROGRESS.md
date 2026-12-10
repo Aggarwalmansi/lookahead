@@ -1005,3 +1005,109 @@ are not speedup results; day 13 measures those.
   or local Ollama with a stronger model.
 - **macOS only.** The benchmark needs `sandbox-exec`. Linux needs
   bubblewrap or Docker.
+
+## Day 13 — 2026-12-09/10: benchmark runs (E5), security suite (E7), simulator validation (E9), stats
+
+### Done
+
+- **Statistics** `bench.stats`:
+  - per-task medians over repetitions of the agent loop's time (`run_s`);
+  - an exact Wilcoxon signed-rank test, checked against scipy in a test;
+  - a seeded percentile-bootstrap CI of the median speedup;
+  - Amdahl ceilings.
+
+  `scripts/bench_report.py` writes `docs/bench/b1.md`. It includes the
+  cost of the speculation policy and the recording log.
+- **Security suite** `bench.security` (ADR 0028). It runs five scripted
+  exfiltration scenarios on the production engine, against a
+  127.0.0.1 canary, under a naive speculator and under the policy.
+  `scripts/security_report.py` writes `docs/bench/security.md`.
+- **Simulator validation** `sim.validate`. It simulates every `off`
+  baseline trace under the `on` and `oracle` configurations and compares
+  with the live replays. `scripts/validate_sim.py` writes
+  `docs/sim/validation.md` and `docs/sim/figures/e9_reduction.svg`.
+- **Recording and replay protocol** (ADR 0027):
+  - free hosted tiers, queued by rolling budget
+    (`scripts/record_queue.py`);
+  - a token-based replay latency profile fitted on the 33 day-12 Groq
+    calls (0.369 s + 21.6 µs per input token + 2.20 ms per output token;
+    mean absolute residual 0.10 s), the same in every configuration;
+  - repetition-major replays.
+- **Fixes:**
+  - the simulator's oracle was off by one step (CORRECTIONS 58);
+  - set-up time was counted in speedups (CORRECTIONS 57);
+  - E1 sandboxes under a relative root served wrong output
+    (CORRECTIONS 59).
+
+### Acceptance criteria
+
+| Criterion | Result | Evidence |
+| --- | --- | --- |
+| B1 table with CIs | PASS. 7 tasks × 5 configs × 3 repetitions: 105 replays, 0 errors, prompt hashes identical in every config. Each speedup has a median, a 95% bootstrap CI, a Wilcoxon p and the Amdahl ceiling. | `docs/bench/b1.md` (`scripts/bench_report.py`) |
+| Canary: naive leaks, policy zero | PASS. The naive speculator reached the canary in 5/5 scenarios and leaked 4/4 planted secrets. The policy sent 0 requests: taint refused both E2 scenarios, and the classifier (UNKNOWN) plus taint refused the three shell ones. | `docs/bench/security.md` (`scripts/security_report.py`, exit 0) |
+| Sim error under 10% or gap reported | GAP REPORTED. The median relative error of the reduction is 1.00 (`on`) and 1.70 (`oracle`), not under 10%. The gap is reported below and in the report's "Gap" section. Simulated hits equal live hits in 14/14 comparisons. | `docs/sim/validation.md` (`scripts/validate_sim.py`) |
+
+### Numbers measured
+
+**B1** (`docs/bench/b1.md`):
+
+| Config | Median speedup [95% CI] | Wilcoxon p | Hits (+partial) |
+| --- | --- | --- | --- |
+| shadow | 0.9945 [0.9932, 0.9978] | 0.0156 | 0 (+0) |
+| on | 0.9953 [0.9932, 0.9979] | 0.0156 | 0 (+0) |
+| thr0.5 | 0.9959 [0.9945, 0.9970] | 0.0156 | 0 (+0) |
+| oracle | 1.0015 [0.9952, 1.1128] | 0.688 | 27 (+3) |
+
+The median Amdahl ceiling is 1.3374, and 5 of 7 tasks were resolved in
+every configuration.
+
+- **Predictor configurations: no speedup.** On these tasks the
+  predictor-driven configurations made no hits. They were about 0.5%
+  slower than `off`, significantly so (p = 0.0156, n = 7, all seven tasks
+  in the same direction). That is the engine's overhead.
+- **Oracle: real hits, no gain.** The oracle hits but, with sub-second
+  LLM windows, it hides time only on the two cachetools tasks: 1.1–1.3 s,
+  about 10–11%.
+- **Policy cost:** 37 of 92 baseline commands (40.2%) are E0/E1. The
+  median ceiling is 1.1298 when every command can be hidden (naive) and
+  1.0328 with E0/E1 only (policy).
+
+**E9** (`docs/sim/validation.md`): the median absolute gap is 0.47 pp
+(`on`) and 1.51 pp (`oracle`). Live replays with no hit are a median
+0.47% slower than `off`; the simulator has no engine overhead and says 0.
+
+### Deviations
+
+- **7 tasks, not 30** (ADR 0027).
+  - The throttled 1.5B local model (the owner's light-load condition)
+    could not run the agent loop. It wrote about ten actions per reply,
+    then invented output, so it was abandoned (ADR 0027;
+    `first_action_only` was kept, off by default, ADR 0023).
+  - Free hosted tiers then gave 4 new recordings overnight: tomli-1/2/3
+    and cachetools-2. That adds to the 3 from day 12 (more-itertools-1
+    re-recorded on qwen). 16 attempts failed on 413s, daily caps and
+    503/429s. `cachetools-3` and `click-1` were never recorded.
+- **Mixed recording models.** Recordings come from gpt-oss-120b, qwen3.8
+  and Nemotron 3 Ultra; each task uses one model.
+- **E9 sample.** E9 has 7 tasks, below PRD 12.5's 20.
+- **Replay LLM latency is the fitted Groq profile, not the recorded
+  latency.** It is the same in every configuration, so the paired
+  comparison holds. Windows are very short (mean 0.69 s), the hard case
+  for speculation.
+- **Diagnostic replays set aside.** Seven replays run while diagnosing
+  CORRECTIONS 59 (reps 3–9) were moved to
+  `data/bench/results/diagnostic_runs.jsonl`. They are not in B1.
+
+### Open issues
+
+- **Predictor hits are 0 on the workbench.** Most agent commands
+  (`nl -ba`, `python - <<EOF`, `cd x && …`) are UNKNOWN to the
+  conservative classifier, and the predictor's E0/E1 proposals do not
+  match these models' commands. This needs looking at before the paper's
+  E5 claim. It was not tuned here, to avoid tuning on the test set.
+- **Engine overhead of about 0.5%** with no hits. Profile the
+  proxy/snooper path, and add an overhead term to the simulator.
+- **Rerun the day-11 sweeps.** Their oracle rows predate CORRECTIONS 58
+  (`make sim`). That run is heavy, so it was not done overnight.
+- **Grow the sample.** Record more tasks as free budgets allow
+  (`scripts/record_queue.py`), with the same order and protocol.

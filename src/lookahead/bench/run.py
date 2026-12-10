@@ -41,7 +41,7 @@ import platform
 import subprocess
 import sys
 import time
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -64,6 +64,7 @@ from lookahead.agent.record_replay import (
     RecordingModel,
     ReplayMismatch,
     ReplayModel,
+    TokenLatency,
 )
 from lookahead.bench.tasks import Lock, Task, changed_files, evaluate, load_lock, prepare, reset
 from lookahead.effects.config import Mode
@@ -191,6 +192,7 @@ async def record_task(
             "task_sha": sha256_hex(task.patch),
             "step_limit": cfg.step_limit,
             "max_tokens": max_tokens,
+            "first_action_only": cfg.first_action_only,
         },
     )
     model = RecordingModel(FallbackChain(client, targets, retries=retries), rec)
@@ -248,7 +250,14 @@ def _source(c: RunConfig, rec: Recording, ws: Path, bundle: Path) -> CandidateSo
 
 
 async def replay_task(
-    lock: Lock, task: Task, root: Path, c: RunConfig, rep: int, bundle: Path, cfg: AgentConfig
+    lock: Lock,
+    task: Task,
+    root: Path,
+    c: RunConfig,
+    rep: int,
+    bundle: Path,
+    cfg: AgentConfig,
+    latency: TokenLatency | None = None,
 ) -> dict[str, Any]:
     ws = prepare(root, task, str(lock.meta.get("python", "3.11")))
     reset(ws)
@@ -266,6 +275,12 @@ async def replay_task(
         _append(results, missing)
         return missing
     rec = Recording.load(rec_path)
+    # The loop must cut replies as the recording did, or the prompts differ.
+    cfg = replace(
+        cfg,
+        step_limit=int(rec.meta.get("step_limit", cfg.step_limit)),
+        first_action_only=bool(rec.meta.get("first_action_only", False)),
+    )
     row: dict[str, Any] = {
         "kind": "replay",
         "task": task.id,
@@ -275,6 +290,7 @@ async def replay_task(
         "t": time.time(),
         "provider": rec.provider,
         "model": rec.model,
+        "latency_profile": "recorded" if latency is None else asdict(latency),
     }
     meta = {"bench": "workbench", "config": c.name, "rep": rep}
     t0 = time.monotonic()
@@ -282,7 +298,7 @@ async def replay_task(
     try:
         if c.mode is None:
             agent = Agent(
-                ReplayModel(rec),
+                ReplayModel(rec, latency=latency),
                 DirectEnv(ws, confine=cf),
                 repo_root=str(ws),
                 task_id=task.id,
@@ -290,14 +306,16 @@ async def replay_task(
                 config=cfg,
                 meta=meta,
             )
+            t_run = time.monotonic()
             r = await agent.run(task.problem_statement)
+            run_s = time.monotonic() - t_run
         else:
             src = _source(c, rec, ws, bundle)
             async with engine_env(
                 ws, c.mode, src, gate=c.gate, sandbox_dir=root / "sandboxes" / task.id, confine=cf
             ) as env:
                 agent = Agent(
-                    ReplayModel(rec),
+                    ReplayModel(rec, latency=latency),
                     env,
                     repo_root=str(ws),
                     task_id=task.id,
@@ -305,13 +323,16 @@ async def replay_task(
                     config=cfg,
                     meta=meta,
                 )
+                t_run = time.monotonic()
                 r = await agent.run(task.problem_statement)
+                run_s = time.monotonic() - t_run
                 metrics = env.engine.metrics.to_json()
     except ReplayMismatch as e:
         row.update(error=f"ReplayMismatch: {e}", wall_s=round(time.monotonic() - t0, 4))
         _append(results, row)
         return row
-    row["wall_s"] = round(time.monotonic() - t0, 4)
+    row["wall_s"] = round(time.monotonic() - t0, 4)  # with environment set-up and teardown
+    row["run_s"] = round(run_s, 4)  # the agent loop alone: what speedups compare
     row.update(_summary(r), metrics=metrics)
     row["prompts_match_recording"] = r.prompt_hashes == [x.request_hash for x in rec.calls]
     row.update(_finish(ws, task, r, ltf_dir / f"{c.name}-{rep}.ltf.jsonl"))
@@ -334,19 +355,47 @@ def main(argv: list[str] | None = None) -> int:
     sub.choices["record"].add_argument("--env-file", type=Path, default=ROOT / ".env")
     sub.choices["record"].add_argument("--max-tokens", type=int, default=2048)
     sub.choices["record"].add_argument(
+        "--first-action-only",
+        action="store_true",
+        help="cut each reply after its first action block (small models; ADR 0023)",
+    )
+    sub.choices["record"].add_argument(
         "--retries", type=int, default=3, help="retries of a 429/5xx on the same model"
     )
     rp = sub.choices["replay"]
     rp.add_argument("--configs", default="off,shadow,on,oracle")
     rp.add_argument("--reps", type=int, default=1)
     rp.add_argument("--bundle", type=Path, default=DEFAULT_BUNDLE)
+    rp.add_argument("--rep-start", type=int, default=0, help="first repetition (to resume)")
+    rp.add_argument(
+        "--latency",
+        default="recorded",
+        help="'recorded', or a linear_tokens profile JSON (ADR 0027), e.g. "
+        "src/lookahead/bench/replay_latency.json",
+    )
     args = ap.parse_args(argv)
+    args.root = args.root.resolve()
 
     lock = load_lock(args.lock)
     ids = [t.id for t in lock.tasks] if args.tasks == "all" else args.tasks.split(",")
     tasks = [lock.task(i) for i in ids]
-    cfg = AgentConfig(step_limit=args.step_limit)
+    cfg = AgentConfig(
+        step_limit=args.step_limit,
+        first_action_only=bool(getattr(args, "first_action_only", False)),
+    )
     failed = False
+    if args.cmd == "replay":
+        # Repetition-major: every (task, config) gets rep 0 before any gets rep 1.
+        prof = None if args.latency == "recorded" else TokenLatency.load(Path(args.latency))
+        for rep in range(args.rep_start, args.reps):
+            for t in tasks:
+                for name in args.configs.split(","):
+                    row = asyncio.run(
+                        replay_task(lock, t, args.root, CONFIGS[name], rep, args.bundle, cfg, prof)
+                    )
+                    _report(row)
+                    failed |= "error" in row or not row.get("prompts_match_recording", True)
+        return 1 if failed else 0
     for t in tasks:
         if args.cmd == "record":
             env = {**os.environ, **load_dotenv(args.env_file)}
@@ -356,14 +405,6 @@ def main(argv: list[str] | None = None) -> int:
             )
             _report(row)
             failed |= "error" in row
-        else:
-            for name in args.configs.split(","):
-                for rep in range(args.reps):
-                    row = asyncio.run(
-                        replay_task(lock, t, args.root, CONFIGS[name], rep, args.bundle, cfg)
-                    )
-                    _report(row)
-                    failed |= "error" in row or not row.get("prompts_match_recording", True)
     return 1 if failed else 0
 
 
@@ -375,6 +416,7 @@ def _report(row: dict[str, Any]) -> None:
         "exit_status",
         "steps",
         "wall_s",
+        "run_s",
         "llm_s",
         "tool_s",
         "outcomes",

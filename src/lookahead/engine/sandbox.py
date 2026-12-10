@@ -182,7 +182,10 @@ class Sandbox:
         self.repo = Path(self.repo).resolve()
         if sys.platform.startswith("win"):
             raise OSError("E1 sandboxes are not supported on Windows")
-        self.root = Path(tempfile.mkdtemp(prefix="lookahead-sbx-", dir=self.base))
+        # Absolute, or editable-install paths and output rewriting break
+        # under a relative base (CORRECTIONS 59).
+        base = None if self.base is None else Path(self.base).resolve()
+        self.root = Path(tempfile.mkdtemp(prefix="lookahead-sbx-", dir=base))
 
     def close(self) -> None:
         shutil.rmtree(self.root, ignore_errors=True)

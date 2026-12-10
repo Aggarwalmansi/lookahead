@@ -25,8 +25,8 @@ from __future__ import annotations
 import asyncio
 import json
 import os
-from collections.abc import Sequence
-from dataclasses import asdict, dataclass, field
+from collections.abc import Callable, Sequence
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -171,10 +171,46 @@ class RecordingModel:
         return comp
 
 
+@dataclass(frozen=True)
+class TokenLatency:
+    """A replay latency from a call's token counts (ADR 0027):
+    ``intercept_s + per_input_token_s * in + per_output_token_s * out``."""
+
+    intercept_s: float
+    per_input_token_s: float
+    per_output_token_s: float
+
+    @classmethod
+    def load(cls, path: Path) -> TokenLatency:
+        d = json.loads(path.read_text("utf-8"))
+        if d.get("kind") != "linear_tokens":
+            raise ValueError(f"{path}: not a linear_tokens latency profile")
+        return cls(
+            float(d["intercept_s"]), float(d["per_input_token_s"]), float(d["per_output_token_s"])
+        )
+
+    def __call__(self, call: RecordedCall) -> float:
+        return (
+            self.intercept_s
+            + self.per_input_token_s * (call.input_tokens or 0)
+            + self.per_output_token_s * (call.output_tokens or 0)
+        )
+
+
 class ReplayModel:
-    def __init__(self, recording: Recording, sleep: Sleep = asyncio.sleep) -> None:
+    """Serves the recording. Each call waits its recorded latency, or
+    ``latency(call)`` when a profile is given (the served completion then
+    reports that latency)."""
+
+    def __init__(
+        self,
+        recording: Recording,
+        sleep: Sleep = asyncio.sleep,
+        latency: Callable[[RecordedCall], float] | None = None,
+    ) -> None:
         self.recording = recording
         self.sleep = sleep
+        self.latency = latency
         self.i = 0
         self.hashes: list[str] = []
 
@@ -189,5 +225,9 @@ class ReplayModel:
                 f"step {self.i}: prompt hash {h[:12]} != recorded {c.request_hash[:12]}"
             )
         self.i += 1
-        await self.sleep(c.latency_s)
-        return c.completion()
+        if self.latency is None:
+            await self.sleep(c.latency_s)
+            return c.completion()
+        lat = self.latency(c)
+        await self.sleep(lat)
+        return replace(c.completion(), latency_s=lat)

@@ -1,0 +1,31 @@
+{
+  "generated_by": "scripts/fit_replay_latency.py",
+  "inputs": [
+    {
+      "calls": 11,
+      "file": "cachetools-1.rec.jsonl",
+      "sha256": "d322226b5278e97a436a57a1838abc50793cbbd099669770349cfccafa050da5"
+    },
+    {
+      "calls": 9,
+      "file": "itsdangerous-1.rec.jsonl",
+      "sha256": "761c57555477648b3dde94483f33e8d622abff265fb3b57c711f78c200bafde7"
+    },
+    {
+      "calls": 13,
+      "file": "more-itertools-1.rec.jsonl",
+      "sha256": "9ed7a5b5900f14779ae8cf375d1c813c406069f72ea6f12db1138586ea077bd4"
+    }
+  ],
+  "intercept_s": 0.368969,
+  "kind": "linear_tokens",
+  "mean_latency_s": 0.6891,
+  "models": {
+    "groq/openai/gpt-oss-120b": 11,
+    "groq/qwen/qwen3.8-27b": 22
+  },
+  "n_calls": 33,
+  "per_input_token_s": 2.15567e-05,
+  "per_output_token_s": 0.00220077,
+  "residual_mae_s": 0.1016
+}

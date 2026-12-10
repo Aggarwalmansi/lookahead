@@ -31,11 +31,13 @@ from lookahead.agent.llm import (
 from lookahead.agent.oracle import RecordingOracle
 from lookahead.agent.record_replay import (
     ModelSwitched,
+    RecordedCall,
     Recording,
     RecordingModel,
     ReplayExhausted,
     ReplayMismatch,
     ReplayModel,
+    TokenLatency,
     request_hash,
 )
 from lookahead.bench import mutate
@@ -483,3 +485,48 @@ def test_free_only_provider_refuses_paid_models() -> None:
     assert sent == []
     assert run(c.complete("or", "openai/gpt-oss-120b:free", MSGS)).text == "ok"
     assert load_providers()["openrouter"].free_only
+
+
+def test_replay_with_a_token_latency_profile(tmp_path: Path) -> None:
+    rec = Recording("t", "p", "m")
+    rec.calls.append(
+        RecordedCall(
+            0, request_hash(MSGS), "a", 99.0, "p", "m", input_tokens=1000, output_tokens=10
+        )
+    )
+    prof = tmp_path / "lat.json"
+    prof.write_text(
+        json.dumps(
+            {
+                "kind": "linear_tokens",
+                "intercept_s": 0.5,
+                "per_input_token_s": 0.001,
+                "per_output_token_s": 0.01,
+            }
+        )
+    )
+    lat = TokenLatency.load(prof)
+    slept: list[float] = []
+
+    async def sleep(s: float) -> None:
+        slept.append(s)
+
+    out = run(ReplayModel(rec, sleep, latency=lat).query(MSGS))
+    assert slept == [pytest.approx(1.6)]  # 0.5 + 1000 * 0.001 + 10 * 0.01
+    assert out.latency_s == pytest.approx(1.6)  # not the recorded 99 s
+    prof.write_text(json.dumps({"kind": "other"}))
+    with pytest.raises(ValueError, match="linear_tokens"):
+        TokenLatency.load(prof)
+
+
+def test_first_action_only_cuts_after_the_first_block() -> None:
+    from lookahead.agent.prompts import first_action_only, parse_actions
+
+    many = (
+        "THOUGHT: plan\n\n```mswea_bash_command\nls -la\n```\n\n"
+        "```mswea_bash_command\nvim a.py\n```\n"
+    )
+    cut = first_action_only(many)
+    assert cut == "THOUGHT: plan\n\n```mswea_bash_command\nls -la\n```"
+    assert parse_actions(cut) == ["ls -la"]
+    assert first_action_only("no action here") == "no action here"
