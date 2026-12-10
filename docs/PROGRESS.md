@@ -1147,7 +1147,7 @@ every configuration.
 | Criterion | Result | Evidence |
 | --- | --- | --- |
 | Bit-exact on 100,000 predictions | PASS. 100,000 RTL outputs (prediction and 12-bit margin), 0 mismatches; all 544 final weight bytes equal. | `make -C hw check` (`hw/build/check.json`), `hw/reports/README.md` |
-| CI job green | See the commit's CI run (the `hw` job). | `.github/workflows/ci.yml` |
+| CI job green | PASS. CI run 48562047558 on commit 4bfbb55: the `hw` job (Ubuntu, Icarus Verilog, `make -C hw check`) and all 6 test jobs succeeded. | `.github/workflows/ci.yml` |
 
 ### Numbers measured
 
