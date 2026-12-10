@@ -48,6 +48,7 @@ jobs:
       - uses: pypa/gh-action-pypi-publish@release/v1
         with:
           repository-url: https://test.pypi.org/legacy/
+          skip-existing: true  # a re-run after a failed later job must not fail here
 
   verify-testpypi:
     needs: testpypi
@@ -60,6 +61,9 @@ jobs:
       - name: pipx install from TestPyPI (dependencies from PyPI)
         run: |
           python -m pip install pipx
+          # The runner's shared pipx home is not writable for this job (pipx-on-ci).
+          export PIPX_HOME="$RUNNER_TEMP/pipx" PIPX_BIN_DIR="$RUNNER_TEMP/pipx-bin"
+          export PATH="$PIPX_BIN_DIR:$PATH"
           v="${GITHUB_REF_NAME#v}"
           for i in 1 2 3 4 5 6; do
             pipx install "lookahead-agent==$v" \
