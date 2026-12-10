@@ -221,7 +221,7 @@ def main() -> int:
 
     t_all = time.monotonic()
     for st in stages:
-        rec: dict[str, Any] = {"name": st.name, "commands": [], "status": "ok"}
+        rec: dict[str, Any] = {"name": st.name, "commands": [], "status": "running"}
         run["stages"].append(rec)
         if st.skip:
             rec.update(status="skipped", reason=st.skip)
@@ -258,6 +258,8 @@ def main() -> int:
                         rec["returncode"] = r.returncode
                         break
             rec["log"] = str(log_path)
+        if rec["status"] == "running":
+            rec["status"] = "ok"
         rec["seconds"] = round(time.monotonic() - t0, 1)
         sys.stdout.write(f"[reproduce] {st.name}: {rec['status']} in {rec['seconds']} s\n")
         sys.stdout.flush()
