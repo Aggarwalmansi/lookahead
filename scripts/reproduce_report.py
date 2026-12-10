@@ -126,8 +126,8 @@ def main() -> int:
     if run:
         m = run.get("machine", {})
         lines += [
-            f"- `make reproduce` run: commit `{str(run.get('git_commit', ''))[:7]}`"
-            f"{' (dirty tree)' if run.get('git_dirty') else ''}, {m.get('platform')}, "
+            f"- `make reproduce` run (latest invocation `{str(run.get('git_commit', ''))[:7]}`; "
+            f"each stage's commit below): {m.get('platform')}, "
             f"{m.get('cpu_count')} CPUs, Python {m.get('python')}, seed {run.get('seed')}; "
             f"status **{run.get('status')}**.",
         ]
@@ -139,10 +139,17 @@ def main() -> int:
             )
         else:
             lines.append("- Owner's Claude Code LTF: not supplied (public datasets only).")
-        lines += ["", "| Stage | Status | Seconds | Note |", "| --- | --- | --- | --- |"]
+        lines += [
+            "",
+            "| Stage | Status | Seconds | Commit | Note |",
+            "| --- | --- | --- | --- | --- |",
+        ]
         for st in run.get("stages", []):
+            c = str(st.get("git_commit", ""))[:7]
+            if st.get("git_dirty"):
+                c += " (dirty)"
             lines.append(
-                f"| {st['name']} | {st['status']} | {st.get('seconds', '')} | "
+                f"| {st['name']} | {st['status']} | {st.get('seconds', '')} | `{c}` | "
                 f"{st.get('reason', '')} |"
             )
     lines += [

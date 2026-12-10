@@ -231,7 +231,13 @@ def main() -> int:
 
     t_all = time.monotonic()
     for st in stages:
-        rec: dict[str, Any] = {"name": st.name, "commands": [], "status": "running"}
+        rec: dict[str, Any] = {
+            "name": st.name,
+            "commands": [],
+            "status": "running",
+            "git_commit": run["git_commit"],
+            "git_dirty": run["git_dirty"],
+        }
         run["stages"].append(rec)
         if st.skip:
             rec.update(status="skipped", reason=st.skip)
