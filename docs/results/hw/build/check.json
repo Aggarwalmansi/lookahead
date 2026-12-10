@@ -1,0 +1,8 @@
+{
+ "records": 100000,
+ "rtl_outputs": 100000,
+ "mismatches": 0,
+ "first_mismatch": null,
+ "final_weight_mismatches": 0,
+ "bit_exact": true
+}

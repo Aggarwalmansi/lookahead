@@ -47,3 +47,6 @@ site/
 # Hardware sim outputs
 hw/**/*.vcd
 hw/**/out.hex
+
+# Results snapshot (docs/results mirrors file paths, including hw/build)
+!/docs/results/hw/build/
