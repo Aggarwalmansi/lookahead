@@ -50,7 +50,7 @@ in [docs/reproduce/REPRODUCE_REPORT.md](docs/reproduce/REPRODUCE_REPORT.md).
 - **The speedup is small.** Tool time hideable by safe speculation is a small
   share of agent time, and exact arguments are hard to predict. On the live
   workbench, the learned predictor got no hits and its overhead made runs
-  slightly slower; only an oracle predictor helps. Lookahead reports the
+  slightly slower; only an oracle predictor gets hits. Lookahead reports the
   Amdahl ceiling next to every speedup.
 - **Timing is approximate or modelled.** Claude Code logs mix permission
   waits into tool time; public datasets have no timing, so the simulator

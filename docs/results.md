@@ -35,7 +35,7 @@ cache breaks cost about $25.47 at list prices.
 Calibration brings MIX's expected calibration error from 0.065 to
 0.014. A local gemma3:1b drafter reached 0.234 top-1 on
 500 sampled points where MIX reached 0.574, at a median 595 ms
-per prediction against MIX's p99 of 1.00 ms.
+per prediction against MIX's p99 of 0.99 ms.
 
 ## E3 and E4: speedup in simulation
 
@@ -43,7 +43,7 @@ per prediction against MIX's p99 of 1.00 ms.
 engine: aggregate speedup 1.0054x against a ceiling of 1.0139x
 (39.2% of the possible gain), 1.21 CPU-seconds
 wasted per second saved, 0 stale results. An oracle predictor reaches
-1.0079x; a fixed 0.5 threshold reaches 1.0005x
+1.0116x; a fixed 0.5 threshold reaches 1.0005x
 (4.0% of the ceiling, against the EV gate's 34.5%).
 
 ## E5 and E9: live benchmark

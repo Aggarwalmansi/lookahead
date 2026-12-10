@@ -1,9 +1,9 @@
 {
   "provenance": {
     "script": "scripts/effects_coverage.py",
-    "git_commit": "3ad73b1",
-    "generated_at": "2026-11-29T12:31:02+00:00",
-    "python": "3.11.15"
+    "git_commit": "1bdec91",
+    "generated_at": "2026-12-10T21:10:55+00:00",
+    "python": "3.13.14"
   },
   "sources": {
     "nebius_swe_agent": {
@@ -336,8 +336,8 @@
   },
   "classify_shell_latency": {
     "n": 1016960,
-    "p50_us": 15.29,
-    "p99_us": 54.5,
-    "max_us": 660.67
+    "p50_us": 19.92,
+    "p99_us": 77.08,
+    "max_us": 34417.25
   }
 }

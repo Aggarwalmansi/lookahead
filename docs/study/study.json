@@ -88,21 +88,21 @@
    },
    {
     "bits": 1.5603280565498823,
-    "bits_miller_madow": 1.6450878720170647,
+    "bits_miller_madow": 1.6450878720170645,
     "contexts": 88,
     "events": 1217,
     "k": 2
    },
    {
     "bits": 1.2538639126896667,
-    "bits_miller_madow": 1.3558127816432008,
+    "bits_miller_madow": 1.3558127816432006,
     "contexts": 230,
     "events": 1217,
     "k": 3
    },
    {
     "bits": 0.928384686408078,
-    "bits_miller_madow": 1.0226281175918683,
+    "bits_miller_madow": 1.0226281175918681,
     "contexts": 400,
     "events": 1217,
     "k": 4
@@ -139,7 +139,7 @@
    },
    {
     "bits": 2.037420864858985,
-    "bits_miller_madow": 2.060222088249238,
+    "bits_miller_madow": 2.0602220882492364,
     "contexts": 12194,
     "events": 1196297,
     "k": 4
@@ -176,7 +176,7 @@
    },
    {
     "bits": 1.8494337758180501,
-    "bits_miller_madow": 1.8845583986499448,
+    "bits_miller_madow": 1.884558398649946,
     "contexts": 3719,
     "events": 173536,
     "k": 4
@@ -243,14 +243,14 @@
    },
    {
     "bits": 2.1523316746502785,
-    "bits_miller_madow": 2.1760312994516524,
+    "bits_miller_madow": 2.176031299451653,
     "contexts": 1484,
     "events": 183840,
     "k": 3
    },
    {
     "bits": 1.992811640089539,
-    "bits_miller_madow": 2.05136226944154,
+    "bits_miller_madow": 2.051362269441544,
     "contexts": 7206,
     "events": 183840,
     "k": 4
@@ -287,7 +287,7 @@
    },
    {
     "bits": 2.1290796908087244,
-    "bits_miller_madow": 2.1777991704068196,
+    "bits_miller_madow": 2.1777991704068174,
     "contexts": 7100,
     "events": 289771,
     "k": 4
@@ -324,7 +324,7 @@
    },
    {
     "bits": 1.9936750355578763,
-    "bits_miller_madow": 2.0274525137910064,
+    "bits_miller_madow": 2.0274525137910038,
     "contexts": 6216,
     "events": 339836,
     "k": 4
@@ -1347,14 +1347,14 @@
   "usd_lost": 25.4681817
  },
  "provenance": {
-  "build_s": 38.83,
+  "build_s": 43.51,
   "claude_code_ltf_sha256": "396aea506ae469ba9b79a22b477cf11c8d2a4f889c9c685ce321f9fcdea86253",
-  "generated_at": "2026-11-28T22:50:21+00:00",
-  "git_commit": "81eadf6",
+  "generated_at": "2026-12-10T20:47:50+00:00",
+  "git_commit": "1bdec91",
   "machine": "Darwin 27.2.0 arm64",
-  "manifest_sha256": "e0eb8bb81871a5df6a27d46f3e3b26a0ee2b73b1e77f21baab002aec3a1806f8",
+  "manifest_sha256": "897f318f92ee6022d468e73437a6a8e4681f4a5074832a898d0ddddb23c35f47",
   "pricing_version": "2026-11-29+d83e5fc1",
-  "python": "3.11.15",
+  "python": "3.13.14",
   "results_file": "data/results/study.json"
  },
  "t1": [

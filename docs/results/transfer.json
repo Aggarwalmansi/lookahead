@@ -1,17 +1,17 @@
 {
  "provenance": {
-  "generated_at": "2026-11-29T09:15:29+00:00",
-  "git_commit": "5440366",
+  "generated_at": "2026-12-10T21:09:29+00:00",
+  "git_commit": "1bdec91",
   "seed": 0,
   "max_sessions": 400,
   "resamples": 1000,
-  "total_s": 485.0
+  "total_s": 462.5
  },
  "rows": [
   "nebius SWE-agent",
   "Open-SWE SWE-agent",
   "Open-SWE OpenHands",
-  "pooled bundle 8bb8d21b9143b076"
+  "pooled bundle 4eafa1d061199a80"
  ],
  "cols": [
   "nebius SWE-agent",

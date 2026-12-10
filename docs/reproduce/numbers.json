@@ -1,18 +1,27 @@
 {
  "meta": {
-  "generated_at": "2026-12-10T21:52:27+00:00",
-  "git_commit": "6c9b695",
+  "generated_at": "2026-12-10T21:54:22+00:00",
+  "git_commit": "c0c61a7",
   "registry_sha256": "9196bc96f047e1523738d42b0cdede164312208b131381a7bf71976a20482541",
   "run": {
-   "git_commit": null,
-   "machine": null,
-   "status": null,
-   "seconds": null,
-   "own_ltf": null
+   "git_commit": "c0c61a7ce276585ec0f33b23454e24686959be52",
+   "machine": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "cpu_count": 8,
+    "python": "3.13.14"
+   },
+   "status": "passed",
+   "seconds": 0.3,
+   "own_ltf": {
+    "sha256": "396aea506ae469ba9b79a22b477cf11c8d2a4f889c9c685ce321f9fcdea86253",
+    "committed_sha256": "396aea506ae469ba9b79a22b477cf11c8d2a4f889c9c685ce321f9fcdea86253",
+    "matches": true
+   }
   },
   "sources": {
    "data/results/bench/b1.json": {
-    "read_from": "live",
+    "read_from": "snapshot",
     "sha256": "8398276ca9e068e87ae25c5ce736b3d228dd5f71e1f0580e79fb16aa4673d9a3"
    },
    "data/results/bench/security.json": {
@@ -21,51 +30,51 @@
    },
    "data/results/day3_ingest.json": {
     "read_from": "live",
-    "sha256": "5b87acd6085a3515bc6cb8dffd870307ab5d31c7dc2bae2f812a4652bd4651fb"
+    "sha256": "eb2247a59d96605cc7c9e96e4f0879ca622cdaddc92e2183206345af7efd1837"
    },
    "data/results/day4_first_run.json": {
-    "read_from": "live",
+    "read_from": "snapshot",
     "sha256": "b7d4a95f7b9da3c73b29eb1864379fc1e9232cdbbfed9654100638c6457fe6fc"
    },
    "data/results/effects.json": {
     "read_from": "live",
-    "sha256": "bcd2af0403cf249e90d668c1266be99e719061f1df4908b111cb8cb220582dd0"
+    "sha256": "433b7294247b8c2caba08744a7be3428870184f06bd94737a91f111cabb21b46"
    },
    "data/results/engine_overhead.json": {
-    "read_from": "live",
+    "read_from": "snapshot",
     "sha256": "102af7209a940635cdb67943f2c5c0b72abacb6ae952034f07c9da819220ac63"
    },
    "data/results/gateway_overhead.json": {
-    "read_from": "live",
+    "read_from": "snapshot",
     "sha256": "f6a2df7c6fe1a9079221c8a463e3dcfa2b1c03da99a82a631c22875d3e168966"
    },
    "data/results/llm_drafter.json": {
-    "read_from": "live",
+    "read_from": "snapshot",
     "sha256": "cc687cbd03e993f2f26a1ef90c9683239e0eef28b92740a1bb647d772b8f78e4"
    },
    "data/results/predict.json": {
     "read_from": "live",
-    "sha256": "280d8356afe0052ff327ad2d3d4e62ef92ae57265de46a9274b7c4dbf682943e"
+    "sha256": "8aa3b701004e75b0347de341cfa386a3c6a16cd7e5bd00850c7478ee4c1cebb2"
    },
    "data/results/shadow_replay.json": {
-    "read_from": "live",
+    "read_from": "snapshot",
     "sha256": "9bdfe7e70fa8ed775140faa8790cbd519bba50399bd81f811d77b53b52e60c81"
    },
    "data/results/sim/summary.json": {
     "read_from": "live",
-    "sha256": "25836c903b68c5490f30e44c04496bdf3116ce70a501392b7df0f7a4b80c9cc8"
+    "sha256": "222967527d3fc3d2ea2f5825de134503a1980f86a39634a9b4036f24da31a5c9"
    },
    "data/results/sim/validation.json": {
-    "read_from": "live",
+    "read_from": "snapshot",
     "sha256": "b0230ff10fc165cb8c55370903e54efa0b04af2441eee65888566756ae8bc9d3"
    },
    "data/results/study.json": {
     "read_from": "live",
-    "sha256": "b5649bbe30f59db166853236ea11aa377f50758cf41730ddc757899abfb7ab92"
+    "sha256": "12f34c6b97ce1f04451ed3944465a50309bc33e2ad13fd97b9b86b8d16af5c8d"
    },
    "data/results/transfer.json": {
     "read_from": "live",
-    "sha256": "e7ea70ec937bf647e26982c89e2338e228d68e07351b4d68dc9ddf15ea8e1d46"
+    "sha256": "7c4df272621fe8fbf8e922e5cd681594be3a42eedb5530fc53e21c41e567ae33"
    },
    "hw/build/check.json": {
     "read_from": "live",
@@ -444,7 +453,7 @@
   },
   "pred.MIX.ece": {
    "text": "0.014",
-   "raw": 0.013938971058588788,
+   "raw": 0.013938970866158185,
    "kind": "exact",
    "source": "data/results/predict.json",
    "path": "results/all test repos/MIX/ece/value",
@@ -453,7 +462,7 @@
   },
   "pred.MIX.ece_raw": {
    "text": "0.065",
-   "raw": 0.06481513222660784,
+   "raw": 0.06481513225796627,
    "kind": "exact",
    "source": "data/results/predict.json",
    "path": "results/all test repos/MIX/ece_raw/value",
@@ -506,8 +515,8 @@
    "desc": "MIX exact-call top-1 on the owner's sessions"
   },
   "pred.MIX.p99_ms": {
-   "text": "1.00 ms",
-   "raw": 0.9951965727668728,
+   "text": "0.99 ms",
+   "raw": 0.9890905042266241,
    "kind": "timing",
    "source": "data/results/predict.json",
    "path": "latency/MIX/p99_ms",
@@ -596,8 +605,8 @@
    "desc": "sessions in the scale run"
   },
   "sim.wall_s": {
-   "text": "743 s",
-   "raw": 743.0,
+   "text": "946 s",
+   "raw": 945.9,
    "kind": "timing",
    "source": "data/results/sim/summary.json",
    "path": "scale/wall_s",
@@ -606,7 +615,7 @@
   },
   "sim.speedup": {
    "text": "1.0054x",
-   "raw": 1.0054484510046213,
+   "raw": 1.0054484510046189,
    "kind": "exact",
    "source": "data/results/sim/summary.json",
    "path": "scale/speedup_aggregate",
@@ -624,7 +633,7 @@
   },
   "sim.frac_ceiling": {
    "text": "39.2%",
-   "raw": 0.39247678820999826,
+   "raw": 0.39247678820982235,
    "kind": "exact",
    "source": "data/results/sim/summary.json",
    "path": "scale/fraction_of_ceiling",
@@ -633,7 +642,7 @@
   },
   "sim.waste_per_saved": {
    "text": "1.21",
-   "raw": 1.2146792486998383,
+   "raw": 1.2146792487003826,
    "kind": "exact",
    "source": "data/results/sim/summary.json",
    "path": "scale/wasted_per_saved_s",
@@ -650,8 +659,8 @@
    "desc": "stale results served in the scale run"
   },
   "sim.oracle_x1": {
-   "text": "1.0079x",
-   "raw": 1.007939104688946,
+   "text": "1.0116x",
+   "raw": 1.0115576826015276,
    "kind": "exact",
    "source": "data/results/sim/summary.json",
    "path": "s1/oracle@x1/speedup_aggregate",
@@ -659,8 +668,8 @@
    "desc": "oracle predictor, aggregate speedup at latency x1"
   },
   "sim.oracle_x1_frac": {
-   "text": "59.3%",
-   "raw": 0.5930462161105992,
+   "text": "86.3%",
+   "raw": 0.8633517509079623,
    "kind": "exact",
    "source": "data/results/sim/summary.json",
    "path": "s1/oracle@x1/fraction_of_ceiling",
@@ -669,7 +678,7 @@
   },
   "sim.ev_x4": {
    "text": "1.0079x",
-   "raw": 1.0078519060143216,
+   "raw": 1.0078519060143203,
    "kind": "exact",
    "source": "data/results/sim/summary.json",
    "path": "s1/ev@x4/speedup_aggregate",
@@ -705,7 +714,7 @@
   },
   "sim.ev_frac_x1": {
    "text": "34.5%",
-   "raw": 0.3447491430632997,
+   "raw": 0.3447491430632333,
    "kind": "exact",
    "source": "data/results/sim/summary.json",
    "path": "s2/ev/fraction_of_ceiling",

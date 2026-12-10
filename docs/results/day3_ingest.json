@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-11-28T18:57:57+00:00",
-  "git_commit": "98d5656d66da29c2f2c24c7361e7ab2e9e1f4650",
+  "generated_at": "2026-12-10T20:19:23+00:00",
+  "git_commit": "1bdec91d92ca00132fa3272f19cbe2660e81c88f",
   "machine": {
-    "platform": "macOS-27.2.1-arm64-arm-64bit",
-    "python": "3.11.15",
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "python": "3.13.14",
     "cpu_count": 8
   },
   "budget_s": 600.0,
@@ -21,10 +21,10 @@
       "unknown_tools": {},
       "errors": {},
       "repos": 493,
-      "elapsed_s": 83.855,
+      "elapsed_s": 137.88,
       "revision": "68195a1450865274106246d0d0296a1d6807b88e",
       "ltf": "data/ltf/nebius_swe_agent.ltf.jsonl",
-      "ltf_bytes": 600403524,
+      "ltf_bytes": 615935460,
       "under_budget": true,
       "validate_ok": true,
       "validate_errors": []
@@ -42,10 +42,10 @@
       "unknown_tools": {},
       "errors": {},
       "repos": 2963,
-      "elapsed_s": 268.106,
+      "elapsed_s": 463.419,
       "revision": "4fa4c2ae9afc6b397bc50391d43450c79993c138",
       "ltf": "data/ltf/open_swe_traces.ltf.jsonl",
-      "ltf_bytes": 1548797663,
+      "ltf_bytes": 1581838639,
       "under_budget": true,
       "validate_ok": true,
       "validate_errors": []
@@ -59,7 +59,7 @@
       "test": 0.15
     },
     "n_repos": 3353,
-    "n_sessions": 40005,
+    "n_sessions": 40007,
     "repos_per_split": {
       "train": 2347,
       "validation": 503,
@@ -67,7 +67,7 @@
     },
     "sessions_per_split": {
       "train": {
-        "claude_code_log": 4,
+        "claude_code_log": 6,
         "nebius_swe_agent": 12702,
         "open_swe_traces": 14208
       },

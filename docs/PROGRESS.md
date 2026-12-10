@@ -1191,3 +1191,121 @@ From `hw/reports/README.md`, on the same 100,000 held-out records:
 - **Area.** The dot products are a full 16×34 adder tree per cycle. A
   time-multiplexed variant (one class per cycle) would trade latency for
   area. Not explored.
+
+## Day 15 — 2026-12-11: docs site, README, paper draft, `make reproduce`, release 0.1.0
+
+### Done
+
+- **`make reproduce`** (`scripts/reproduce.py`, ADR 0029). It runs every
+  stage in order:
+  - download pinned to `docs/data/MANIFEST.json`;
+  - ingest;
+  - study;
+  - predict;
+  - transfer;
+  - effects;
+  - sim;
+  - security;
+  - hw;
+  - report.
+
+  A per-stage run record (commit, seconds, status) is written. The author's
+  sessions enter only as a frozen LTF (`OWN_LTF=`), checked by sha256
+  against the committed study.
+- **Number registry** `docs/reproduce/numbers.yaml`: 103 named numbers,
+  evaluated by `lookahead.reproduce`.
+  - Kinds: `exact`, `timing`, or `snapshot` with a stated reason.
+  - `scripts/reproduce_report.py` writes `REPRODUCE_REPORT.md` and
+    `numbers.json`. It records explained differences from the committed
+    numbers and publishes the results files it read to `docs/results/`.
+- **Templated pages.** `scripts/render_docs.py` renders the README, the
+  site's landing and results pages, and the paper from `docs/templates/`.
+- **Tests.**
+  - `tests/unit/test_traceability.py` checks four things:
+    - no hand-typed measured number in any template or hand-written site
+      page;
+    - only known registry keys;
+    - the rendered pages are current;
+    - every number re-derives from the committed snapshot, with matching
+      sha256s.
+  - `tests/unit/test_reproduce.py` covers the registry.
+- **Docs site.** mkdocs-material (`mkdocs.yml`; `docs.yml` builds it in
+  strict mode and deploys it to GitHub Pages). Pages:
+  - quickstart, concepts, safety model and trace format;
+  - results (E1 to E10), the paper draft and reproduce;
+  - related work and FAQ;
+  - every generated report.
+- **Paper draft** `docs/paper/paper.md`, following PRD 17.2 (sections 1 to
+  9, threats to validity, and appendices), with every number a registry
+  placeholder.
+- **README.** Rewritten, with:
+  - install and three commands;
+  - a results table from the registry;
+  - honest limitations;
+  - an animated demo (`docs/assets/demo.svg`, `scripts/make_demo.py`) of
+    real `lookahead profile` output on the fixtures and `lookahead top` on
+    the day-10 real shadow session.
+- **Related work** `docs/related_work.md`. Every PRD citation was checked
+  against its arXiv abstract; three PRD figures were wrong
+  (CORRECTIONS 61).
+- **Bug fixes found while running `make reproduce`:**
+  - a stage was recorded `ok` before it finished;
+  - re-running a subset of stages crashed.
+- Version `0.1.0`.
+
+### Acceptance criteria
+
+| Criterion | Result | Evidence |
+| --- | --- | --- |
+| Clean-checkout reproduce passes | PASS. A fresh `git clone` (empty `data/`, own venv, Python 3.13.14) ran every stage with status ok: download 351.5 s, ingest 1,668.8 s, study 44.6 s, predict 830.1 s, transfer 464.4 s, effects 84.6 s, sim 2,300.7 s, security 33.5 s, hw 126.3 s, report. Of 76 `exact` numbers, 74 equal the previously documented values; the other 2 differ for a known, documented reason (below). The security suite again found naive 5/5, policy 0, and the hw check was bit-exact on 100,000. | `docs/reproduce/REPRODUCE_REPORT.md` (stage table with each stage's commit) |
+| Release published | See the release note below. | `.github/workflows/release.yml` |
+| Every number in docs traceable to a results file | PASS. The README, `docs/index.md`, `docs/results.md` and the paper show only registry numbers; 103 numbers re-derive from the 17 committed results files in `docs/results/`; the 6 hand-written site pages have no measured numbers. Generated reports (study, P1, P2, sim, B1, …) are written by their scripts from the same results files. | `tests/unit/test_traceability.py`; `make check`: 939 passed, coverage 91.31% |
+
+### Numbers measured
+
+**Reproduce run** (this machine, nice 10, 3 sim workers, 3 LightGBM
+threads): 5,904.6 s over all stages.
+
+**Changed documented values:** the simulated oracle at tool latency x1
+went from 1.0079x (59.3% of the ceiling) to 1.0116x (86.3%).
+- The Day-11 sweeps predate the day-13 off-by-one fix to the simulated
+  oracle (CORRECTIONS 58), so this is the first run with the fixed oracle.
+- All oracle rows in `docs/sim/sim.md` changed accordingly.
+- The EV-gate and threshold rows are unchanged.
+- This closes the day-13 open issue "rerun the Day-11 sweeps after the
+  oracle fix".
+
+### Deviations
+
+- **The README demo is an animated SVG, not a GIF.** It is real terminal
+  output rendered by rich: text, small and sharp, with no image or video
+  toolchain.
+- **The reproduce acceptance run was a fresh clone on the author's Mac,
+  not a CI runner.** It needs the frozen own-session LTF, which is personal
+  and not in git. A public-only run (`make reproduce` without `OWN_LTF`)
+  works anywhere, but its own-session and split-dependent numbers differ,
+  as `docs/reproduce.md` says.
+- **What `make reproduce` does not recompute.** The live benchmark (B1),
+  simulator validation (E9), LLM drafter, shadow replay and overhead
+  benchmarks come from the committed snapshot. They are labelled `snapshot`
+  with reasons.
+- **Thread count changes low-order digits.** With 3 instead of 8 LightGBM
+  threads, the saved trees differ in low-order digits, so the bundle hash
+  changed from `8bb8d21b9143b076` to `4eafa1d061199a80`. Every registered
+  metric matched at display precision. One ablation row in P1
+  ("M2 -output features", not used in the docs) moved in the third
+  decimal.
+- **PRD 14.1 command names.** PRD 14.1 lists `lookahead predict/sim/bench/
+  study` subcommands. Those stages are `make` targets and scripts instead,
+  and the docs describe them that way.
+
+### Open issues
+
+- The learned predictor gets no hits on the workbench; exact-argument
+  prediction is the limit.
+- Per-call engine overhead is not modelled by the simulator.
+- Grow the recorded workbench sample. Commit the recordings so E5 can be
+  replayed from a clean checkout.
+- HW: gate-level simulation and an area-optimized variant.
+- Material for MkDocs announces end of life in 2027. Its successor
+  (Zensical) reads the same `mkdocs.yml`.

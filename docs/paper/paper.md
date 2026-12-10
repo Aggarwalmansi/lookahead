@@ -219,7 +219,7 @@ SWE-agent and 0.293 on OpenHands. A local gemma3:1b
 drafter, the LLM baseline, reaches 0.234 top-1 on
 500 sampled points where MIX reaches 0.574, at a
 median latency of 595 ms against MIX's p99 of
-1.00 ms.
+0.99 ms.
 
 **Simulation (E3, E4).** The simulator replays dataset sessions through the
 production engine with tool and model latencies drawn from models fitted on
@@ -227,8 +227,8 @@ the author's sessions. Over 10,000 sessions with the EV gate and
 MIX, the aggregate speedup is 1.0054x against a ceiling of
 1.0139x: 39.2% of the possible gain, at
 1.21 CPU-seconds wasted per second saved, with
-0 stale results. An oracle predictor reaches 1.0079x
-(59.3% of the ceiling), so prediction, not the engine, is
+0 stale results. An oracle predictor reaches 1.0116x
+(86.3% of the ceiling), so prediction, not the engine, is
 the main limit. With tool latencies four times longer the EV gate reaches
 1.0079x against 1.0203x. A fixed 0.5 threshold captures
 4.0% of the ceiling against the EV gate's
