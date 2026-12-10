@@ -16,6 +16,7 @@ evaluation) and ADR 0017 (calibration, M3, M4, MIX, LLM baseline).
 | `gbdt` | `NameGBDT` (M2; `predict_one(row, temperature)`, `raw_batch`), `ArgRanker` (LightGBM lambdarank) |
 | `gru` | `GRU` (M3: `step`, `logits`, `forward`/`backward`), `fit`, `make_batches` |
 | `perceptron` | `Perceptron` (M4: `fit`, `train_step`, `dist`), `inputs(codes, agent)` |
+| `hw_perceptron` | M4-HW, the bit-exact golden model of `hw/rtl/predictor.v` (PRD 15; ADR 0011): `GROUP_OF` (22 classes -> 16 groups), `history_bits`, `Weights` (`scores`, `apply`, `to_hex`/`from_hex`), `decide`, `run(records, weights, lag=2)`, `session_records`, `record_hex`/`parse_record`/`output_hex` |
 | `mix` | `hedge_step`, `HedgeState`, `replay_loss`, `tune` |
 | `calibrate` | `fit_temperature`, `Isotonic` (PAV), `Calibrator` (per agent and rank: `apply`, `to_json`) |
 | `drafter` | `prompt(history, agent)`, `parse(reply)` (LLM baseline; no HTTP here) |

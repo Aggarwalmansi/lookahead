@@ -6,6 +6,22 @@ All notable changes to this project. Format follows
 
 ## [Unreleased]
 
+### Added — day 14 (2026-12-10)
+
+- **Verilog perceptron tool predictor** `hw/` (E10; PRD 15; ADR 0011).
+  - `rtl/predictor.v`: 16 tool groups, a 33-bit global history and 8-bit
+    saturating weights, in a 3-stage pipeline with online training.
+  - `tb/tb_predictor.v` and the `Makefile` targets `sim`, `check`,
+    `synth`, `wave` and `trace`.
+- **Golden model** `lookahead.predict.hw_perceptron`, bit-exact including
+  the pipeline's delayed update, with `hw/golden.py`.
+- **Committed held-out trace.** `hw/data` holds a 100,000-record trace
+  (test split) and pretrained initial weights, with sha256s.
+- **E10 report.** `scripts/hw_report.py` writes `hw/reports/README.md`
+  from the check, simulation, Yosys `stat` and trace metadata.
+- **CI.** A `hw` job (Icarus Verilog, `make -C hw check`), and the same
+  check nightly.
+
 ### Added — day 13 (2026-12-09)
 
 - **E5 benchmark statistics** `bench.stats` (PRD 13.5):

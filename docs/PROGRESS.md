@@ -1111,3 +1111,83 @@ every configuration.
   (`make sim`). That run is heavy, so it was not done overnight.
 - **Grow the sample.** Record more tasks as free budgets allow
   (`scripts/record_queue.py`), with the same order and protocol.
+
+## Day 14 — 2026-12-10: Verilog predictor, golden model, testbench, Yosys report (E10)
+
+### Done
+
+- **Golden model** `lookahead.predict.hw_perceptron` (ADR 0011):
+  - 22 classes fold into 16 groups;
+  - a 33-bit history (eight 4-bit groups and a failure bit);
+  - 8-bit saturating weights;
+  - θ = 77;
+  - the 3-stage pipeline's delayed update modelled exactly (`lag=2`).
+- **RTL** `hw/rtl/predictor.v`, with the PRD 15.2 port list, and the
+  testbench `hw/tb/tb_predictor.v`. The weights are loaded with
+  `$readmemh`, and the final weights are dumped for the check.
+- **Data and tooling.**
+  - `hw/golden.py trace` pretrains on 300,090 train-split records and
+    writes the first 100,000 records of seeded-order test-split
+    sessions. The trace is committed with sha256s, so CI needs no
+    datasets.
+  - `expect` and `check` compare every output and the final weights.
+- **Makefile and CI.** `hw/Makefile` has the targets `sim`, `check`,
+  `synth`, `wave` and `trace`. CI gains the `hw` job (Ubuntu, apt
+  `iverilog`), and nightly runs the same check.
+- **E10 report** `hw/reports/README.md` (`scripts/hw_report.py`), with
+  the Yosys `stat.txt` and `stat.json` next to it.
+- **Tests.**
+  - 9 golden-model unit tests: an independent reference, a hand-built
+    pipeline lag, saturation, tie-breaking and hex round trips.
+  - 3 RTL integration tests: bit-exact from zero and from near-saturated
+    random weights, and the checker failing on one flipped bit.
+
+### Acceptance criteria
+
+| Criterion | Result | Evidence |
+| --- | --- | --- |
+| Bit-exact on 100,000 predictions | PASS. 100,000 RTL outputs (prediction and 12-bit margin), 0 mismatches; all 544 final weight bytes equal. | `make -C hw check` (`hw/build/check.json`), `hw/reports/README.md` |
+| CI job green | See the commit's CI run (the `hw` job). | `.github/workflows/ci.yml` |
+
+### Numbers measured
+
+From `hw/reports/README.md`, on the same 100,000 held-out records:
+
+| Predictor | Group accuracy |
+| --- | --- |
+| M4-HW, pipelined (as the RTL) | 0.4287 |
+| M4-HW, immediate update | 0.4373 |
+| Python M4, folded to 16 groups | 0.5067 |
+| Majority group | 0.3114 |
+
+**Hardware** (Yosys generic `synth`):
+- 87,773 cells and 4,703 flip-flops, 4,352 of them weight bits;
+- latency 3 cycles, one prediction per cycle.
+
+**State:**
+
+| Model | State |
+| --- | --- |
+| M4-HW | 544 bytes |
+| Python M4 | 90,134 bytes |
+| M1 | 64,867 n-gram counts, about 501 KB packed |
+
+### Deviations
+
+- **"Same algorithm, same grouping as the Python M4" (PRD 15) is wrong
+  as built** (CORRECTIONS 60). M4-HW implements PRD 15.1 as written, and
+  its accuracy is reported, not claimed equal.
+- **The history register is outside the module.** The PRD port list
+  passes `hist_in`, so the testbench or golden model builds it per
+  session; it is all zeros at session start.
+- **Synthesis report.** It is generic-gate Yosys (`synth`), with no
+  technology library, so there is no Fmax or area in µm². The 2.8 MB
+  synthesis log is not committed; `stat.txt` and `stat.json` are.
+
+### Open issues
+
+- **Gate-level check.** Simulating the Yosys netlist against the golden
+  model is not done; the check runs on RTL.
+- **Area.** The dot products are a full 16×34 adder tree per cycle. A
+  time-multiplexed variant (one class per cycle) would trade latency for
+  area. Not explored.

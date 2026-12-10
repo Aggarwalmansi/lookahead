@@ -36,3 +36,18 @@ jobs:
         env:
           HYPOTHESIS_PROFILE: ci
         run: uv run pytest -q -m "not perf" --cov=lookahead --cov-report=term --cov-fail-under=85
+
+  hw:
+    name: hw / Verilog predictor bit-exact (E10)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Icarus Verilog
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+      - name: Install
+        run: uv sync --locked --python 3.12
+      - name: Golden model vs RTL on the committed 100,000-record trace
+        run: make -C hw check

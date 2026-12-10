@@ -486,3 +486,16 @@ Each entry: what the PRD says, what was found, what the code does, date.
       configuration, so no wrong output was served there. Their sandbox
       speculation of test commands may still have failed and been wasted;
       the day-13 rerun supersedes them for B1.
+60. **PRD 15 says the Verilog predictor is "the same algorithm" as the
+    Python M4, with "the same grouping". It is not, as built.**
+    - The Python M4 (day 7, ADR 0016) predicts 22 classes. It hashes
+      positional, pair, triple and agent features into a 4,096-row table.
+    - PRD 15.1's hardware design has 16 groups, a raw 33-bit history and
+      one weight per bit.
+    - Day 14 builds PRD 15.1 as specified (M4-HW,
+      `lookahead.predict.hw_perceptron`, ADR 0011). The 22 classes fold
+      into 16 groups (`GROUP_OF`).
+    - Bit-exactness is checked against M4-HW's golden model.
+    - Accuracy is reported for both on the same held-out records
+      (`hw/reports/README.md`), not claimed equal: 0.4287 for M4-HW,
+      pipelined, and 0.5067 for Python M4 folded to the 16 groups.

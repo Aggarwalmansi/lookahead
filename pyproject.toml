@@ -85,6 +85,7 @@ extend-immutable-calls = ["typer.Option", "typer.Argument"]
 
 [tool.ruff.lint.per-file-ignores]
 "scripts/*" = ["T20"]
+"hw/*" = ["T20"]  # golden.py is a command-line script
 "tests/*" = ["T20"]
 # Unicode lookalikes are the point of these tests.
 "tests/property/test_shell_fuzz.py" = ["T20", "RUF001"]

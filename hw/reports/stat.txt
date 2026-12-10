@@ -1,0 +1,30 @@
+
+3. Printing statistics.
+
+=== predictor ===
+
+        +----------Local Count, excluding submodules.
+        | 
+    75111 wires
+   112100 wire bits
+       46 public wires
+     5186 public wire bits
+        9 ports
+       58 port bits
+    87773 cells
+    10051   $_ANDNOT_
+    14267   $_AND_
+      336   $_DFF_P_
+     1458   $_MUX_
+    18374   $_NAND_
+     2371   $_NOR_
+      844   $_NOT_
+     1459   $_ORNOT_
+     8198   $_OR_
+      544   $_SDFFCE_PN0P_
+     3808   $_SDFFCE_PN1P_
+       12   $_SDFF_PN1_
+        3   $_SDFF_PP0_
+    14582   $_XNOR_
+    11466   $_XOR_
+
