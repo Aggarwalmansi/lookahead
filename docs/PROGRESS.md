@@ -1295,6 +1295,15 @@ went from 1.0079x (59.3% of the ceiling) to 1.0116x (86.3%).
   metric matched at display precision. One ablation row in P1
   ("M2 -output features", not used in the docs) moved in the third
   decimal.
+- **The first release run failed after TestPyPI.** The runner's shared
+  pipx home was not writable, so `verify-testpypi` failed and nothing
+  reached PyPI. The workflow now uses a private `PIPX_HOME` and
+  `skip-existing` on TestPyPI, and the tag was moved to that commit.
+  - The TestPyPI files are therefore from the first tag commit. That commit
+    has the same package source; only the workflow file differs.
+- **CI caught an uncommitted snapshot file.** The root `.gitignore`'s
+  `build/` rule had silently excluded `docs/results/hw/build/check.json`.
+  It is now un-ignored and committed.
 - **PRD 14.1 command names.** PRD 14.1 lists `lookahead predict/sim/bench/
   study` subcommands. Those stages are `make` targets and scripts instead,
   and the docs describe them that way.
