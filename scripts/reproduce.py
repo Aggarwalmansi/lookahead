@@ -146,7 +146,10 @@ def plan(args: argparse.Namespace) -> list[Stage]:
         hw.skip = "iverilog/vvp not installed"
     stages["hw"] = hw
 
-    stages["report"] = Stage("report", [[PY, "scripts/reproduce_report.py", "--run", "{run}"]])
+    report = [PY, "scripts/reproduce_report.py", "--run", "{run}"]
+    for x in args.explain:
+        report += ["--explain", x]
+    stages["report"] = Stage("report", [report])
     wanted = args.stages.split(",") if args.stages else STAGES
     unknown = [s for s in wanted if s not in STAGES]
     if unknown:
@@ -177,6 +180,13 @@ def main() -> int:
     ap.add_argument("--workers", type=int, default=0, help="sim workers (0: all CPUs)")
     ap.add_argument("--stages", default="", help=f"comma list, default all: {','.join(STAGES)}")
     ap.add_argument("--dry-run", action="store_true", help="print the plan and exit")
+    ap.add_argument(
+        "--explain",
+        action="append",
+        default=[],
+        metavar="KEY=REASON",
+        help="passed to the report: why an exact number differs from the committed one",
+    )
     args = ap.parse_args()
     os.chdir(ROOT)
     data: Path = args.data_dir

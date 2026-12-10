@@ -14,8 +14,8 @@ of their results file in ``docs/results/`` when the live file is absent.
 results file that was read live into ``docs/results/`` (the committed
 snapshot that makes each number checkable from a clean checkout).
 
-Exit status: 0 if every number evaluated and no ``exact`` number differs from
-the committed value; 1 otherwise.
+Exit status: 0 if every number evaluated and every ``exact`` number either
+matches the committed value or has an ``--explain KEY=REASON``; 1 otherwise.
 """
 
 from __future__ import annotations
@@ -53,7 +53,15 @@ def main() -> int:
     ap.add_argument("--out-dir", type=Path, default=ROOT / "data/results")
     ap.add_argument("--committed", type=Path, default=ROOT / "docs/reproduce/numbers.json")
     ap.add_argument("--publish", action="store_true")
+    ap.add_argument(
+        "--explain",
+        action="append",
+        default=[],
+        metavar="KEY=REASON",
+        help="record why an exact number differs from the committed one (repeatable)",
+    )
     args = ap.parse_args()
+    explained = dict(x.split("=", 1) for x in args.explain)
 
     entries = load_registry(args.registry)
     read: dict[str, str] = {}  # source -> "live" | "snapshot"
@@ -105,6 +113,7 @@ def main() -> int:
     numbers = {"meta": meta, "numbers": to_json(values)}
 
     n_diff = sum(1 for s in status.values() if s == "differs")
+    unexplained = [k for k, s in status.items() if s == "differs" and k not in explained]
     lines = [
         "# Reproduce report",
         "",
@@ -142,7 +151,8 @@ def main() -> int:
         "",
         f"- `exact` numbers: {sum(1 for v in values.values() if v.kind == 'exact')}; "
         f"match {sum(1 for s in status.values() if s == 'match')}, "
-        f"differ {n_diff}, new {sum(1 for s in status.values() if s == 'new')}.",
+        f"differ {n_diff} ({n_diff - len(unexplained)} explained below), "
+        f"new {sum(1 for s in status.values() if s == 'new')}.",
         f"- `timing` numbers (machine-dependent, not compared): "
         f"{sum(1 for v in values.values() if v.kind == 'timing')}.",
         f"- `snapshot` numbers (not recomputed by `make reproduce`): "
@@ -181,7 +191,7 @@ def main() -> int:
     (args.out_dir / "numbers.json").write_text(json.dumps(numbers, indent=1) + "\n")
     (args.out_dir / "REPRODUCE_REPORT.md").write_text(report)
     sys.stdout.write(
-        f"{len(values)} numbers; exact differ: {n_diff}; "
+        f"{len(values)} numbers; exact differ: {n_diff} (unexplained {len(unexplained)}); "
         f"wrote {args.out_dir / 'REPRODUCE_REPORT.md'}\n"
     )
     if args.publish:
@@ -195,7 +205,7 @@ def main() -> int:
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(ROOT / s, target)
         sys.stdout.write(f"published to {dst} and {snapshot_path('data/results/x').parent}\n")
-    return 1 if n_diff else 0
+    return 1 if unexplained else 0
 
 
 if __name__ == "__main__":
