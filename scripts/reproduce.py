@@ -212,7 +212,7 @@ def main() -> int:
     }
     if run_path.is_file():  # keep earlier stage records when re-running a subset
         old = json.loads(run_path.read_text())
-        keep = {s["name"] for s in stages}
+        keep = {s.name for s in stages}
         run["stages"] = [s for s in old.get("stages", []) if s["name"] not in keep]
         run["own_ltf"] = old.get("own_ltf")
 
