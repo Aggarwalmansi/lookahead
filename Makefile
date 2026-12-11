@@ -1,4 +1,4 @@
-.PHONY: install lint format typecheck test test-ci check schema clean data study predict llm-baseline effects fuzz engine shadow gateway sim reproduce
+.PHONY: install lint format typecheck test test-ci check schema clean data study predict llm-baseline effects fuzz engine shadow gateway sim reproduce demo
 
 install:
 	uv sync
@@ -60,6 +60,10 @@ sim:  # needs `make data` and `make predict`; 10,000-session scale run + sweeps 
 
 reproduce:  # clean checkout -> every number in docs and paper (~1.5 h, ~700 MB download)
 	uv run python scripts/reproduce.py $(if $(OWN_LTF),--own-ltf $(OWN_LTF)) $(if $(WORKERS),--workers $(WORKERS))
+
+
+demo:  # needs VHS, ffmpeg, Piper + voice (demo/README.md); -> demo/lookahead_demo.mp4 + 60 s cut
+	nice -n 10 uv run --with pillow python demo/build.py
 
 clean:
 	rm -rf .pytest_cache .mypy_cache .ruff_cache .coverage htmlcov dist build

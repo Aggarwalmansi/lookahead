@@ -53,3 +53,6 @@ hw/**/out.hex
 
 # Private notes (interview prep, full self-review): never committed
 /docs/private/
+
+# Demo video build intermediates
+/demo/build/
