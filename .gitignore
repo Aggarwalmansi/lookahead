@@ -50,3 +50,6 @@ hw/**/out.hex
 
 # Results snapshot (docs/results mirrors file paths, including hw/build)
 !/docs/results/hw/build/
+
+# Private notes (interview prep, full self-review): never committed
+/docs/private/
