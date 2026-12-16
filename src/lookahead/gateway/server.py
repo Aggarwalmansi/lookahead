@@ -8,8 +8,22 @@ To the agent it is one stdio MCP server, ``lookahead``. It offers:
 * every tool of every wrapped upstream, as ``<server>__<tool>``, with
   descriptions, input schemas and annotations passed through unchanged.
 
-When an upstream sends ``notifications/tools/list_changed``, it is
-forwarded. Resources and prompts are not proxied in v0.1.
+Protocol (ADR 0032): one process serves both eras on stdio. A client that
+opens with ``initialize`` gets the 2025-11-25 handshake protocol; a client
+that sends per-request ``_meta`` gets 2026-07-28, statelessly, with
+``server/discover``, ``resultType`` and ``ttlMs``/``cacheScope`` on list
+results. An unknown version gets ``UnsupportedProtocolVersionError``
+(-32022). The SDK runner decides the era from the first request.
+
+When an upstream's tool list changes, the change is forwarded:
+``notifications/tools/list_changed`` to a handshake-era client, an event on
+its ``subscriptions/listen`` stream to a 2026-07-28 client. Resources and
+prompts are not proxied.
+
+An upstream's ``input_required`` result (2026-07-28 multi round-trip) is
+relayed to a 2026-07-28 client, and its retry goes straight to the upstream,
+bypassing the engine. A handshake-era client cannot answer one, so it gets a
+tool error instead.
 
 Every ``tools/call`` goes through the engine (``engine.aio.Runner``), so
 calls can be hits, partial hits or misses. Upstream errors are returned
@@ -37,9 +51,13 @@ from typing import Any
 
 import anyio
 from mcp import types
+from mcp.server.caching import CacheHint
+from mcp.server.context import ServerRequestContext
 from mcp.server.lowlevel import NotificationOptions, Server
 from mcp.server.session import ServerSession
 from mcp.server.stdio import stdio_server
+from mcp.server.subscriptions import InMemorySubscriptionBus, ListenHandler, ToolsListChanged
+from mcp_types.version import MODERN_PROTOCOL_VERSIONS
 
 from lookahead import __version__
 from lookahead.clock import MonotonicClock
@@ -66,19 +84,27 @@ from lookahead.engine.types import (
 )
 from lookahead.gateway.config import UpstreamSpec, home, load_project
 from lookahead.gateway.session_log import SessionLog
-from lookahead.gateway.upstream import UpstreamPool, call_result
+from lookahead.gateway.upstream import (
+    Continuation,
+    UpstreamPool,
+    UpstreamResult,
+    call_result,
+)
 from lookahead.ltf.schema import Effect
 
 MAX_TOOL_NAME = 128 - len("mcp__lookahead__")
 SNAPSHOT_EVERY_S = 0.5  # metrics file for `lookahead top`
+#: ``tools/list`` freshness (2026-07-28): the list can change whenever an
+#: upstream's does, so a client should refetch rather than cache it.
+TOOLS_LIST_HINT = CacheHint(ttl_ms=0, scope="private")
 
-_RO = types.ToolAnnotations(readOnlyHint=True, openWorldHint=False)
+_RO = types.ToolAnnotations(read_only_hint=True, open_world_hint=False)
 BUILTIN_TOOLS: list[types.Tool] = [
     types.Tool(
         name="read_file",
         description="Read a text file in the repository (optionally a line range). "
         "Results may be served from Lookahead's verified speculation cache.",
-        inputSchema={
+        input_schema={
             "type": "object",
             "properties": {
                 "path": {"type": "string"},
@@ -92,14 +118,14 @@ BUILTIN_TOOLS: list[types.Tool] = [
     types.Tool(
         name="list_dir",
         description="List a directory of the repository (directories end with /).",
-        inputSchema={"type": "object", "properties": {"path": {"type": "string"}}},
+        input_schema={"type": "object", "properties": {"path": {"type": "string"}}},
         annotations=_RO,
     ),
     types.Tool(
         name="search_text",
         description="Search the repository for a regular expression (ripgrep if installed); "
         "prints path:line:text, sorted by path.",
-        inputSchema={
+        input_schema={
             "type": "object",
             "properties": {"pattern": {"type": "string"}, "path": {"type": "string"}},
             "required": ["pattern"],
@@ -109,19 +135,19 @@ BUILTIN_TOOLS: list[types.Tool] = [
     types.Tool(
         name="git_status",
         description="git status --porcelain=v1 -b of the repository.",
-        inputSchema={"type": "object", "properties": {}},
+        input_schema={"type": "object", "properties": {}},
         annotations=_RO,
     ),
     types.Tool(
         name="git_diff",
         description="git diff of the working tree (or the index with staged=true).",
-        inputSchema={"type": "object", "properties": {"staged": {"type": "boolean"}}},
+        input_schema={"type": "object", "properties": {"staged": {"type": "boolean"}}},
         annotations=_RO,
     ),
     types.Tool(
         name="git_log",
         description="git log --oneline of the current branch.",
-        inputSchema={
+        input_schema={
             "type": "object",
             "properties": {"max_count": {"type": "integer", "minimum": 1}},
         },
@@ -131,9 +157,12 @@ BUILTIN_TOOLS: list[types.Tool] = [
         name="run_tests",
         description="Run the project's configured test command (or `command`) and return its "
         "output. May be served from a verified speculative run on an identical copy of the repo.",
-        inputSchema={"type": "object", "properties": {"command": {"type": "string"}}},
+        input_schema={"type": "object", "properties": {"command": {"type": "string"}}},
         annotations=types.ToolAnnotations(
-            readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False
+            read_only_hint=False,
+            destructive_hint=False,
+            idempotent_hint=True,
+            open_world_hint=False,
         ),
     ),
 ]
@@ -169,8 +198,20 @@ class Gateway:
         self.pool = UpstreamPool(self.clock)
         self.routes: dict[str, Route] = {}
         self.tools: list[types.Tool] = []
-        self.server: Server[Any, Any] = Server("lookahead", version=__version__)
+        self.bus = InMemorySubscriptionBus()
+        self.listen = ListenHandler(self.bus)
+        self.server: Server[Any] = Server(
+            "lookahead",
+            version=__version__,
+            cache_hints={"tools/list": TOOLS_LIST_HINT},
+            on_list_tools=self._on_list_tools,
+            on_call_tool=self._on_call_tool,
+            on_subscriptions_listen=self.listen,
+        )
+        #: The latest handshake-era session, for list_changed notifications.
         self._session: ServerSession | None = None
+        #: The agent's protocol version, from its latest request (for `status()`).
+        self.client_protocol: str | None = None
         self.engine: Engine | None = None
         self.runner: Runner | None = None
         self.log: SessionLog | None = None
@@ -180,7 +221,6 @@ class Gateway:
         #: excluding the LTF write. Reported by `status()` as percentiles.
         self.handler_s: dict[str, list[float]] = {}
         self._snap_t = 0.0
-        self._register()
 
     # -- tool table -------------------------------------------------------------------
 
@@ -204,27 +244,42 @@ class Gateway:
 
     async def _tools_changed(self, _server: str) -> None:
         self.rebuild_tools()
-        if self._session is not None:
+        with contextlib.suppress(Exception):  # 2026-07-28 clients: listen streams
+            await self.bus.publish(ToolsListChanged())
+        if self._session is not None:  # handshake-era client: a notification
             with contextlib.suppress(Exception):
                 await self._session.send_tool_list_changed()
 
     # -- MCP handlers -------------------------------------------------------------------
 
-    def _register(self) -> None:
-        # The SDK's decorators are untyped.
-        @self.server.list_tools()  # type: ignore[no-untyped-call, untyped-decorator]
-        async def list_tools() -> list[types.Tool]:
-            self._remember_session()
-            return self.tools
+    def _remember_session(self, ctx: ServerRequestContext[Any]) -> None:
+        self.client_protocol = ctx.protocol_version
+        if ctx.protocol_version not in MODERN_PROTOCOL_VERSIONS:
+            self._session = ctx.session
 
-        @self.server.call_tool(validate_input=False)  # type: ignore[untyped-decorator]
-        async def call_tool(name: str, arguments: dict[str, Any]) -> types.CallToolResult:
-            self._remember_session()
-            return await self.call(name, arguments or {})
+    async def _on_list_tools(
+        self, ctx: ServerRequestContext[Any], _params: types.PaginatedRequestParams | None
+    ) -> types.ListToolsResult:
+        self._remember_session(ctx)
+        return types.ListToolsResult(tools=self.tools)
 
-    def _remember_session(self) -> None:
-        with contextlib.suppress(LookupError):
-            self._session = self.server.request_context.session
+    async def _on_call_tool(
+        self, ctx: ServerRequestContext[Any], params: types.CallToolRequestParams
+    ) -> UpstreamResult:
+        self._remember_session(ctx)
+        cont = None
+        if params.input_responses is not None or params.request_state is not None:
+            cont = Continuation(params.input_responses, params.request_state)
+        reply = await self.call(params.name, params.arguments or {}, cont)
+        if (
+            isinstance(reply, types.InputRequiredResult)
+            and ctx.protocol_version not in MODERN_PROTOCOL_VERSIONS
+        ):
+            return _error(
+                f"tool {params.name!r} needs client input (a 2026-07-28 multi round-trip "
+                "request), which a handshake-era client cannot provide"
+            )
+        return reply
 
     async def _upstream(self, call: ToolCall, speculative: bool) -> ToolResult:
         u = self.pool.upstreams[call.server]
@@ -236,20 +291,28 @@ class Gateway:
             )
         return await u.call(call.tool, call.args, idempotent=idem)
 
+    async def _upstream_retry(self, call: ToolCall, cont: Continuation) -> ToolResult:
+        return await self.pool.upstreams[call.server].call(call.tool, call.args, cont=cont)
+
     async def _direct(self, call: ToolCall) -> ToolResult:
         if call.server == BUILTIN_SERVER:
             assert self.runner is not None
             return await asyncio.to_thread(self.runner.tools.run, call, None)
         return await self._upstream(call, False)
 
-    async def call(self, name: str, args: dict[str, Any]) -> types.CallToolResult:
+    async def call(
+        self, name: str, args: dict[str, Any], cont: Continuation | None = None
+    ) -> UpstreamResult:
         route = self.routes.get(name)
         if route is None:
-            return types.CallToolResult(
-                content=[types.TextContent(type="text", text=f"unknown tool {name!r}")],
-                isError=True,
-            )
+            return _error(f"unknown tool {name!r}")
         call = ToolCall(route.server, route.tool, dict(args), route.package)
+        if cont is not None:
+            # The retry of an input_required call: straight to the upstream. It is
+            # not a new call to predict, speculate or serve from a speculation.
+            if route.server == BUILTIN_SERVER:
+                return _error(f"tool {name!r} takes no input responses")
+            return call_result(await self._upstream_retry(call, cont))
         p0 = time.perf_counter()
         t0 = time.monotonic()
         outcome = "miss"
@@ -292,6 +355,7 @@ class Gateway:
             "project": str(self.project),
             "mode": self.config.mode.value,
             "fail_open": self.fail_open,
+            "client_protocol": self.client_protocol,
             "upstreams": {
                 n: {
                     "tools": len(u.tools),
@@ -300,6 +364,7 @@ class Gateway:
                     "hedges": u.hedges,
                     "retries": u.retries,
                     "error": u.error,
+                    "protocol": u.protocol_version,
                 }
                 for n, u in self.pool.upstreams.items()
             },
@@ -395,6 +460,10 @@ class Gateway:
             if self._sandbox is not None:
                 self._sandbox.close()
         os._exit(0)
+
+
+def _error(text: str) -> types.CallToolResult:
+    return types.CallToolResult(content=[types.TextContent(type="text", text=text)], is_error=True)
 
 
 def sandbox_base() -> Path:

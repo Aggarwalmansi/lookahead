@@ -6,6 +6,35 @@ All notable changes to this project. Format follows
 
 ## [Unreleased]
 
+### Added — upgrade item 3: MCP 2026-07-28 (ADR 0032, 2026-12-17)
+
+- **The gateway serves both MCP protocol eras from one process.** A client
+  that sends `initialize` gets the 2025-11-25 handshake protocol; a client
+  that sends per-request `_meta` gets 2026-07-28, statelessly:
+  `server/discover`, `resultType`, `ttlMs`/`cacheScope` on `tools/list`
+  (0 ms, private), `subscriptions/listen` for tool-list changes, and
+  -32022 for unknown versions.
+- **Upstreams in either era.** The upstream client probes `server/discover`
+  and falls back to the handshake. Tool-list changes arrive by notification
+  or listen stream. Nothing pings.
+- **Multi round-trip requests are relayed.** An upstream's `input_required`
+  result reaches a 2026-07-28 agent, and its retry goes straight to the
+  upstream. A handshake-era agent gets a tool error. Speculation never asks
+  for input: a speculative call that gets `input_required` is squashed.
+- `status()` and the session metrics record the agent's protocol version
+  (`client_protocol`) and each upstream's (`protocol`).
+
+### Changed
+
+- **`mcp` 1.x → 2.3.x** (`mcp>=2.3,<2.4`, MIT; brings `mcp-types`,
+  `httpx2`, `opentelemetry-api`). Gateway code moved to the 2.x API:
+  snake_case model fields, constructor-registered handlers, `Client`.
+- **`httpx` is now an explicit dependency.** The benchmark's LLM client
+  used it, and it came only through `mcp` 1.x.
+- Test fixtures: the fake upstream is an `MCPServer` (2.x) serving both
+  eras, with a multi round-trip tool; a handshake-only upstream written to
+  the raw wire tests the fallback.
+
 ### Changed — taint rule for URL arguments (F3, ADR 0031, 2026-12-16)
 
 - **A URL-shaped argument is trusted only if it equals a whole URL of trusted

@@ -1,0 +1,122 @@
+{
+ "purpose": "gateway overhead on mcp 1.30 (main) vs 2.3 (item 3), same machine, same session, scripts/gateway_overhead.py; data for docs/PROGRESS.md item 3",
+ "date": "2026-12-17",
+ "note": "mcp1 run 1 shows rss+predictor equal to rss without it: the predictor did not load in the temporary checkout; use run 2",
+ "runs": {
+  "ab_mcp1_1": {
+   "gateway_rss_mb": 79.9,
+   "gateway+predictor_rss_mb": 79.1,
+   "added_miss": {
+    "p50_ms": 1.3585,
+    "p99_ms": 0.4102
+   },
+   "acceptance": {
+    "miss_added_p50_under_2ms": true,
+    "miss_added_p99_under_5ms": true,
+    "hit_p50_under_1ms (gateway handler)": true,
+    "rss_under_150mb": true
+   },
+   "provenance": {
+    "script": "scripts/gateway_overhead.py",
+    "git_commit": "0e3f080",
+    "generated_at": "2026-12-16T19:55:56+00:00",
+    "python": "3.13.14",
+    "machine": "Darwin arm64",
+    "n": 2000,
+    "bundle": "8bb8d21b9143b076"
+   }
+  },
+  "ab_mcp2_1": {
+   "gateway_rss_mb": 82.6,
+   "gateway+predictor_rss_mb": 171.1,
+   "added_miss": {
+    "p50_ms": 1.0196,
+    "p99_ms": 1.2579
+   },
+   "acceptance": {
+    "miss_added_p50_under_2ms": true,
+    "miss_added_p99_under_5ms": true,
+    "hit_p50_under_1ms (gateway handler)": true,
+    "rss_under_150mb": false
+   },
+   "provenance": {
+    "script": "scripts/gateway_overhead.py",
+    "git_commit": "0e3f080",
+    "generated_at": "2026-12-16T19:56:21+00:00",
+    "python": "3.11.15",
+    "machine": "Darwin arm64",
+    "n": 2000,
+    "bundle": "8bb8d21b9143b076"
+   }
+  },
+  "ab_mcp1_2": {
+   "gateway_rss_mb": 80.2,
+   "gateway+predictor_rss_mb": 175.2,
+   "added_miss": {
+    "p50_ms": 1.4,
+    "p99_ms": 1.6728
+   },
+   "acceptance": {
+    "miss_added_p50_under_2ms": true,
+    "miss_added_p99_under_5ms": true,
+    "hit_p50_under_1ms (gateway handler)": true,
+    "rss_under_150mb": false
+   },
+   "provenance": {
+    "script": "scripts/gateway_overhead.py",
+    "git_commit": "0e3f080",
+    "generated_at": "2026-12-16T19:57:00+00:00",
+    "python": "3.13.14",
+    "machine": "Darwin arm64",
+    "n": 2000,
+    "bundle": "8bb8d21b9143b076"
+   }
+  },
+  "ab_mcp2_2": {
+   "gateway_rss_mb": 82.3,
+   "gateway+predictor_rss_mb": 171.3,
+   "added_miss": {
+    "p50_ms": 1.0251,
+    "p99_ms": 1.1843
+   },
+   "acceptance": {
+    "miss_added_p50_under_2ms": true,
+    "miss_added_p99_under_5ms": true,
+    "hit_p50_under_1ms (gateway handler)": true,
+    "rss_under_150mb": false
+   },
+   "provenance": {
+    "script": "scripts/gateway_overhead.py",
+    "git_commit": "0e3f080",
+    "generated_at": "2026-12-16T19:57:24+00:00",
+    "python": "3.11.15",
+    "machine": "Darwin arm64",
+    "n": 2000,
+    "bundle": "8bb8d21b9143b076"
+   }
+  },
+  "gw_mcp2_10k": {
+   "gateway_rss_mb": 77.2,
+   "gateway+predictor_rss_mb": 192.7,
+   "added_miss": {
+    "p50_ms": 1.0285,
+    "p99_ms": 1.2513
+   },
+   "acceptance": {
+    "miss_added_p50_under_2ms": true,
+    "miss_added_p99_under_5ms": true,
+    "hit_p50_under_1ms (gateway handler)": true,
+    "rss_under_150mb": false
+   },
+   "provenance": {
+    "script": "scripts/gateway_overhead.py",
+    "git_commit": "0e3f080",
+    "generated_at": "2026-12-16T19:53:52+00:00",
+    "python": "3.11.15",
+    "machine": "Darwin arm64",
+    "n": 10000,
+    "bundle": "8bb8d21b9143b076"
+   }
+  }
+ }
+}

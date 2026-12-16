@@ -39,8 +39,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from mcp import ClientSession, StdioServerParameters
-from mcp.client.stdio import stdio_client
+from mcp import Client, StdioServerParameters
 
 ROOT = Path(__file__).resolve().parents[1]
 FAKE = ROOT / "tests" / "fixtures" / "mcp" / "fake_server.py"
@@ -89,15 +88,15 @@ async def timed(
 ) -> tuple[list[float], int | None]:
     times: list[float] = []
     rss = None
-    async with stdio_client(params) as (r, w), ClientSession(r, w) as s:
-        await s.initialize()
+    # The handshake-era client, as when these numbers were first measured (ADR 0032).
+    async with Client(params, mode="legacy", cache=None) as s:
         await s.list_tools()
         for i in range(n + warm):
             args = make_args(i)
             t0 = time.perf_counter()
             res = await s.call_tool(tool, args)
             dt = time.perf_counter() - t0
-            if res.isError:
+            if res.is_error:
                 raise RuntimeError(f"{tool} failed: {res.content}")
             if i >= warm:
                 times.append(dt)

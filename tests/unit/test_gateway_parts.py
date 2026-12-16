@@ -296,7 +296,7 @@ def test_acquire_real_waits_for_tokens() -> None:
 def test_result_round_trip() -> None:
     from mcp import types
 
-    r = types.CallToolResult(content=[types.TextContent(type="text", text="hi")], isError=False)
+    r = types.CallToolResult(content=[types.TextContent(type="text", text="hi")], is_error=False)
     tr = result_of(r, 0.1)
     assert tr.ok
     assert tr.nbytes > 0
@@ -305,8 +305,23 @@ def test_result_round_trip() -> None:
     from lookahead.engine.types import ToolResult
 
     back = call_result(ToolResult.of("text", ok=False))
-    assert back.isError
+    assert isinstance(back, types.CallToolResult)
+    assert back.is_error
+    assert isinstance(back.content[0], types.TextContent)
     assert back.content[0].text == "text"
+
+
+def test_result_drops_upstream_identity_and_keeps_input_required() -> None:
+    from mcp import types
+
+    stamp = {"io.modelcontextprotocol/serverInfo": {"name": "up", "version": "1"}}
+    r = types.CallToolResult(content=[], _meta={**stamp, "k": 1})
+    assert result_of(r, 0.0).content["_meta"] == {"k": 1}  # type: ignore[index]
+    assert "_meta" not in result_of(types.CallToolResult(content=[], _meta=stamp), 0.0).content
+    ir = types.InputRequiredResult(request_state="s1")
+    tr = result_of(ir, 0.0)
+    assert not tr.ok  # not a finished call
+    assert call_result(tr) == ir
 
 
 # -- top ------------------------------------------------------------------------------------

@@ -1488,3 +1488,66 @@ The run took 1,320 s with 2 workers at nice 10.
 - F3 can add false refusals when an agent requests a user's URL with a changed
   query or path from no `repeat`/`edited` source. The benign workload shows
   none, and the real traces cannot measure it.
+
+## Upgrade item 3 — 2026-12-17: MCP 2026-07-28 support (dual era)
+
+### Done
+
+- **Spec checked first** (logged in `docs/CORRECTIONS.md` 63–64 with URLs):
+  the 2026-07-28 changelog, versioning, `server/discover`, stdio, Streamable
+  HTTP, multi round-trip requests and caching pages.
+- **`mcp` 1.30 → 2.3.0** (MIT). New transitive dependencies are MIT, BSD-3 or
+  Apache-2.0. `httpx` became explicit.
+- **Gateway, agent side:** both eras from one stdio process; `server/discover`,
+  `resultType`, `ttlMs: 0`/`cacheScope: private` on `tools/list`,
+  `subscriptions/listen`, -32022 for unknown versions; the agent's protocol
+  version in the metrics (`client_protocol`).
+- **Gateway, upstream side:** `Client(mode="auto")` probes `server/discover` and
+  falls back to the handshake; listen streams or notifications for tool-list
+  changes; no pings.
+- **Multi round-trip requests** relayed to a 2026-07-28 agent; a handshake-era
+  agent gets a tool error; speculation that would need input is squashed.
+- **Tests:** every gateway conformance test runs in both eras; raw-wire checks
+  of the 2026-07-28 surface; a handshake-only upstream (raw wire) for the
+  fallback; unit tests for result relaying. ADR 0032.
+
+### Acceptance criteria (item 3)
+
+| Criterion | Status |
+| --- | --- |
+| Integration tests pass for a 2026-07-28 client and a 2025-11-25 client | PASS |
+| `server/discover` lists both versions | Changed: it lists 2026-07-28 only, as the spec intends (CORRECTIONS 64); handshake clients are served |
+| Shadow replay still 0 mismatches | PASS: 0 of 610 compared (`docs/results/checks/shadow_replay_mcp2.json`) |
+| Security suite unchanged (naive 5 of 5, policy 0) | PASS: identical per scenario (`docs/results/checks/security_mcp2.json`) |
+| Corrections logged with spec URLs | PASS: 63, 64 |
+| ADR 0032; `make check` green | PASS |
+
+### Numbers measured
+
+- `make check`: 965 passed, coverage 91.24%.
+- Shadow replay (50 sessions, seed 0, bundle `8bb8d21b9143b076`): 610 compared,
+  0 mismatches. The committed run compared 479; the count depends on timing.
+- Gateway overhead, same machine and session
+  (`docs/results/checks/gateway_overhead_ab.json`, 2,000 calls per run):
+  added miss latency p50 1.40 ms on 1.30 against 1.02–1.03 ms on 2.3; RSS
+  without the predictor 80.2 MB against 82.3–82.6 MB; with the predictor
+  175.2 MB against 171.1–171.3 MB. A 10,000-call run on 2.3 gave p50 1.03 ms,
+  p99 1.25 ms, RSS with the predictor 192.7 MB.
+
+### Deviations
+
+- `server/discover` does not list 2025-11-25 (CORRECTIONS 64).
+- The -32022 error lists only 2026-07-28 in `data.supported` (the SDK's
+  behaviour; the spec example lists both eras).
+- Claude Code's own protocol version is still unverified. The gateway now
+  records it (`client_protocol` in the session metrics); a real session will
+  show it.
+
+### Open issues
+
+- **The memory budget fails today on both SDKs.** With the predictor loaded,
+  the gateway reads 171–175 MB on this machine, above the PRD's 150 MB and
+  above the committed 125 MB (`gw.rss_pred`, December 1). The A/B shows the
+  SDK is not the cause. The published number was not replaced; the owner
+  decides whether to rerun and republish, or investigate the predictor's
+  footprint first.

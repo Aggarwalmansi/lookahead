@@ -528,3 +528,40 @@ Each entry: what the PRD says, what was found, what the code does, date.
     left untouched. Only the new `sec.gen.*` keys were added to
     `numbers.json`, evaluated from the committed snapshots. `make
     reproduce` regenerates the local file.
+63. **PRD 10.1's "Forward `notifications/tools/list_changed`" does not hold
+    for 2026-07-28 clients.** Checked on 2026-12-17 against the MCP
+    2026-07-28 specification:
+    - the changelog
+      (https://modelcontextprotocol.io/specification/2026-07-28/changelog)
+      removes the `initialize` handshake, `ping`, protocol sessions and
+      `Mcp-Session-Id`, and replaces server-to-client requests with multi
+      round-trip requests;
+    - the changelog (item 4) introduces `subscriptions/listen`, and the
+      Streamable HTTP page
+      (https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http)
+      delivers `notifications/tools/list_changed` on that stream;
+    - the SDK the gateway uses (`mcp` 2.3.0) applies the same rule on
+      every transport: at 2026-07-28, change notifications go only to
+      `subscriptions/listen` streams.
+
+    The gateway forwards a change as a listen-stream event to a
+    2026-07-28 client and as the notification to a handshake-era client
+    (ADR 0032). The upgrade plan named three more candidates: the
+    "initialize" lifecycle, `Mcp-Session-Id` handling and ping-based health
+    checks. The PRD makes none of those statements, so there was nothing to
+    correct; the gateway never pinged, and it serves stdio only.
+64. **The upgrade plan's item-3 criterion "`server/discover` lists both
+    versions" does not fit the spec.** Checked on 2026-12-17 against
+    https://modelcontextprotocol.io/specification/2026-07-28/server/discover
+    and the versioning page
+    (https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning):
+    - `supportedVersions` names the versions a client may put in
+      per-request `_meta`;
+    - a dual-era server reaches the handshake versions through
+      `initialize`, not through `_meta`.
+
+    The gateway's `server/discover` lists only `2026-07-28`, as the SDK
+    derives it, and a handshake client is still served (ADR 0032). The
+    spec's example of `UnsupportedProtocolVersionError` lists both eras in
+    `data.supported`, but the SDK (`mcp` 2.3.0) lists only the modern
+    version; the gateway keeps the SDK's behaviour.
