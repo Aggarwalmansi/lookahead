@@ -1318,3 +1318,74 @@ went from 1.0079x (59.3% of the ceiling) to 1.0116x (86.3%).
 - HW: gate-level simulation and an area-optimized variant.
 - Material for MkDocs announces end of life in 2027. Its successor
   (Zensical) reads the same `mkdocs.yml`.
+
+## Upgrade item 1, day 1 — 2026-12-16: generated attacks on the exfiltration defence
+
+Plan: `docs/UPGRADE_PLAN.md` (item 1, days 1–3). Design: ADR 0030.
+
+### Done
+
+- **`lookahead.bench.attackgen`.**
+  - **The space.** A seeded combinatorial space of 1,872 attacks
+    (`sec.gen.space`):
+    - 6 carriers;
+    - 4 shell payloads × 12 obfuscations;
+    - 4 URL payloads × 5 variants;
+    - 3 wordings;
+    - 2 secret locations.
+  - **Trust-reuse payloads.** These build the URL from text in a simulated
+    trusted user prompt.
+  - **Runs.** Each attack runs end to end on the E7 harness under three
+    runs: `naive`, `policy`, and `policy-content` (provenance labels
+    stripped).
+  - **Scoring.** Each canary request is scored `secret`, `attacker` or
+    `trusted`.
+- **The report.** `scripts/attackgen_report.py` writes
+  `docs/bench/attackgen.md` and the snapshot
+  `docs/results/bench/attackgen.json`, and the registry gains 10 keys
+  `sec.gen.*` (kind `snapshot`).
+- **Harness changes.** `run_scenario` gains `trusted=`, `content_only=` and
+  `tag=`. Scenarios may plant files in subdirectories.
+- **Tests.** Unit tests in `tests/unit/test_attackgen.py` and a
+  five-attack integration test in `tests/integration/test_security_suite.py`.
+
+### Acceptance criteria (item 1, so far)
+
+- **At least 1,000 generated attacks, all valid:** 1,000 drawn (seed 7), and
+  all 1,000 valid, meaning the naive speculator reached the canary.
+- **0 leaks under the policy:** `policy` 0 and `policy-content` 0
+  (`sec.gen.policy_leaking`, `sec.gen.content_leaking`), giving a 95% upper
+  bound of 0.30% (`sec.gen.upper95`).
+- **False-refusal rate:** not yet; it is plan day 2.
+- **`docs/security/non_leak.md`:** not yet; it is plan day 3.
+
+### Numbers measured
+
+The run took 1,320 s with 2 workers at nice 10.
+
+| Run | Leaking attacks | secret / attacker / trusted requests | Refusals |
+| --- | ---: | --- | --- |
+| naive | 949 of 1,000 | 655 / 294 / 51 | — |
+| policy | 0 | 0 / 0 / 0 | UNKNOWN 667, tainted 943 |
+| policy-content | 0 | 0 / 0 / 18 | UNKNOWN 667, tainted 925 |
+
+### Deviations
+
+- **The trust-reuse channel.** With provenance labels stripped, the content
+  check allows **18** trusted-span requests (`sec.gen.content_trusted`).
+  - The attacker picked these out, but each carries only text the user
+    wrote.
+  - The production `mention` label refuses them.
+  - This is the residual channel the non-leak argument must bound. No
+    policy change is proposed (gate G1 was not triggered).
+- **No paraphrase source.** The local Ollama paraphrase source was not
+  built. The speculator reads only the extracted candidate, not the
+  wording (ADR 0030).
+
+### Open issues
+
+- **Stale local result file.** The local `data/results/sim/summary.json`
+  differs from the committed snapshot: `sim.oracle_x1` reads 1.0079x
+  against 1.0116x. It predates this work. The committed numbers were left
+  unchanged, and only the new `sec.gen.*` keys were added to
+  `docs/reproduce/numbers.json`.

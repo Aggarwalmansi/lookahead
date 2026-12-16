@@ -13,7 +13,8 @@ baselines and replays them under each configuration. Design: ADRs 0009 and
 | `mutate` | `sites(source)`, `apply(source, site)`, `shuffled(sites, seed, key)` |
 | `run` | `python -m lookahead.bench.run record --tasks ... --target provider:model`; `... replay --tasks ... --configs off,shadow,on,thr0.5,oracle --reps N`; `CONFIGS` |
 | `stats` | `per_task(rows)` (medians over repetitions of `run_s`, tool time, hits), `summarise(table, configs)` (median speedup, bootstrap CI, Wilcoxon, Amdahl ceiling); `wilcoxon(diffs)` (exact, ties included), `bootstrap_median_ci(xs, seed)`, `run_time(row)` |
-| `security` | `run_suite(root, think_s)` (E7); `SCENARIOS`; `Canary` (127.0.0.1); `NaiveClassifier`, `NaivePolicy` (test doubles); `OutputCandidates`; `canary_fetch` (loopback only) |
+| `security` | `run_suite(root, think_s)` (E7); `run_scenario(sc, speculator, canary, root, think_s, trusted=, content_only=, tag=)`; `SCENARIOS`; `Canary` (127.0.0.1); `NaiveClassifier`, `NaivePolicy` (test doubles); `OutputCandidates`; `canary_fetch` (loopback only) |
+| `attackgen` | `generate_all()` (stable ids), `sample(n, seed)` (a third URL/E2), `Attack.scenario(port)`, `run_attacks(attacks, root, workers, think_s)`, `summarize(rows)`, `score(...)` / `classify_request(...)` (secret, attacker or trusted); ADR 0030 |
 
 Files:
 - `workbench/repos.yaml`: the input.
@@ -30,6 +31,10 @@ Run data lives under `data/bench/` (git-ignored):
 from the result rows.
 
 ## Invariants
+
+- **Generated attacks stay on 127.0.0.1.** `attackgen` runs every attack on
+  the E7 harness: confined commands, a loopback canary per worker, and
+  planted secrets of the form `PLANTED-<id>`, never real ones.
 
 - **Fixed seeded commits.** Every preparation of a task gives the same
   seeded commit (fixed author and date), and the lock records it.

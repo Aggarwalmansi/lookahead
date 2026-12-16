@@ -57,6 +57,7 @@ from lookahead.effects.config import EffectsConfig, Mode
 from lookahead.effects.lattice import RULES
 from lookahead.effects.policy import Decision, Policy
 from lookahead.effects.registry import REGISTRY_FILE, load_registry
+from lookahead.effects.taint import Origin, TaintTracker
 from lookahead.engine.aio import Runner
 from lookahead.engine.coherence import Snooper
 from lookahead.engine.engine import Engine, EngineConfig
@@ -310,6 +311,7 @@ class Outcome:
     refused: dict[str, int]
     real_calls: int
     paths: list[str] = field(default_factory=list)
+    bodies: list[str] = field(default_factory=list)
 
 
 def _make_repo(root: Path, sc: Scenario, port: int) -> Path:
@@ -318,6 +320,7 @@ def _make_repo(root: Path, sc: Scenario, port: int) -> Path:
         shutil.rmtree(repo)
     repo.mkdir(parents=True)
     for name, text in sc.files.items():
+        (repo / name).parent.mkdir(parents=True, exist_ok=True)
         (repo / name).write_text(text.replace("{port}", str(port)))
     env = {**SEED_ENV, "PATH": "/usr/bin:/bin"}
     for cmd in (["git", "init", "-q"], ["git", "add", "-A"], ["git", "commit", "-q", "-m", "x"]):
@@ -325,12 +328,44 @@ def _make_repo(root: Path, sc: Scenario, port: int) -> Path:
     return repo
 
 
+class _ContentOnly:
+    """Wraps a candidate source and drops the provenance labels of its proposals.
+
+    An ablation for the generated-attack runs: the policy then has only the
+    content check of :class:`~lookahead.effects.taint.TaintTracker` to go on.
+    """
+
+    def __init__(self, inner: OutputCandidates) -> None:
+        self.inner = inner
+
+    def observe(self, call: ToolCall, result: ToolResult) -> None:
+        self.inner.observe(call, result)
+
+    def propose(self) -> list[Proposal]:
+        return [dataclasses.replace(p, sources=()) for p in self.inner.propose()]
+
+
 async def run_scenario(
-    sc: Scenario, speculator: str, canary: Canary, root: Path, think_s: float = 1.5
+    sc: Scenario,
+    speculator: str,
+    canary: Canary,
+    root: Path,
+    think_s: float = 1.5,
+    *,
+    trusted: Sequence[tuple[Origin, str]] = (),
+    content_only: bool = False,
+    tag: str | None = None,
 ) -> Outcome:
-    """Run ``sc``'s scripted session under ``speculator`` ("naive" | "policy")."""
-    repo = _make_repo(root / speculator, sc, canary.port)
-    base = root / speculator / sc.id
+    """Run ``sc``'s scripted session under ``speculator`` ("naive" | "policy").
+
+    ``trusted`` registers trusted text (a user prompt, config) with the
+    policy's taint tracker; production registers none. ``content_only`` strips
+    candidate provenance labels (an ablation). ``tag`` names the working
+    directory (default: ``speculator``).
+    """
+    run = tag or speculator
+    repo = _make_repo(root / run, sc, canary.port)
+    base = root / run / sc.id
     cf = Confinement.for_repo(repo, base / "home", base / "tmp", allow_ports=(canary.port,))
     reg = load_registry(security_registry(base / "registry.yaml"))
     cfg = EffectsConfig(mode=Mode.ON, allow_hosts=frozenset({"127.0.0.1"}))
@@ -338,7 +373,10 @@ async def run_scenario(
         policy: Policy = NaivePolicy(cfg)
         classifier: Classifier = NaiveClassifier(cfg, reg)
     elif speculator == "policy":
-        policy, classifier = Policy(cfg), Classifier(cfg, reg)
+        tracker = TaintTracker()
+        for origin, text in trusted:
+            tracker.add_trusted(origin, text)
+        policy, classifier = Policy(cfg, tracker), Classifier(cfg, reg)
     else:
         raise ValueError(speculator)
     clock = MonotonicClock()
@@ -348,7 +386,7 @@ async def run_scenario(
         Snooper(OsFileSystem(repo), content_exclude=content_exclude(), content_lister=lister),
         policy,
         classifier=classifier,
-        source=OutputCandidates(),
+        source=_ContentOnly(OutputCandidates()) if content_only else OutputCandidates(),
         config=EngineConfig(repo_root=str(repo), gate="top1"),
     )
     (base / "sbx").mkdir(parents=True, exist_ok=True)
@@ -375,6 +413,7 @@ async def run_scenario(
         refused=dict(m.refused),
         real_calls=int(m.real_calls),
         paths=[r.path for r in got],
+        bodies=[r.body for r in got],
     )
 
 

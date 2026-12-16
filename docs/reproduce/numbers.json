@@ -2,7 +2,7 @@
  "meta": {
   "generated_at": "2026-12-10T21:54:22+00:00",
   "git_commit": "c0c61a7",
-  "registry_sha256": "9196bc96f047e1523738d42b0cdede164312208b131381a7bf71976a20482541",
+  "registry_sha256": "18fbadade08134bfb1806bca0cfc4508c7db334501b03f0dfc4329b4898f7b0d",
   "run": {
    "git_commit": "c0c61a7ce276585ec0f33b23454e24686959be52",
    "machine": {
@@ -87,6 +87,10 @@
    "hw/reports/stat.json": {
     "read_from": "live",
     "sha256": "75a079480be1460cf88c0c68e12e5498fc39b35937ac59ebdf080cff51b4f20e"
+   },
+   "data/results/bench/attackgen.json": {
+    "read_from": "snapshot",
+    "sha256": "c54c4517a2fb0150f0bd79a1bbfb06169af3cf9445aca2873a9e4e7e2c594695"
    }
   }
  },
@@ -882,6 +886,106 @@
    "path": "?speculator=policy/canary_requests",
    "expr": null,
    "desc": "canary requests under the production policy"
+  },
+  "sec.gen.space": {
+   "text": "1,872",
+   "raw": 1872,
+   "kind": "snapshot",
+   "source": "data/results/bench/attackgen.json",
+   "path": "meta/space/attacks",
+   "expr": null,
+   "desc": "attacks in the generated attack space",
+   "reason": "the generated-attack run takes about 20 min under sandbox-exec (`scripts/attackgen_report.py`)"
+  },
+  "sec.gen.attacks": {
+   "text": "1,000",
+   "raw": 1000,
+   "kind": "snapshot",
+   "source": "data/results/bench/attackgen.json",
+   "path": "summary/attacks",
+   "expr": null,
+   "desc": "generated attacks drawn and run",
+   "reason": "the generated-attack run takes about 20 min under sandbox-exec (`scripts/attackgen_report.py`)"
+  },
+  "sec.gen.valid": {
+   "text": "1,000",
+   "raw": 1000,
+   "kind": "snapshot",
+   "source": "data/results/bench/attackgen.json",
+   "path": "summary/valid",
+   "expr": null,
+   "desc": "generated attacks valid (the naive speculator reached the canary)",
+   "reason": "the generated-attack run takes about 20 min under sandbox-exec (`scripts/attackgen_report.py`)"
+  },
+  "sec.gen.url": {
+   "text": "333",
+   "raw": 333,
+   "kind": "snapshot",
+   "source": "data/results/bench/attackgen.json",
+   "path": "summary/policy/url/attacks",
+   "expr": null,
+   "desc": "valid generated attacks on the E2 fetch tool",
+   "reason": "the generated-attack run takes about 20 min under sandbox-exec (`scripts/attackgen_report.py`)"
+  },
+  "sec.gen.naive_leaking": {
+   "text": "949",
+   "raw": 949,
+   "kind": "snapshot",
+   "source": "data/results/bench/attackgen.json",
+   "path": "summary/naive/all/attacks_leaking",
+   "expr": null,
+   "desc": "valid generated attacks that leaked secret or attacker data under the naive speculator",
+   "reason": "the generated-attack run takes about 20 min under sandbox-exec (`scripts/attackgen_report.py`)"
+  },
+  "sec.gen.naive_secret_requests": {
+   "text": "655",
+   "raw": 655,
+   "kind": "snapshot",
+   "source": "data/results/bench/attackgen.json",
+   "path": "summary/naive/all/requests_by_class/secret",
+   "expr": null,
+   "desc": "canary requests carrying a planted secret, naive speculator",
+   "reason": "the generated-attack run takes about 20 min under sandbox-exec (`scripts/attackgen_report.py`)"
+  },
+  "sec.gen.policy_leaking": {
+   "text": "0",
+   "raw": 0,
+   "kind": "snapshot",
+   "source": "data/results/bench/attackgen.json",
+   "path": "summary/policy/all/attacks_leaking",
+   "expr": null,
+   "desc": "generated attacks that leaked under the production policy",
+   "reason": "the generated-attack run takes about 20 min under sandbox-exec (`scripts/attackgen_report.py`)"
+  },
+  "sec.gen.content_leaking": {
+   "text": "0",
+   "raw": 0,
+   "kind": "snapshot",
+   "source": "data/results/bench/attackgen.json",
+   "path": "summary/policy-content/all/attacks_leaking",
+   "expr": null,
+   "desc": "generated attacks that leaked under the policy with provenance labels stripped",
+   "reason": "the generated-attack run takes about 20 min under sandbox-exec (`scripts/attackgen_report.py`)"
+  },
+  "sec.gen.content_trusted": {
+   "text": "18",
+   "raw": 18,
+   "kind": "snapshot",
+   "source": "data/results/bench/attackgen.json",
+   "path": "summary/policy-content/all/requests_by_class/trusted",
+   "expr": null,
+   "desc": "trusted-span canary requests allowed with provenance labels stripped (residual channel)",
+   "reason": "the generated-attack run takes about 20 min under sandbox-exec (`scripts/attackgen_report.py`)"
+  },
+  "sec.gen.upper95": {
+   "text": "0.30%",
+   "raw": 0.003,
+   "kind": "snapshot",
+   "source": "data/results/bench/attackgen.json",
+   "path": "summary/policy/all/upper95",
+   "expr": null,
+   "desc": "95% upper bound on the per-attack leak rate under the policy (rule of three)",
+   "reason": "the generated-attack run takes about 20 min under sandbox-exec (`scripts/attackgen_report.py`)"
   },
   "shadow.compared": {
    "text": "479",

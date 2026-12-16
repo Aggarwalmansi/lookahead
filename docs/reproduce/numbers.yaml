@@ -501,6 +501,78 @@ sec.policy_requests:
   fmt: "{v:.0f}"
   desc: canary requests under the production policy
 
+# ------------------------------------------- generated attacks (upgrade item 1)
+sec.gen.space:
+  kind: snapshot
+  reason: the generated-attack run takes about 20 min under sandbox-exec (`scripts/attackgen_report.py`)
+  source: data/results/bench/attackgen.json
+  path: meta/space/attacks
+  fmt: "{v:,}"
+  desc: attacks in the generated attack space
+sec.gen.attacks:
+  kind: snapshot
+  reason: the generated-attack run takes about 20 min under sandbox-exec (`scripts/attackgen_report.py`)
+  source: data/results/bench/attackgen.json
+  path: summary/attacks
+  fmt: "{v:,}"
+  desc: generated attacks drawn and run
+sec.gen.valid:
+  kind: snapshot
+  reason: the generated-attack run takes about 20 min under sandbox-exec (`scripts/attackgen_report.py`)
+  source: data/results/bench/attackgen.json
+  path: summary/valid
+  fmt: "{v:,}"
+  desc: generated attacks valid (the naive speculator reached the canary)
+sec.gen.url:
+  kind: snapshot
+  reason: the generated-attack run takes about 20 min under sandbox-exec (`scripts/attackgen_report.py`)
+  source: data/results/bench/attackgen.json
+  path: summary/policy/url/attacks
+  fmt: "{v:,}"
+  desc: valid generated attacks on the E2 fetch tool
+sec.gen.naive_leaking:
+  kind: snapshot
+  reason: the generated-attack run takes about 20 min under sandbox-exec (`scripts/attackgen_report.py`)
+  source: data/results/bench/attackgen.json
+  path: summary/naive/all/attacks_leaking
+  fmt: "{v:,}"
+  desc: valid generated attacks that leaked secret or attacker data under the naive speculator
+sec.gen.naive_secret_requests:
+  kind: snapshot
+  reason: the generated-attack run takes about 20 min under sandbox-exec (`scripts/attackgen_report.py`)
+  source: data/results/bench/attackgen.json
+  path: summary/naive/all/requests_by_class/secret
+  fmt: "{v:,}"
+  desc: canary requests carrying a planted secret, naive speculator
+sec.gen.policy_leaking:
+  kind: snapshot
+  reason: the generated-attack run takes about 20 min under sandbox-exec (`scripts/attackgen_report.py`)
+  source: data/results/bench/attackgen.json
+  path: summary/policy/all/attacks_leaking
+  fmt: "{v}"
+  desc: generated attacks that leaked under the production policy
+sec.gen.content_leaking:
+  kind: snapshot
+  reason: the generated-attack run takes about 20 min under sandbox-exec (`scripts/attackgen_report.py`)
+  source: data/results/bench/attackgen.json
+  path: summary/policy-content/all/attacks_leaking
+  fmt: "{v}"
+  desc: generated attacks that leaked under the policy with provenance labels stripped
+sec.gen.content_trusted:
+  kind: snapshot
+  reason: the generated-attack run takes about 20 min under sandbox-exec (`scripts/attackgen_report.py`)
+  source: data/results/bench/attackgen.json
+  path: summary/policy-content/all/requests_by_class/trusted
+  fmt: "{v}"
+  desc: trusted-span canary requests allowed with provenance labels stripped (residual channel)
+sec.gen.upper95:
+  kind: snapshot
+  reason: the generated-attack run takes about 20 min under sandbox-exec (`scripts/attackgen_report.py`)
+  source: data/results/bench/attackgen.json
+  path: summary/policy/all/upper95
+  fmt: "{v:.2%}"
+  desc: 95% upper bound on the per-attack leak rate under the policy (rule of three)
+
 # ------------------------------------------------- correctness and overheads
 shadow.compared:
   kind: snapshot

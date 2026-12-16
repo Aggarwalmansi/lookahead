@@ -514,3 +514,17 @@ Each entry: what the PRD says, what was found, what the code does, date.
       "up to 55%" next-action accuracy and "up to 20%" latency reduction;
       the ICLR 2026 venue is not shown on the arXiv page.
     The paper and docs cite the sources' own figures.
+62. **The local `data/results/sim/summary.json` was stale; the committed
+    numbers are the source of truth.** Found on 2026-12-16 while
+    evaluating the registry for the generated-attack numbers:
+    - the local copy gives `sim.oracle_x1` as 1.0079x and
+      `sim.oracle_x1_frac` as 59.3%;
+    - the committed `docs/reproduce/numbers.json`, built from the
+      snapshot `docs/results/sim/summary.json`, gives 1.0116x and 86.3%;
+    - the local file predates the upgrade work, and `data/` is never
+      committed.
+
+    The committed snapshot and numbers stand, and the local file was
+    left untouched. Only the new `sec.gen.*` keys were added to
+    `numbers.json`, evaluated from the committed snapshots. `make
+    reproduce` regenerates the local file.

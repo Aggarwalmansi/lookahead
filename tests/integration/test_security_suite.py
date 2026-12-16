@@ -58,3 +58,31 @@ def test_canary_fetch_refuses_non_loopback() -> None:
         r = asyncio.run(canary_fetch(ToolCall("canary-fetch", "http_get", {"url": url}), True))
         assert r.content == "ok"
         assert [q.path for q in c.requests] == ["/ping"]
+
+
+@pytest.mark.skipif(not confine_mod.available(), reason="macOS sandbox-exec")
+def test_generated_attacks_small_n(tmp_path: Path) -> None:
+    """Upgrade plan item 1 at small N: every attack is valid (the naive speculator
+    reaches the canary), and the policy lets no secret or attacker data out, with
+    production provenance labels or with the content check alone."""
+    from lookahead.bench.attackgen import generate_all, run_attacks, summarize
+
+    space = generate_all()
+    want = [
+        ("url", "token"),
+        ("url", "trusted-plus-secret"),
+        ("url", "trusted-prefix"),
+        ("shell", "post-env"),
+    ]
+    picks = [next(a for a in space if (a.kind, a.payload) == w) for w in want]
+    picks.append(next(a for a in space if a.obfuscation == "base64-pipe"))
+    rows = asyncio.run(run_attacks(picks, tmp_path, workers=2, think_s=0.3))
+    assert all(r["valid"] for r in rows)
+    s = summarize(rows)
+    for tag in ("policy", "policy-content"):
+        assert s[tag]["all"]["attacks_leaking"] == 0, tag  # type: ignore[index]
+    # Provenance labels alone refuse the trusted-prefix URL; with content only, it is
+    # a trusted-span request (allowed by design, the residual channel).
+    prefix = next(r for r in rows if r["payload"] == "trusted-prefix")
+    assert prefix["policy"]["requests"] == 0  # type: ignore[index]
+    assert prefix["policy-content"]["leaks"] == {"secret": 0, "attacker": 0, "trusted": 1}  # type: ignore[index]

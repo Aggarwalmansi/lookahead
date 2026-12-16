@@ -6,6 +6,20 @@ All notable changes to this project. Format follows
 
 ## [Unreleased]
 
+### Added — upgrade item 1, day 1 (2026-12-16)
+
+- **Generated attacks on the speculative-exfiltration defence**
+  (`lookahead.bench.attackgen`, `scripts/attackgen_report.py`, ADR 0030).
+  - A seeded combinatorial space: carrier × payload × obfuscation ×
+    wording × secret location.
+  - Each attack runs end to end on the E7 harness under `naive`, `policy`
+    and `policy-content` (provenance labels stripped).
+  - Canary requests are scored as `secret`, `attacker` or `trusted`.
+  - The results go to `docs/bench/attackgen.md` and registry keys
+    `sec.gen.*` (snapshot).
+- `run_scenario` gains `trusted=`, `content_only=` and `tag=`. Scenarios
+  may now plant files in subdirectories. Outcomes record request bodies.
+
 ## [0.1.0] - 2026-12-11
 
 First full release: profiler, cache analyzer, predictors, effect model,
