@@ -6,6 +6,33 @@ All notable changes to this project. Format follows
 
 ## [Unreleased]
 
+### Changed — taint rule for URL arguments (F3, ADR 0031, 2026-12-16)
+
+- **A URL-shaped argument is trusted only if it equals a whole URL of trusted
+  text** (`TaintTracker.origin_of`, `effects/taint.py`). A boundary-respecting
+  fragment of the user's URL, such as `.../guide` of `.../guide/intro.html`, is
+  no longer trusted. Non-URL values keep the token-span rule.
+  - Approved by the owner (upgrade plan gate G1). The effect lattice is unchanged.
+  - New helpers `urls_in`, `looks_like_url` and `TaintTracker.span_origin`.
+  - The pre-F3 rule stays in the bench as `SpanTracker`.
+  - The generated attacks and the docs workload were rerun under the new rule.
+
+### Added — upgrade item 1, days 2–3 (2026-12-16)
+
+- **False-refusal rate** (`scripts/false_refusal_report.py`,
+  `docs/bench/false_refusal.md`).
+  - Real traces: every call the classifier clears goes through the full
+    policy, as an oracle proposal.
+  - A seeded benign E2 docs-browsing workload
+    (`lookahead.bench.falserefusal`) runs on the E7 harness.
+  - The registry gains keys `fr.*`.
+- **Candidate taint fixes** (`lookahead.bench.taint_ablations`): F3 (whole-URL
+  rule, since adopted, see above) and F1 (output-occurrence taint, bench only).
+  - They are measured on the URL attacks (`attackgen_report.py --fixes`,
+    `docs/bench/attackgen_fixes.md`), with registry keys `sec.fix.*`.
+- **`docs/security/non_leak.md`**, rendered from a template: assumptions, the
+  claim, the bounded selection channel, and the fix F3.
+
 ### Added — upgrade item 1, day 1 (2026-12-16)
 
 - **Generated attacks on the speculative-exfiltration defence**

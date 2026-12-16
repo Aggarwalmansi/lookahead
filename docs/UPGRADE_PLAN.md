@@ -190,7 +190,7 @@ signal for caching list results.
 - The shadow replay still has 0 mismatches, and the security suite is
   unchanged: naive 5 of 5, policy 0.
 - Corrections are logged, with each spec URL.
-- ADR 0031 records the dual-stack design. `make check` is green.
+- ADR 0032 records the dual-stack design (0031 went to the F3 taint rule). `make check` is green.
 
 **Risks.**
 - **SDK 2.x API churn.** It is a major version, so many call sites may

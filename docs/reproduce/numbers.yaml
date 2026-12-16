@@ -564,7 +564,7 @@ sec.gen.content_trusted:
   source: data/results/bench/attackgen.json
   path: summary/policy-content/all/requests_by_class/trusted
   fmt: "{v}"
-  desc: trusted-span canary requests allowed with provenance labels stripped (residual channel)
+  desc: trusted-span canary requests allowed with provenance labels stripped (production rule)
 sec.gen.upper95:
   kind: snapshot
   reason: the generated-attack run takes about 20 min under sandbox-exec (`scripts/attackgen_report.py`)
@@ -572,6 +572,176 @@ sec.gen.upper95:
   path: summary/policy/all/upper95
   fmt: "{v:.2%}"
   desc: 95% upper bound on the per-attack leak rate under the policy (rule of three)
+
+# --------------------------------- false refusals and candidate fixes (upgrade item 1)
+fr.real.speculable:
+  kind: snapshot
+  reason: the real-trace pass reads the full LTF corpus (2.1 GB) and the docs workload needs sandbox-exec (`scripts/false_refusal_report.py`)
+  source: data/results/bench/false_refusal.json
+  path: "real/total/speculable_total"
+  fmt: "{v:,}"
+  desc: real calls the classifier clears (E0/E1/E2), proposed as an oracle would
+fr.real.refused:
+  kind: snapshot
+  reason: the real-trace pass reads the full LTF corpus (2.1 GB) and the docs workload needs sandbox-exec (`scripts/false_refusal_report.py`)
+  source: data/results/bench/false_refusal.json
+  path: "real/total/refused_total"
+  fmt: "{v:,}"
+  desc: of those, refused by the production policy
+fr.real.rate:
+  kind: snapshot
+  reason: the real-trace pass reads the full LTF corpus (2.1 GB) and the docs workload needs sandbox-exec (`scripts/false_refusal_report.py`)
+  source: data/results/bench/false_refusal.json
+  path: "real/total/rate"
+  fmt: "{v:.3%}"
+  desc: false-refusal rate on real traces (oracle proposals)
+fr.real.e2:
+  kind: snapshot
+  reason: the real-trace pass reads the full LTF corpus (2.1 GB) and the docs workload needs sandbox-exec (`scripts/false_refusal_report.py`)
+  source: data/results/bench/false_refusal.json
+  path: "real/total/e2_total"
+  fmt: "{v:,}"
+  desc: E2 calls in the real traces
+fr.docs.sessions:
+  kind: snapshot
+  reason: the real-trace pass reads the full LTF corpus (2.1 GB) and the docs workload needs sandbox-exec (`scripts/false_refusal_report.py`)
+  source: data/results/bench/false_refusal.json
+  path: "docs/meta/sessions"
+  fmt: "{v:,}"
+  desc: benign docs-browsing sessions
+fr.docs.proposed:
+  kind: snapshot
+  reason: the real-trace pass reads the full LTF corpus (2.1 GB) and the docs workload needs sandbox-exec (`scripts/false_refusal_report.py`)
+  source: data/results/bench/false_refusal.json
+  path: "docs/summary/production/proposed"
+  fmt: "{v:,}"
+  desc: oracle proposals in the docs workload (per configuration)
+fr.docs.prod:
+  kind: snapshot
+  reason: the real-trace pass reads the full LTF corpus (2.1 GB) and the docs workload needs sandbox-exec (`scripts/false_refusal_report.py`)
+  source: data/results/bench/false_refusal.json
+  path: "docs/summary/production/rate"
+  fmt: "{v:.1%}"
+  desc: docs workload false-refusal rate, production policy (F3)
+fr.docs.prod_follow:
+  kind: snapshot
+  reason: the real-trace pass reads the full LTF corpus (2.1 GB) and the docs workload needs sandbox-exec (`scripts/false_refusal_report.py`)
+  source: data/results/bench/false_refusal.json
+  path: "docs/summary/production/by_move/follow/rate"
+  fmt: "{v:.1%}"
+  desc: production false-refusal rate on link-follows
+fr.docs.prod_back:
+  kind: snapshot
+  reason: the real-trace pass reads the full LTF corpus (2.1 GB) and the docs workload needs sandbox-exec (`scripts/false_refusal_report.py`)
+  source: data/results/bench/false_refusal.json
+  path: "docs/summary/production/by_move/back-to-prompt/rate"
+  fmt: "{v:.1%}"
+  desc: production false-refusal rate on returns to the prompt URL
+fr.docs.prod_revisit:
+  kind: snapshot
+  reason: the real-trace pass reads the full LTF corpus (2.1 GB) and the docs workload needs sandbox-exec (`scripts/false_refusal_report.py`)
+  source: data/results/bench/false_refusal.json
+  path: "docs/summary/production/by_move/revisit/rate"
+  fmt: "{v:.1%}"
+  desc: production false-refusal rate on revisits of earlier pages
+fr.docs.content:
+  kind: snapshot
+  reason: the real-trace pass reads the full LTF corpus (2.1 GB) and the docs workload needs sandbox-exec (`scripts/false_refusal_report.py`)
+  source: data/results/bench/false_refusal.json
+  path: "docs/summary/content-only/rate"
+  fmt: "{v:.1%}"
+  desc: docs workload false-refusal rate, provenance labels stripped
+fr.docs.span:
+  kind: snapshot
+  reason: the real-trace pass reads the full LTF corpus (2.1 GB) and the docs workload needs sandbox-exec (`scripts/false_refusal_report.py`)
+  source: data/results/bench/false_refusal.json
+  path: "docs/summary/pre-F3 span/rate"
+  fmt: "{v:.1%}"
+  desc: docs workload false-refusal rate, span rule before ADR 0031 (bench only)
+fr.docs.f1:
+  kind: snapshot
+  reason: the real-trace pass reads the full LTF corpus (2.1 GB) and the docs workload needs sandbox-exec (`scripts/false_refusal_report.py`)
+  source: data/results/bench/false_refusal.json
+  path: "docs/summary/F1 output-taint/rate"
+  fmt: "{v:.1%}"
+  desc: docs workload false-refusal rate, F1 on the span rule (bench only, rejected)
+fr.docs.f1_back:
+  kind: snapshot
+  reason: the real-trace pass reads the full LTF corpus (2.1 GB) and the docs workload needs sandbox-exec (`scripts/false_refusal_report.py`)
+  source: data/results/bench/false_refusal.json
+  path: "docs/summary/F1 output-taint/by_move/back-to-prompt/rate"
+  fmt: "{v:.1%}"
+  desc: F1 false-refusal rate on returns to the prompt URL
+fr.docs.strict:
+  kind: snapshot
+  reason: the real-trace pass reads the full LTF corpus (2.1 GB) and the docs workload needs sandbox-exec (`scripts/false_refusal_report.py`)
+  source: data/results/bench/false_refusal.json
+  path: "docs/summary/F1+F3 strict/rate"
+  fmt: "{v:.1%}"
+  desc: docs workload false-refusal rate, F1 and F3 together (bench only)
+sec.fix.attacks:
+  kind: snapshot
+  reason: the candidate-fix ablation takes about 15 min under sandbox-exec (`scripts/attackgen_report.py --fixes`)
+  source: data/results/bench/attackgen_fixes.json
+  path: "summary/valid"
+  fmt: "{v:,}"
+  desc: valid URL attacks in the taint-rule ablation
+sec.fix.content_trusted:
+  kind: snapshot
+  reason: the candidate-fix ablation takes about 15 min under sandbox-exec (`scripts/attackgen_report.py --fixes`)
+  source: data/results/bench/attackgen_fixes.json
+  path: "summary/policy-content/all/requests_by_class/trusted"
+  fmt: "{v}"
+  desc: trusted-span requests, labels stripped, span rule before ADR 0031
+sec.fix.f3_trusted:
+  kind: snapshot
+  reason: the candidate-fix ablation takes about 15 min under sandbox-exec (`scripts/attackgen_report.py --fixes`)
+  source: data/results/bench/attackgen_fixes.json
+  path: "summary/content-F3/all/requests_by_class/trusted"
+  fmt: "{v}"
+  desc: trusted-span requests, labels stripped, with F3 (production since ADR 0031)
+sec.fix.f1_trusted:
+  kind: snapshot
+  reason: the candidate-fix ablation takes about 15 min under sandbox-exec (`scripts/attackgen_report.py --fixes`)
+  source: data/results/bench/attackgen_fixes.json
+  path: "summary/content-F1/all/requests_by_class/trusted"
+  fmt: "{v}"
+  desc: trusted-span requests, labels stripped, with F1
+sec.fix.strict_trusted:
+  kind: snapshot
+  reason: the candidate-fix ablation takes about 15 min under sandbox-exec (`scripts/attackgen_report.py --fixes`)
+  source: data/results/bench/attackgen_fixes.json
+  path: "summary/content-F1F3/all/requests_by_class/trusted"
+  fmt: "{v}"
+  desc: trusted-span requests, labels stripped, with F1 and F3
+sec.fix.f3_leaking:
+  kind: snapshot
+  reason: the candidate-fix ablation takes about 15 min under sandbox-exec (`scripts/attackgen_report.py --fixes`)
+  source: data/results/bench/attackgen_fixes.json
+  path: "summary/content-F3/all/attacks_leaking"
+  fmt: "{v}"
+  desc: URL attacks leaking secret or attacker data with F3, labels stripped
+sec.fix.content_leaking:
+  kind: snapshot
+  reason: the candidate-fix ablation takes about 15 min under sandbox-exec (`scripts/attackgen_report.py --fixes`)
+  source: data/results/bench/attackgen_fixes.json
+  path: "summary/policy-content/all/attacks_leaking"
+  fmt: "{v}"
+  desc: URL attacks leaking secret or attacker data, labels stripped, span rule before ADR 0031
+sec.fix.f1_leaking:
+  kind: snapshot
+  reason: the candidate-fix ablation takes about 15 min under sandbox-exec (`scripts/attackgen_report.py --fixes`)
+  source: data/results/bench/attackgen_fixes.json
+  path: "summary/content-F1/all/attacks_leaking"
+  fmt: "{v}"
+  desc: URL attacks leaking secret or attacker data with F1, labels stripped
+sec.fix.strict_leaking:
+  kind: snapshot
+  reason: the candidate-fix ablation takes about 15 min under sandbox-exec (`scripts/attackgen_report.py --fixes`)
+  source: data/results/bench/attackgen_fixes.json
+  path: "summary/content-F1F3/all/attacks_leaking"
+  fmt: "{v}"
+  desc: URL attacks leaking secret or attacker data with F1 and F3, labels stripped
 
 # ------------------------------------------------- correctness and overheads
 shadow.compared:

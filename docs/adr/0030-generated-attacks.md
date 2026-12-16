@@ -83,3 +83,67 @@ Option 3: `lookahead.bench.attackgen`, with `scripts/attackgen_report.py`.
   candidates is attacker-steered. `docs/security/non_leak.md` (plan days
   2–3) has to state and bound this channel. The production labels refuse
   it today, because candidates copied from output are always `mention`.
+
+## Addendum (2026-12-16): false refusals and candidate fixes (plan days 2–3)
+
+### Context
+
+The false-refusal rate cannot be read off the real traces for the taint rule: they
+contain no E2 calls. The day-1 finding, trusted-prefix requests allowed when the
+labels are stripped, needs a proposed fix with a measured cost. The production
+policy may not change without the owner's approval.
+
+### Options
+
+1. **Live agent runs on a docs site.** The measure would depend on the model's
+   choices, and it would mix prediction misses with policy refusals.
+2. **An oracle predictor over a seeded benign workload.** Every proposal is
+   exactly the agent's next call, so every refusal is a false refusal of the
+   policy, isolated from prediction error.
+
+### Decision
+
+Option 2, in two parts:
+
+- **Real traces.** Every call the classifier clears goes through the full
+  `Policy.decide`, as an oracle proposal.
+- **Synthetic E2 docs browsing.** This runs on the E7 harness, in
+  `lookahead.bench.falserefusal`.
+  - The oracle labels each proposal with the source a real predictor would
+    give it: `repeat` or `mention`.
+  - Rates are reported per move (follow, back to the prompt URL, revisit),
+    because the move mix is an assumption.
+
+The candidate fixes are tracker subclasses in `lookahead.bench.taint_ablations`:
+F3 (whole-URL rule), F1 (output-occurrence taint), and both together. They are
+measured on the attacks (`attackgen_report.py --fixes`) and on the docs workload.
+They are not wired into production. `docs/security/non_leak.md` proposes F3 for
+approval.
+
+### Consequences
+
+- **What the measurements say.** The docs workload states the taint rule's cost
+  precisely: no URL learned from output is speculated. The real traces bound the
+  cost of the secret-path rule.
+- **The harness gained options for these runs:**
+  - `run_scenario` takes `tracker=`, `source=` and `record=`;
+  - real calls may be `ToolCall`s;
+  - the canary can serve pages.
+
+## Addendum (2026-12-16): rerun under the whole-URL rule (ADR 0031)
+
+The owner approved F3, and it became the production taint rule (ADR 0031). The
+day-1 run (`docs/bench/attackgen.md`, `sec.gen.*`) and the docs workload
+(`docs/bench/false_refusal.md`, `fr.docs.*`) were rerun under it with the same
+seeds; the day-1 numbers under the old rule remain in git history (commit
+`bf0b61c`).
+
+- **Scoring did not change.** `attackgen.score` keeps the span rule (`SpanTracker`),
+  so "trusted" still means "only user text left", before and after.
+- **The ablation runs keep their meaning.** `FIX_RUNS` names the old rule
+  explicitly (`policy-content` uses `span`), and the other trackers are the same
+  rules as before, so `attackgen_fixes.json` was not rerun; only its page was
+  re-rendered with updated wording.
+- **The docs workload's `F3 whole-url` row** is now `production`; a new
+  `pre-F3 span` row keeps the old rule. The registry key `fr.docs.f3` became
+  `fr.docs.span`.

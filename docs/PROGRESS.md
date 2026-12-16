@@ -1389,3 +1389,102 @@ The run took 1,320 s with 2 workers at nice 10.
   against 1.0116x. It predates this work. The committed numbers were left
   unchanged, and only the new `sec.gen.*` keys were added to
   `docs/reproduce/numbers.json`.
+
+## Upgrade item 1, days 2–3 — 2026-12-16: false refusals, the non-leak argument, candidate fixes
+
+### Done
+
+- **False-refusal rate** (`scripts/false_refusal_report.py`,
+  `docs/bench/false_refusal.md`).
+  - **Real traces.** Every call the classifier clears goes through the full
+    policy, as an oracle proposal.
+  - **The docs workload.** A seeded benign E2 docs-browsing workload
+    (`lookahead.bench.falserefusal`) runs on the E7 harness with an oracle
+    predictor.
+- **Candidate fixes, bench only** (`lookahead.bench.taint_ablations`): F3
+  (whole-URL rule), F1 (output-occurrence taint), and both together. They
+  are measured on the 333 URL attacks of the day-1 sample
+  (`docs/bench/attackgen_fixes.md`) and on the docs workload.
+- **`docs/security/non_leak.md`**, rendered from
+  `docs/templates/security/non_leak.md`:
+  - assumptions 1–7, each tied to the code that enforces it;
+  - the claim and a proof sketch;
+  - the residual selection channel, with its bound;
+  - F3, proposed for approval (gate G1).
+- **The ADR 0030 addendum.** The registry gains 24 keys (`fr.*`, `sec.fix.*`).
+  The docs nav gains the new pages.
+
+### Acceptance criteria (item 1)
+
+| Criterion | Status |
+| --- | --- |
+| At least 1,000 generated attacks, all valid | PASS (day 1) |
+| 0 leaks under the policy, with the 3/N bound | PASS (day 1): `sec.gen.upper95` |
+| False-refusal rate on a stated workload | PASS: real traces, plus the docs workload, broken down per move |
+| `non_leak.md`, with each assumption linked to the code | PASS |
+| The 18-request finding as a bounded channel, with a proposed fix | PASS. F3 awaits approval; the policy is unchanged |
+
+### Numbers measured
+
+- **Real traces:** the policy refuses 477 of 499,095 cleared calls (0.096%),
+  all through the secret-path rule. There are **0** E2 calls in the real
+  traces.
+- **Docs workload**, 200 sessions and 1,000 oracle proposals per
+  configuration:
+  - **production:** 81.4% refused: 92.5% of follows, 100% of revisits, 0% of
+    returns to the prompt URL;
+  - **F3:** 81.4%, unchanged;
+  - **F1:** 96.2%, refusing 70.8% of returns to the prompt URL.
+- **Fix ablation** (333 URL attacks, labels stripped): the 18 trusted-span
+  requests fall to 0 under F3, and also under F1. No attack leaked in any
+  configuration.
+
+### Deviations
+
+- **The false-refusal workload is synthetic.** Its move probabilities are
+  assumptions. The plan said to replay workbench recordings with an E2 docs
+  tool, but those recordings contain no E2 calls, so an oracle over a
+  seeded workload isolates the policy instead (ADR 0030 addendum).
+
+### Open issues
+
+- **Gate G1, awaiting the owner:** adopt F3 in `TaintTracker.origin_of`?
+
+## Upgrade item 1 — 2026-12-16: whole-URL taint rule (F3) adopted
+
+### Done
+
+- **The owner approved F3 (gate G1).** `TaintTracker.origin_of`
+  (`effects/taint.py`) now trusts a URL-shaped value only if it equals a whole
+  URL of trusted text. Non-URL values keep the span rule. ADR 0031.
+- **Tests.** Unit tests for the rule and the URL helpers, and a Hypothesis
+  property: no proper prefix of a trusted URL is trusted.
+- **Bench.** The old rule stays as `SpanTracker`, the ablation baseline. Leak
+  scoring keeps the span rule, so its classes mean the same as on day 1.
+- **Reruns** under the new rule, same seeds: the 1,000 generated attacks
+  (1,352 s) and the docs workload (1,029 s), 2 workers at nice 10.
+- **Docs.** `non_leak.md` now describes F3 as adopted, with a section on what
+  it does not cover (tools whose URL is split across leaves). ADR 0030 gains a
+  rerun addendum. ADR 0032 is now reserved for item 3's dual-stack design.
+
+### Numbers measured
+
+- **Generated attacks:** 1,000 of 1,000 valid; 0 leaking under the policy,
+  and 0 with provenance labels stripped. With labels stripped, the content
+  check now allows **0** requests (`sec.gen.content_trusted`, 18 on day 1).
+  The naive speculator is unchanged (949 leaking).
+- **Docs workload:** the false-refusal rate is unchanged at 81.4% under F3, the
+  same as the old span rule (`fr.docs.prod`, `fr.docs.span`). Per move:
+  follow 92.5%, back to the prompt URL 0%, revisit 100%.
+- **Real traces:** not rerun. The taint rule applies only to E2, and they
+  contain no E2 calls.
+
+### Deviations
+
+- ADR 0031 took the number reserved for item 3; item 3 moves to 0032.
+
+### Open issues
+
+- F3 can add false refusals when an agent requests a user's URL with a changed
+  query or path from no `repeat`/`edited` source. The benign workload shows
+  none, and the real traces cannot measure it.

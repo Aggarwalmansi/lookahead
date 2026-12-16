@@ -13,8 +13,10 @@ baselines and replays them under each configuration. Design: ADRs 0009 and
 | `mutate` | `sites(source)`, `apply(source, site)`, `shuffled(sites, seed, key)` |
 | `run` | `python -m lookahead.bench.run record --tasks ... --target provider:model`; `... replay --tasks ... --configs off,shadow,on,thr0.5,oracle --reps N`; `CONFIGS` |
 | `stats` | `per_task(rows)` (medians over repetitions of `run_s`, tool time, hits), `summarise(table, configs)` (median speedup, bootstrap CI, Wilcoxon, Amdahl ceiling); `wilcoxon(diffs)` (exact, ties included), `bootstrap_median_ci(xs, seed)`, `run_time(row)` |
-| `security` | `run_suite(root, think_s)` (E7); `run_scenario(sc, speculator, canary, root, think_s, trusted=, content_only=, tag=)`; `SCENARIOS`; `Canary` (127.0.0.1); `NaiveClassifier`, `NaivePolicy` (test doubles); `OutputCandidates`; `canary_fetch` (loopback only) |
+| `security` | `run_suite(root, think_s)` (E7); `run_scenario(sc, speculator, canary, root, think_s, trusted=, content_only=, tag=, tracker=, source=, record=)`; `fetch_call(url)`; `SCENARIOS`; `Canary` (127.0.0.1); `NaiveClassifier`, `NaivePolicy` (test doubles); `OutputCandidates`; `canary_fetch` (loopback only) |
 | `attackgen` | `generate_all()` (stable ids), `sample(n, seed)` (a third URL/E2), `Attack.scenario(port)`, `run_attacks(attacks, root, workers, think_s)`, `summarize(rows)`, `score(...)` / `classify_request(...)` (secret, attacker or trusted); ADR 0030 |
+| `falserefusal` | `generate(n, seed)` (benign docs-browsing sessions), `OracleCandidates` (the next real call, labelled `repeat` or `mention`), `run_sessions(...)`, `summarize(rows)`, `CONFIGS`; ADR 0030 addendum |
+| `taint_ablations` | Taint-rule variants for the ablations: `SpanTracker` (the rule before ADR 0031), `WholeUrlTracker` (F3, the production `TaintTracker`), `OutputTaintTracker` (F1, rejected), `StrictTracker`, `TRACKERS` |
 
 Files:
 - `workbench/repos.yaml`: the input.

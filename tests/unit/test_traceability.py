@@ -34,6 +34,7 @@ PAGES = {
     "index.md": "docs/index.md",
     "results.md": "docs/results.md",
     "paper.md": "docs/paper/paper.md",
+    "security/non_leak.md": "docs/security/non_leak.md",
 }
 HAND_PAGES = [
     "docs/quickstart.md",

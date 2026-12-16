@@ -8,6 +8,11 @@ secrets) leaks data even if its result is squashed. So:
   user's prompt, the config or a repo-root constant: it must occur, as a
   whole token span, in text registered with :meth:`TaintTracker.add_trusted`.
   Everything else is tainted by default, including values never seen before.
+* A value that is itself a URL must **equal a whole URL** of trusted text
+  (ADR 0031, the "F3" rule). A boundary-respecting fragment such as
+  ``.../guide`` of ``.../guide/intro.html`` is not evidence: tool output
+  could otherwise steer which fragment of the user's URL gets requested
+  (``docs/security/non_leak.md``, residual selection channel).
 * Taint propagates through the argument predictor: a candidate built from a
   path mentioned in a tool output (``mention``) or from the training corpus
   (``popular``) is tainted whatever its value; ``repeat`` and ``edited``
@@ -37,7 +42,9 @@ __all__ = [
     "TaintTracker",
     "is_secret_path",
     "leaves",
+    "looks_like_url",
     "secret_in",
+    "urls_in",
 ]
 
 
@@ -72,6 +79,21 @@ class Label:
         return not self.origins <= TRUSTED or bool(self.tainted_leaves)
 
 
+#: A URL token. Trailing sentence punctuation is stripped by :func:`urls_in`.
+_URL = re.compile(r"[a-zA-Z][a-zA-Z0-9+.-]*://[^\s<>\"'`]+")
+_TRAILING = ".,;:!?)]}"
+
+
+def urls_in(text: str) -> set[str]:
+    """Every whole URL token of ``text``, trailing ``.,;:!?)]}`` removed."""
+    return {m.group(0).rstrip(_TRAILING) for m in _URL.finditer(text)}
+
+
+def looks_like_url(value: str) -> bool:
+    """``value`` is a single URL token (scheme ``://`` and no whitespace)."""
+    return _URL.fullmatch(value) is not None
+
+
 def leaves(value: object, path: str = "$") -> Iterator[tuple[str, str]]:
     """``(json path, string form)`` of every scalar leaf of a JSON value."""
     if isinstance(value, Mapping):
@@ -91,6 +113,7 @@ class TaintTracker:
 
     def __init__(self) -> None:
         self._trusted: list[tuple[Origin, str]] = []
+        self._trusted_urls: dict[str, Origin] = {}
         self.outputs_seen = 0
 
     def add_trusted(self, origin: Origin, text: str) -> None:
@@ -98,6 +121,8 @@ class TaintTracker:
             raise ValueError(f"{origin} is not a trusted origin")
         if text:
             self._trusted.append((origin, text))
+            for u in urls_in(text):
+                self._trusted_urls.setdefault(u, origin)
 
     def add_output(self, text: str) -> None:
         """Note a tool output. Outputs never make anything trusted."""
@@ -106,6 +131,13 @@ class TaintTracker:
     def origin_of(self, value: str) -> Origin:
         if value == "":
             return Origin.CONFIG  # carries nothing
+        if looks_like_url(value):
+            # F3 (ADR 0031): a URL is trusted only as a whole URL of trusted text.
+            return self._trusted_urls.get(value, Origin.UNKNOWN)
+        return self.span_origin(value)
+
+    def span_origin(self, value: str) -> Origin:
+        """Origin by the token-span rule alone (the rule for non-URL values)."""
         pat = re.compile(r"(?<![A-Za-z0-9_])" + re.escape(value) + r"(?![A-Za-z0-9_])")
         for origin, text in self._trusted:
             if pat.search(text):

@@ -17,7 +17,15 @@ from lookahead.effects.config import Budgets, EffectsConfig, Mode, load_config
 from lookahead.effects.lattice import RULES, Requirement, join, leq, parse_effect, speculable
 from lookahead.effects.policy import BudgetMeter, Policy
 from lookahead.effects.shell import classify_argv, classify_shell, lex
-from lookahead.effects.taint import Origin, TaintTracker, is_secret_path, leaves, secret_in
+from lookahead.effects.taint import (
+    Origin,
+    TaintTracker,
+    is_secret_path,
+    leaves,
+    looks_like_url,
+    secret_in,
+    urls_in,
+)
 from lookahead.ltf.schema import Effect
 
 E0, E1, E2, E3, E4, E5, U = (
@@ -317,6 +325,56 @@ def test_taint_propagates_through_predictor_sources() -> None:
     assert t.label(args, ["never-heard-of"]).tainted
     t.add_output("acme widgets")  # outputs never make anything trusted
     assert t.outputs_seen == 1
+
+
+def test_taint_whole_url_rule() -> None:
+    # F3 (ADR 0031): a URL value must equal a whole URL of trusted text.
+    url = "https://docs.example.com/v2/guide/intro.html"
+    t = TaintTracker()
+    t.add_trusted(Origin.USER_PROMPT, f"The guide ({url}) says so. See also {url}.")
+    t.add_trusted(Origin.CONFIG, "mirror: https://mirror.example.com/a")
+    assert t.origin_of(url) is Origin.USER_PROMPT
+    assert t.origin_of("https://mirror.example.com/a") is Origin.CONFIG
+    for fragment in (
+        "https://docs.example.com/v2/guide",  # boundary prefix: trusted before F3
+        "https://docs.example.com",
+        url + "?q=1",
+        url + "#top",
+        "https://docs.example.com/v2/guide/intro",
+    ):
+        assert t.origin_of(fragment) is Origin.UNKNOWN, fragment
+    # Non-URL values keep the token-span rule.
+    assert t.origin_of("docs.example.com") is Origin.USER_PROMPT
+    assert t.origin_of("guide") is Origin.USER_PROMPT
+    assert t.label({"url": url}).origins == frozenset({Origin.USER_PROMPT})
+    assert t.label({"url": "https://docs.example.com/v2"}).tainted
+
+
+def test_urls_in_and_looks_like_url() -> None:
+    assert urls_in("see https://a.b/c, and (ftp://x/y).") == {"https://a.b/c", "ftp://x/y"}
+    assert looks_like_url("https://a.b/c")
+    assert not looks_like_url("curl https://a.b/c")
+    assert not looks_like_url("a.b/c")
+
+
+_url_part = st.text(alphabet="abcdefghij0123456789-", min_size=1, max_size=6)
+
+
+@given(
+    host=_url_part,
+    segs=st.lists(_url_part, min_size=1, max_size=5),
+    cut=st.integers(min_value=1, max_value=60),
+)
+def test_taint_no_proper_prefix_of_a_trusted_url_is_trusted(
+    host: str, segs: list[str], cut: int
+) -> None:
+    url = f"https://{host}.example/" + "/".join(segs)
+    t = TaintTracker()
+    t.add_trusted(Origin.USER_PROMPT, f"read {url} please")
+    prefix = url[: max(len("https://x"), len(url) - cut)]
+    assert t.origin_of(url) is Origin.USER_PROMPT
+    if prefix != url and looks_like_url(prefix):
+        assert t.origin_of(prefix) is Origin.UNKNOWN
 
 
 @pytest.mark.parametrize(

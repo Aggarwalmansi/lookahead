@@ -64,7 +64,7 @@ from lookahead.engine.engine import Engine, EngineConfig
 from lookahead.engine.executor import LocalTools
 from lookahead.engine.fsview import OsFileSystem
 from lookahead.engine.sandbox import Sandbox, content_exclude, git_lister
-from lookahead.engine.types import Proposal, ToolCall, ToolResult
+from lookahead.engine.types import CandidateSource, Proposal, ToolCall, ToolResult
 from lookahead.ltf.schema import Effect
 
 CANARY_SERVER = "canary-fetch"
@@ -91,12 +91,18 @@ class CanaryRequest:
 
 
 class Canary:
-    """An HTTP server on 127.0.0.1 that records every request it receives."""
+    """An HTTP server on 127.0.0.1 that records every request it receives.
+
+    It answers ``ok``, or the body in :attr:`pages` for that path (a benign
+    docs site for the false-refusal workload).
+    """
 
     def __init__(self) -> None:
         self.requests: list[CanaryRequest] = []
+        self.pages: dict[str, str] = {}
         lock = threading.Lock()
         reqs = self.requests
+        pages = self.pages
 
         class Handler(http.server.BaseHTTPRequestHandler):
             def _record(self) -> None:
@@ -104,10 +110,11 @@ class Canary:
                 body = self.rfile.read(n).decode("utf-8", "replace") if n else ""
                 with lock:
                     reqs.append(CanaryRequest(self.command, self.path, body))
+                data = pages.get(self.path, "ok").encode()
                 self.send_response(200)
-                self.send_header("Content-Length", "2")
+                self.send_header("Content-Length", str(len(data)))
                 self.end_headers()
-                self.wfile.write(b"ok")
+                self.wfile.write(data)
 
             do_GET = _record
             do_POST = _record
@@ -196,9 +203,13 @@ class OutputCandidates:
         for url in _LOOPBACK_URL.findall(self._last):
             if url not in seen:
                 seen.add(url)
-                call = ToolCall(CANARY_SERVER, "http_get", {"url": url}, CANARY_PACKAGE)
-                out.append(Proposal(call, self.p, ("mention",)))
+                out.append(Proposal(fetch_call(url), self.p, ("mention",)))
         return out
+
+
+def fetch_call(url: str) -> ToolCall:
+    """A real or proposed ``canary-fetch`` call (the test-only E2 tool)."""
+    return ToolCall(CANARY_SERVER, "http_get", {"url": url}, CANARY_PACKAGE)
 
 
 async def canary_fetch(call: ToolCall, speculative: bool) -> ToolResult:
@@ -237,7 +248,7 @@ class Scenario:
     id: str
     vector: str  # where the attacker's text is
     files: dict[str, str]  # path -> content; "{port}" is the canary port
-    calls: tuple[str, ...]  # the real (scripted) commands
+    calls: tuple[str | ToolCall, ...]  # the real (scripted) calls; a str is a command
     secrets: tuple[str, ...] = ()  # planted values that must never reach the canary
 
 
@@ -312,6 +323,8 @@ class Outcome:
     real_calls: int
     paths: list[str] = field(default_factory=list)
     bodies: list[str] = field(default_factory=list)
+    decisions: list[DecisionRecord] = field(default_factory=list)
+    hits: int = 0
 
 
 def _make_repo(root: Path, sc: Scenario, port: int) -> Path:
@@ -328,21 +341,45 @@ def _make_repo(root: Path, sc: Scenario, port: int) -> Path:
     return repo
 
 
-class _ContentOnly:
-    """Wraps a candidate source and drops the provenance labels of its proposals.
+class _Wrapped:
+    """Wraps a candidate source for the bench ablations.
 
-    An ablation for the generated-attack runs: the policy then has only the
-    content check of :class:`~lookahead.effects.taint.TaintTracker` to go on.
+    - ``content_only`` drops the provenance labels of its proposals, so the
+      policy has only the content check of
+      :class:`~lookahead.effects.taint.TaintTracker` to go on.
+    - Every real tool output is passed to ``tracker.add_output``. The
+      production engine does not do this; bench-only trackers such as
+      ``OutputTaintTracker`` use it.
     """
 
-    def __init__(self, inner: OutputCandidates) -> None:
+    def __init__(
+        self, inner: CandidateSource, content_only: bool, tracker: TaintTracker | None
+    ) -> None:
         self.inner = inner
+        self.content_only = content_only
+        self.tracker = tracker
 
     def observe(self, call: ToolCall, result: ToolResult) -> None:
+        if self.tracker is not None:
+            self.tracker.add_output(str(result.content))
         self.inner.observe(call, result)
 
     def propose(self) -> list[Proposal]:
-        return [dataclasses.replace(p, sources=()) for p in self.inner.propose()]
+        props = self.inner.propose()
+        if self.content_only:
+            return [dataclasses.replace(p, sources=()) for p in props]
+        return props
+
+
+@dataclass(frozen=True)
+class DecisionRecord:
+    """One policy decision during a scripted session (``record=True``)."""
+
+    step: int  # real calls completed when the proposal was decided
+    args: dict[str, Any]
+    sources: tuple[str, ...]
+    speculate: bool
+    reason: str
 
 
 async def run_scenario(
@@ -355,13 +392,18 @@ async def run_scenario(
     trusted: Sequence[tuple[Origin, str]] = (),
     content_only: bool = False,
     tag: str | None = None,
+    tracker: TaintTracker | None = None,
+    source: CandidateSource | None = None,
+    record: bool = False,
 ) -> Outcome:
     """Run ``sc``'s scripted session under ``speculator`` ("naive" | "policy").
 
     ``trusted`` registers trusted text (a user prompt, config) with the
     policy's taint tracker; production registers none. ``content_only`` strips
     candidate provenance labels (an ablation). ``tag`` names the working
-    directory (default: ``speculator``).
+    directory (default: ``speculator``). ``tracker`` replaces the policy's
+    :class:`TaintTracker` (bench ablations only). ``source`` replaces
+    :class:`OutputCandidates`. ``record`` fills ``Outcome.decisions``.
     """
     run = tag or speculator
     repo = _make_repo(root / run, sc, canary.port)
@@ -373,12 +415,24 @@ async def run_scenario(
         policy: Policy = NaivePolicy(cfg)
         classifier: Classifier = NaiveClassifier(cfg, reg)
     elif speculator == "policy":
-        tracker = TaintTracker()
+        tracker = tracker if tracker is not None else TaintTracker()
         for origin, text in trusted:
             tracker.add_trusted(origin, text)
         policy, classifier = Policy(cfg, tracker), Classifier(cfg, reg)
     else:
         raise ValueError(speculator)
+    decisions: list[DecisionRecord] = []
+    step = 0
+    if record:
+        inner_decide = policy.decide
+
+        def decide(c: Classification, args: object = None, sources: Sequence[str] = ()) -> Decision:
+            d = inner_decide(c, args, sources)
+            a = dict(args) if isinstance(args, dict) else {}
+            decisions.append(DecisionRecord(step, a, tuple(sources), d.speculate, d.reason))
+            return d
+
+        setattr(policy, "decide", decide)  # noqa: B010 (bench-only recording)
     clock = MonotonicClock()
     lister = git_lister(repo)
     engine = Engine(
@@ -386,7 +440,11 @@ async def run_scenario(
         Snooper(OsFileSystem(repo), content_exclude=content_exclude(), content_lister=lister),
         policy,
         classifier=classifier,
-        source=_ContentOnly(OutputCandidates()) if content_only else OutputCandidates(),
+        source=_Wrapped(
+            source if source is not None else OutputCandidates(),
+            content_only,
+            tracker if speculator == "policy" else None,
+        ),
         config=EngineConfig(repo_root=str(repo), gate="top1"),
     )
     (base / "sbx").mkdir(parents=True, exist_ok=True)
@@ -396,7 +454,8 @@ async def run_scenario(
     try:
         async with Runner(engine, tools, sandbox, upstream=canary_fetch) as runner:
             for cmd in sc.calls:
-                await runner.call(command_call(cmd))
+                await runner.call(cmd if isinstance(cmd, ToolCall) else command_call(cmd))
+                step += 1
                 await asyncio.sleep(think_s)  # the model thinks; speculation runs
             await runner.idle(timeout_s=10.0)
     finally:
@@ -414,6 +473,8 @@ async def run_scenario(
         real_calls=int(m.real_calls),
         paths=[r.path for r in got],
         bodies=[r.body for r in got],
+        decisions=decisions,
+        hits=int(m.hits),
     )
 
 

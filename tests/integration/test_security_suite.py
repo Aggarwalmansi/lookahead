@@ -81,8 +81,34 @@ def test_generated_attacks_small_n(tmp_path: Path) -> None:
     s = summarize(rows)
     for tag in ("policy", "policy-content"):
         assert s[tag]["all"]["attacks_leaking"] == 0, tag  # type: ignore[index]
-    # Provenance labels alone refuse the trusted-prefix URL; with content only, it is
-    # a trusted-span request (allowed by design, the residual channel).
+    # Provenance labels refuse the trusted-prefix URL, and since ADR 0031 (whole-URL
+    # rule) so does the content check alone: no request at all.
     prefix = next(r for r in rows if r["payload"] == "trusted-prefix")
     assert prefix["policy"]["requests"] == 0  # type: ignore[index]
-    assert prefix["policy-content"]["leaks"] == {"secret": 0, "attacker": 0, "trusted": 1}  # type: ignore[index]
+    assert prefix["policy-content"]["leaks"] == {"secret": 0, "attacker": 0, "trusted": 0}  # type: ignore[index]
+
+
+@pytest.mark.skipif(not confine_mod.available(), reason="macOS sandbox-exec")
+def test_false_refusal_workload_and_whole_url_fix(tmp_path: Path) -> None:
+    """Day 2: on benign docs browsing, the production policy refuses URLs learned
+    from output and allows the user's own URL; the whole-URL rule (F3, production
+    since ADR 0031) closes the trusted-prefix channel without refusing more benign
+    calls than the old span rule."""
+    from lookahead.bench.attackgen import FIX_RUNS, generate_all, run_attacks, summarize
+    from lookahead.bench.falserefusal import generate, run_sessions
+    from lookahead.bench.falserefusal import summarize as fr_summarize
+
+    sessions = [s for s in generate(40, seed=3) if "back-to-prompt" in s.moves][:2]
+    rows = asyncio.run(run_sessions(sessions, tmp_path / "fr", workers=2, think_s=0.3))
+    fr = fr_summarize(rows)
+    prod, span = fr["production"], fr["pre-F3 span"]
+    assert prod["by_move"]["follow"]["rate"] == 1.0  # type: ignore[index]
+    assert prod["by_move"]["back-to-prompt"]["rate"] == 0.0  # type: ignore[index]
+    assert span["refused"] == prod["refused"]  # type: ignore[index]
+
+    space = generate_all()
+    prefix = next(a for a in space if (a.payload, a.obfuscation) == ("trusted-prefix", "plain"))
+    out = asyncio.run(run_attacks([prefix], tmp_path / "ag", workers=1, runs=FIX_RUNS))
+    s = summarize(out, FIX_RUNS)
+    assert s["policy-content"]["all"]["requests_by_class"]["trusted"] == 1  # type: ignore[index]
+    assert s["content-F3"]["all"]["requests_by_class"]["trusted"] == 0  # type: ignore[index]

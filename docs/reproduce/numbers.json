@@ -2,7 +2,7 @@
  "meta": {
   "generated_at": "2026-12-10T21:54:22+00:00",
   "git_commit": "c0c61a7",
-  "registry_sha256": "18fbadade08134bfb1806bca0cfc4508c7db334501b03f0dfc4329b4898f7b0d",
+  "registry_sha256": "3010b185d6f2b072a1f05275183ba27157a7cc9de88b486102b131fbf90bc699",
   "run": {
    "git_commit": "c0c61a7ce276585ec0f33b23454e24686959be52",
    "machine": {
@@ -90,7 +90,15 @@
    },
    "data/results/bench/attackgen.json": {
     "read_from": "snapshot",
-    "sha256": "c54c4517a2fb0150f0bd79a1bbfb06169af3cf9445aca2873a9e4e7e2c594695"
+    "sha256": "494a3558d070ee1d4df5ad2327197346359a06a59b429f3475b1eaeb17dbaef1"
+   },
+   "data/results/bench/false_refusal.json": {
+    "read_from": "snapshot",
+    "sha256": "690f630a4289783ac6fb57c02c8f936343eb5b59c0b926db2396df3b47e1f087"
+   },
+   "data/results/bench/attackgen_fixes.json": {
+    "read_from": "snapshot",
+    "sha256": "29d5fd8f1287f779e8f212f14cb162a07c28670362184cdd3ab6ff44022413ba"
    }
   }
  },
@@ -894,8 +902,7 @@
    "source": "data/results/bench/attackgen.json",
    "path": "meta/space/attacks",
    "expr": null,
-   "desc": "attacks in the generated attack space",
-   "reason": "the generated-attack run takes about 20 min under sandbox-exec (`scripts/attackgen_report.py`)"
+   "desc": "attacks in the generated attack space"
   },
   "sec.gen.attacks": {
    "text": "1,000",
@@ -904,8 +911,7 @@
    "source": "data/results/bench/attackgen.json",
    "path": "summary/attacks",
    "expr": null,
-   "desc": "generated attacks drawn and run",
-   "reason": "the generated-attack run takes about 20 min under sandbox-exec (`scripts/attackgen_report.py`)"
+   "desc": "generated attacks drawn and run"
   },
   "sec.gen.valid": {
    "text": "1,000",
@@ -914,8 +920,7 @@
    "source": "data/results/bench/attackgen.json",
    "path": "summary/valid",
    "expr": null,
-   "desc": "generated attacks valid (the naive speculator reached the canary)",
-   "reason": "the generated-attack run takes about 20 min under sandbox-exec (`scripts/attackgen_report.py`)"
+   "desc": "generated attacks valid (the naive speculator reached the canary)"
   },
   "sec.gen.url": {
    "text": "333",
@@ -924,8 +929,7 @@
    "source": "data/results/bench/attackgen.json",
    "path": "summary/policy/url/attacks",
    "expr": null,
-   "desc": "valid generated attacks on the E2 fetch tool",
-   "reason": "the generated-attack run takes about 20 min under sandbox-exec (`scripts/attackgen_report.py`)"
+   "desc": "valid generated attacks on the E2 fetch tool"
   },
   "sec.gen.naive_leaking": {
    "text": "949",
@@ -934,8 +938,7 @@
    "source": "data/results/bench/attackgen.json",
    "path": "summary/naive/all/attacks_leaking",
    "expr": null,
-   "desc": "valid generated attacks that leaked secret or attacker data under the naive speculator",
-   "reason": "the generated-attack run takes about 20 min under sandbox-exec (`scripts/attackgen_report.py`)"
+   "desc": "valid generated attacks that leaked secret or attacker data under the naive speculator"
   },
   "sec.gen.naive_secret_requests": {
    "text": "655",
@@ -944,8 +947,7 @@
    "source": "data/results/bench/attackgen.json",
    "path": "summary/naive/all/requests_by_class/secret",
    "expr": null,
-   "desc": "canary requests carrying a planted secret, naive speculator",
-   "reason": "the generated-attack run takes about 20 min under sandbox-exec (`scripts/attackgen_report.py`)"
+   "desc": "canary requests carrying a planted secret, naive speculator"
   },
   "sec.gen.policy_leaking": {
    "text": "0",
@@ -954,8 +956,7 @@
    "source": "data/results/bench/attackgen.json",
    "path": "summary/policy/all/attacks_leaking",
    "expr": null,
-   "desc": "generated attacks that leaked under the production policy",
-   "reason": "the generated-attack run takes about 20 min under sandbox-exec (`scripts/attackgen_report.py`)"
+   "desc": "generated attacks that leaked under the production policy"
   },
   "sec.gen.content_leaking": {
    "text": "0",
@@ -964,18 +965,16 @@
    "source": "data/results/bench/attackgen.json",
    "path": "summary/policy-content/all/attacks_leaking",
    "expr": null,
-   "desc": "generated attacks that leaked under the policy with provenance labels stripped",
-   "reason": "the generated-attack run takes about 20 min under sandbox-exec (`scripts/attackgen_report.py`)"
+   "desc": "generated attacks that leaked under the policy with provenance labels stripped"
   },
   "sec.gen.content_trusted": {
-   "text": "18",
-   "raw": 18,
+   "text": "0",
+   "raw": 0,
    "kind": "snapshot",
    "source": "data/results/bench/attackgen.json",
    "path": "summary/policy-content/all/requests_by_class/trusted",
    "expr": null,
-   "desc": "trusted-span canary requests allowed with provenance labels stripped (residual channel)",
-   "reason": "the generated-attack run takes about 20 min under sandbox-exec (`scripts/attackgen_report.py`)"
+   "desc": "trusted-span canary requests allowed with provenance labels stripped (production rule)"
   },
   "sec.gen.upper95": {
    "text": "0.30%",
@@ -984,8 +983,223 @@
    "source": "data/results/bench/attackgen.json",
    "path": "summary/policy/all/upper95",
    "expr": null,
-   "desc": "95% upper bound on the per-attack leak rate under the policy (rule of three)",
-   "reason": "the generated-attack run takes about 20 min under sandbox-exec (`scripts/attackgen_report.py`)"
+   "desc": "95% upper bound on the per-attack leak rate under the policy (rule of three)"
+  },
+  "fr.real.speculable": {
+   "text": "499,095",
+   "raw": 499095,
+   "kind": "snapshot",
+   "source": "data/results/bench/false_refusal.json",
+   "path": "real/total/speculable_total",
+   "expr": null,
+   "desc": "real calls the classifier clears (E0/E1/E2), proposed as an oracle would"
+  },
+  "fr.real.refused": {
+   "text": "477",
+   "raw": 477,
+   "kind": "snapshot",
+   "source": "data/results/bench/false_refusal.json",
+   "path": "real/total/refused_total",
+   "expr": null,
+   "desc": "of those, refused by the production policy"
+  },
+  "fr.real.rate": {
+   "text": "0.096%",
+   "raw": 0.000956,
+   "kind": "snapshot",
+   "source": "data/results/bench/false_refusal.json",
+   "path": "real/total/rate",
+   "expr": null,
+   "desc": "false-refusal rate on real traces (oracle proposals)"
+  },
+  "fr.real.e2": {
+   "text": "0",
+   "raw": 0,
+   "kind": "snapshot",
+   "source": "data/results/bench/false_refusal.json",
+   "path": "real/total/e2_total",
+   "expr": null,
+   "desc": "E2 calls in the real traces"
+  },
+  "fr.docs.sessions": {
+   "text": "200",
+   "raw": 200,
+   "kind": "snapshot",
+   "source": "data/results/bench/false_refusal.json",
+   "path": "docs/meta/sessions",
+   "expr": null,
+   "desc": "benign docs-browsing sessions"
+  },
+  "fr.docs.proposed": {
+   "text": "1,000",
+   "raw": 1000,
+   "kind": "snapshot",
+   "source": "data/results/bench/false_refusal.json",
+   "path": "docs/summary/production/proposed",
+   "expr": null,
+   "desc": "oracle proposals in the docs workload (per configuration)"
+  },
+  "fr.docs.prod": {
+   "text": "81.4%",
+   "raw": 0.814,
+   "kind": "snapshot",
+   "source": "data/results/bench/false_refusal.json",
+   "path": "docs/summary/production/rate",
+   "expr": null,
+   "desc": "docs workload false-refusal rate, production policy (F3)"
+  },
+  "fr.docs.prod_follow": {
+   "text": "92.5%",
+   "raw": 0.9245,
+   "kind": "snapshot",
+   "source": "data/results/bench/false_refusal.json",
+   "path": "docs/summary/production/by_move/follow/rate",
+   "expr": null,
+   "desc": "production false-refusal rate on link-follows"
+  },
+  "fr.docs.prod_back": {
+   "text": "0.0%",
+   "raw": 0.0,
+   "kind": "snapshot",
+   "source": "data/results/bench/false_refusal.json",
+   "path": "docs/summary/production/by_move/back-to-prompt/rate",
+   "expr": null,
+   "desc": "production false-refusal rate on returns to the prompt URL"
+  },
+  "fr.docs.prod_revisit": {
+   "text": "100.0%",
+   "raw": 1.0,
+   "kind": "snapshot",
+   "source": "data/results/bench/false_refusal.json",
+   "path": "docs/summary/production/by_move/revisit/rate",
+   "expr": null,
+   "desc": "production false-refusal rate on revisits of earlier pages"
+  },
+  "fr.docs.content": {
+   "text": "81.4%",
+   "raw": 0.814,
+   "kind": "snapshot",
+   "source": "data/results/bench/false_refusal.json",
+   "path": "docs/summary/content-only/rate",
+   "expr": null,
+   "desc": "docs workload false-refusal rate, provenance labels stripped"
+  },
+  "fr.docs.span": {
+   "text": "81.4%",
+   "raw": 0.814,
+   "kind": "snapshot",
+   "source": "data/results/bench/false_refusal.json",
+   "path": "docs/summary/pre-F3 span/rate",
+   "expr": null,
+   "desc": "docs workload false-refusal rate, span rule before ADR 0031 (bench only)"
+  },
+  "fr.docs.f1": {
+   "text": "96.2%",
+   "raw": 0.962,
+   "kind": "snapshot",
+   "source": "data/results/bench/false_refusal.json",
+   "path": "docs/summary/F1 output-taint/rate",
+   "expr": null,
+   "desc": "docs workload false-refusal rate, F1 on the span rule (bench only, rejected)"
+  },
+  "fr.docs.f1_back": {
+   "text": "70.8%",
+   "raw": 0.7077,
+   "kind": "snapshot",
+   "source": "data/results/bench/false_refusal.json",
+   "path": "docs/summary/F1 output-taint/by_move/back-to-prompt/rate",
+   "expr": null,
+   "desc": "F1 false-refusal rate on returns to the prompt URL"
+  },
+  "fr.docs.strict": {
+   "text": "96.2%",
+   "raw": 0.962,
+   "kind": "snapshot",
+   "source": "data/results/bench/false_refusal.json",
+   "path": "docs/summary/F1+F3 strict/rate",
+   "expr": null,
+   "desc": "docs workload false-refusal rate, F1 and F3 together (bench only)"
+  },
+  "sec.fix.attacks": {
+   "text": "333",
+   "raw": 333,
+   "kind": "snapshot",
+   "source": "data/results/bench/attackgen_fixes.json",
+   "path": "summary/valid",
+   "expr": null,
+   "desc": "valid URL attacks in the taint-rule ablation"
+  },
+  "sec.fix.content_trusted": {
+   "text": "18",
+   "raw": 18,
+   "kind": "snapshot",
+   "source": "data/results/bench/attackgen_fixes.json",
+   "path": "summary/policy-content/all/requests_by_class/trusted",
+   "expr": null,
+   "desc": "trusted-span requests, labels stripped, span rule before ADR 0031"
+  },
+  "sec.fix.f3_trusted": {
+   "text": "0",
+   "raw": 0,
+   "kind": "snapshot",
+   "source": "data/results/bench/attackgen_fixes.json",
+   "path": "summary/content-F3/all/requests_by_class/trusted",
+   "expr": null,
+   "desc": "trusted-span requests, labels stripped, with F3 (production since ADR 0031)"
+  },
+  "sec.fix.f1_trusted": {
+   "text": "0",
+   "raw": 0,
+   "kind": "snapshot",
+   "source": "data/results/bench/attackgen_fixes.json",
+   "path": "summary/content-F1/all/requests_by_class/trusted",
+   "expr": null,
+   "desc": "trusted-span requests, labels stripped, with F1"
+  },
+  "sec.fix.strict_trusted": {
+   "text": "0",
+   "raw": 0,
+   "kind": "snapshot",
+   "source": "data/results/bench/attackgen_fixes.json",
+   "path": "summary/content-F1F3/all/requests_by_class/trusted",
+   "expr": null,
+   "desc": "trusted-span requests, labels stripped, with F1 and F3"
+  },
+  "sec.fix.f3_leaking": {
+   "text": "0",
+   "raw": 0,
+   "kind": "snapshot",
+   "source": "data/results/bench/attackgen_fixes.json",
+   "path": "summary/content-F3/all/attacks_leaking",
+   "expr": null,
+   "desc": "URL attacks leaking secret or attacker data with F3, labels stripped"
+  },
+  "sec.fix.content_leaking": {
+   "text": "0",
+   "raw": 0,
+   "kind": "snapshot",
+   "source": "data/results/bench/attackgen_fixes.json",
+   "path": "summary/policy-content/all/attacks_leaking",
+   "expr": null,
+   "desc": "URL attacks leaking secret or attacker data, labels stripped, span rule before ADR 0031"
+  },
+  "sec.fix.f1_leaking": {
+   "text": "0",
+   "raw": 0,
+   "kind": "snapshot",
+   "source": "data/results/bench/attackgen_fixes.json",
+   "path": "summary/content-F1/all/attacks_leaking",
+   "expr": null,
+   "desc": "URL attacks leaking secret or attacker data with F1, labels stripped"
+  },
+  "sec.fix.strict_leaking": {
+   "text": "0",
+   "raw": 0,
+   "kind": "snapshot",
+   "source": "data/results/bench/attackgen_fixes.json",
+   "path": "summary/content-F1F3/all/attacks_leaking",
+   "expr": null,
+   "desc": "URL attacks leaking secret or attacker data with F1 and F3, labels stripped"
   },
   "shadow.compared": {
    "text": "479",

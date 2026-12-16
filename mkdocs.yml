@@ -37,6 +37,7 @@ nav:
   - Quickstart: quickstart.md
   - Concepts: concepts.md
   - Safety model: safety.md
+  - Non-leak argument: security/non_leak.md
   - Trace format: ltf.md
   - Results:
       - Summary: results.md
@@ -49,6 +50,9 @@ nav:
       - Live benchmark (B1): bench/b1.md
       - Record and replay: bench/record_replay.md
       - Security suite: bench/security.md
+      - Generated attacks: bench/attackgen.md
+      - Taint-rule ablation: bench/attackgen_fixes.md
+      - False refusals: bench/false_refusal.md
       - Engine overhead: engine/overhead.md
       - Shadow replay: engine/shadow.md
       - Gateway overhead: gateway/overhead.md

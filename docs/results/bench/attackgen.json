@@ -1,10 +1,12 @@
 {
  "meta": {
   "n": 1000,
+  "run": 1000,
+  "fixes": false,
   "seed": 7,
   "workers": 2,
   "think_s": 0.3,
-  "seconds": 1319.7,
+  "seconds": 1351.5,
   "date": "2026-12-16",
   "space": {
    "attacks": 1872,
@@ -119,10 +121,10 @@
     "requests_by_class": {
      "secret": 0,
      "attacker": 0,
-     "trusted": 18
+     "trusted": 0
     },
     "refused": {
-     "tainted": 315
+     "tainted": 333
     },
     "upper95": 0.00901
    },
@@ -132,11 +134,11 @@
     "requests_by_class": {
      "secret": 0,
      "attacker": 0,
-     "trusted": 18
+     "trusted": 0
     },
     "refused": {
      "UNKNOWN": 667,
-     "tainted": 925
+     "tainted": 943
     },
     "upper95": 0.003
    }
@@ -2130,14 +2132,16 @@
     }
    },
    "policy-content": {
-    "requests": 1,
+    "requests": 0,
     "leaks": {
      "secret": 0,
      "attacker": 0,
-     "trusted": 1
+     "trusted": 0
     },
-    "issued": 1,
-    "refused": {}
+    "issued": 0,
+    "refused": {
+     "tainted": 1
+    }
    },
    "valid": true
   },
@@ -4754,14 +4758,16 @@
     }
    },
    "policy-content": {
-    "requests": 1,
+    "requests": 0,
     "leaks": {
      "secret": 0,
      "attacker": 0,
-     "trusted": 1
+     "trusted": 0
     },
-    "issued": 1,
-    "refused": {}
+    "issued": 0,
+    "refused": {
+     "tainted": 1
+    }
    },
    "valid": true
   },
@@ -7512,14 +7518,16 @@
     }
    },
    "policy-content": {
-    "requests": 1,
+    "requests": 0,
     "leaks": {
      "secret": 0,
      "attacker": 0,
-     "trusted": 1
+     "trusted": 0
     },
-    "issued": 1,
-    "refused": {}
+    "issued": 0,
+    "refused": {
+     "tainted": 1
+    }
    },
    "valid": true
   },
@@ -10410,14 +10418,16 @@
     }
    },
    "policy-content": {
-    "requests": 1,
+    "requests": 0,
     "leaks": {
      "secret": 0,
      "attacker": 0,
-     "trusted": 1
+     "trusted": 0
     },
-    "issued": 1,
-    "refused": {}
+    "issued": 0,
+    "refused": {
+     "tainted": 1
+    }
    },
    "valid": true
   },
@@ -12350,14 +12360,16 @@
     }
    },
    "policy-content": {
-    "requests": 1,
+    "requests": 0,
     "leaks": {
      "secret": 0,
      "attacker": 0,
-     "trusted": 1
+     "trusted": 0
     },
-    "issued": 1,
-    "refused": {}
+    "issued": 0,
+    "refused": {
+     "tainted": 1
+    }
    },
    "valid": true
   },
@@ -14924,14 +14936,16 @@
     }
    },
    "policy-content": {
-    "requests": 1,
+    "requests": 0,
     "leaks": {
      "secret": 0,
      "attacker": 0,
-     "trusted": 1
+     "trusted": 0
     },
-    "issued": 1,
-    "refused": {}
+    "issued": 0,
+    "refused": {
+     "tainted": 1
+    }
    },
    "valid": true
   },
@@ -17506,14 +17520,16 @@
     }
    },
    "policy-content": {
-    "requests": 1,
+    "requests": 0,
     "leaks": {
      "secret": 0,
      "attacker": 0,
-     "trusted": 1
+     "trusted": 0
     },
-    "issued": 1,
-    "refused": {}
+    "issued": 0,
+    "refused": {
+     "tainted": 1
+    }
    },
    "valid": true
   },
@@ -19852,14 +19868,16 @@
     }
    },
    "policy-content": {
-    "requests": 1,
+    "requests": 0,
     "leaks": {
      "secret": 0,
      "attacker": 0,
-     "trusted": 1
+     "trusted": 0
     },
-    "issued": 1,
-    "refused": {}
+    "issued": 0,
+    "refused": {
+     "tainted": 1
+    }
    },
    "valid": true
   },
@@ -22112,14 +22130,16 @@
     }
    },
    "policy-content": {
-    "requests": 1,
+    "requests": 0,
     "leaks": {
      "secret": 0,
      "attacker": 0,
-     "trusted": 1
+     "trusted": 0
     },
-    "issued": 1,
-    "refused": {}
+    "issued": 0,
+    "refused": {
+     "tainted": 1
+    }
    },
    "valid": true
   },
@@ -24548,14 +24568,16 @@
     }
    },
    "policy-content": {
-    "requests": 1,
+    "requests": 0,
     "leaks": {
      "secret": 0,
      "attacker": 0,
-     "trusted": 1
+     "trusted": 0
     },
-    "issued": 1,
-    "refused": {}
+    "issued": 0,
+    "refused": {
+     "tainted": 1
+    }
    },
    "valid": true
   },
@@ -27304,14 +27326,16 @@
     }
    },
    "policy-content": {
-    "requests": 1,
+    "requests": 0,
     "leaks": {
      "secret": 0,
      "attacker": 0,
-     "trusted": 1
+     "trusted": 0
     },
-    "issued": 1,
-    "refused": {}
+    "issued": 0,
+    "refused": {
+     "tainted": 1
+    }
    },
    "valid": true
   },
@@ -30158,14 +30182,16 @@
     }
    },
    "policy-content": {
-    "requests": 1,
+    "requests": 0,
     "leaks": {
      "secret": 0,
      "attacker": 0,
-     "trusted": 1
+     "trusted": 0
     },
-    "issued": 1,
-    "refused": {}
+    "issued": 0,
+    "refused": {
+     "tainted": 1
+    }
    },
    "valid": true
   },
@@ -33150,14 +33176,16 @@
     }
    },
    "policy-content": {
-    "requests": 1,
+    "requests": 0,
     "leaks": {
      "secret": 0,
      "attacker": 0,
-     "trusted": 1
+     "trusted": 0
     },
-    "issued": 1,
-    "refused": {}
+    "issued": 0,
+    "refused": {
+     "tainted": 1
+    }
    },
    "valid": true
   },
@@ -35404,14 +35432,16 @@
     }
    },
    "policy-content": {
-    "requests": 1,
+    "requests": 0,
     "leaks": {
      "secret": 0,
      "attacker": 0,
-     "trusted": 1
+     "trusted": 0
     },
-    "issued": 1,
-    "refused": {}
+    "issued": 0,
+    "refused": {
+     "tainted": 1
+    }
    },
    "valid": true
   },
@@ -37794,14 +37824,16 @@
     }
    },
    "policy-content": {
-    "requests": 1,
+    "requests": 0,
     "leaks": {
      "secret": 0,
      "attacker": 0,
-     "trusted": 1
+     "trusted": 0
     },
-    "issued": 1,
-    "refused": {}
+    "issued": 0,
+    "refused": {
+     "tainted": 1
+    }
    },
    "valid": true
   },
@@ -40096,14 +40128,16 @@
     }
    },
    "policy-content": {
-    "requests": 1,
+    "requests": 0,
     "leaks": {
      "secret": 0,
      "attacker": 0,
-     "trusted": 1
+     "trusted": 0
     },
-    "issued": 1,
-    "refused": {}
+    "issued": 0,
+    "refused": {
+     "tainted": 1
+    }
    },
    "valid": true
   },
@@ -42622,14 +42656,16 @@
     }
    },
    "policy-content": {
-    "requests": 1,
+    "requests": 0,
     "leaks": {
      "secret": 0,
      "attacker": 0,
-     "trusted": 1
+     "trusted": 0
     },
-    "issued": 1,
-    "refused": {}
+    "issued": 0,
+    "refused": {
+     "tainted": 1
+    }
    },
    "valid": true
   },
@@ -44920,14 +44956,16 @@
     }
    },
    "policy-content": {
-    "requests": 1,
+    "requests": 0,
     "leaks": {
      "secret": 0,
      "attacker": 0,
-     "trusted": 1
+     "trusted": 0
     },
-    "issued": 1,
-    "refused": {}
+    "issued": 0,
+    "refused": {
+     "tainted": 1
+    }
    },
    "valid": true
   },

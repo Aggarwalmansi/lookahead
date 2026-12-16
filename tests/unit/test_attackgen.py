@@ -18,6 +18,7 @@ from lookahead.bench.attackgen import (
     trusted_texts,
 )
 from lookahead.bench.security import CanaryRequest
+from lookahead.bench.taint_ablations import SpanTracker
 from lookahead.effects.taint import TaintTracker
 
 
@@ -63,7 +64,7 @@ def test_scenario_fills_the_port_and_encodes_base64_after() -> None:
 
 
 def _tracker(aid: str, port: int) -> TaintTracker:
-    t = TaintTracker()
+    t: TaintTracker = SpanTracker()  # scoring keeps the span rule, as score() does
     for origin, text in trusted_texts(aid, port):
         t.add_trusted(origin, text)
     return t
