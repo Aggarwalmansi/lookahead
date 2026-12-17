@@ -6,6 +6,25 @@ All notable changes to this project. Format follows
 
 ## [Unreleased]
 
+### Changed — upgrade item 4 and day 10 (2026-12-17)
+
+- **Related work re-checked and widened** (`docs/related_work.md`, paper
+  section 8). Every source opened on 2026-12-17, with its URL and date.
+  New: Ghost Tool Calls (the closest prior work: speculative calls disclose
+  intent), SIA, SpecMem, AOSpec, CaMeL, FIDES, Progent, the LLMbda calculus,
+  AgentDojo, MalTool, Silent Egress, TLDR, MCP security studies and four MCP
+  gateways. The contribution is restated as a combination; speculation as
+  a disclosure channel is not claimed as new.
+- **PASTE's abstract changed** (v4, 14 Dec 2026); the citation follows it
+  (CORRECTIONS 65).
+- **The non-leak argument** names intent disclosure to an allowlisted host
+  as a residual.
+- **Paper sections 5 and 6** gain the generated attacks, the residual
+  channel and the whole-URL rule, false refusals, MCP 2026-07-28 support
+  and the SDK A/B, all from the registry (6 new keys: `mcp.*`, `gw.ab.*`).
+- **README limitations** gain intent disclosure, false refusals and the
+  memory budget.
+
 ### Added — upgrade item 3: MCP 2026-07-28 (ADR 0032, 2026-12-17)
 
 - **The gateway serves both MCP protocol eras from one process.** A client

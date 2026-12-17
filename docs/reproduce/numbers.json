@@ -2,7 +2,7 @@
  "meta": {
   "generated_at": "2026-12-10T21:54:22+00:00",
   "git_commit": "c0c61a7",
-  "registry_sha256": "3010b185d6f2b072a1f05275183ba27157a7cc9de88b486102b131fbf90bc699",
+  "registry_sha256": "adda2c48f4d1ebbee4a1e569bc838f94eccbfdf705f58469dd81a3fef7642d52",
   "run": {
    "git_commit": "c0c61a7ce276585ec0f33b23454e24686959be52",
    "machine": {
@@ -99,6 +99,14 @@
    "data/results/bench/attackgen_fixes.json": {
     "read_from": "snapshot",
     "sha256": "29d5fd8f1287f779e8f212f14cb162a07c28670362184cdd3ab6ff44022413ba"
+   },
+   "data/results/checks/shadow_replay_mcp2.json": {
+    "read_from": "snapshot",
+    "sha256": "78d5a8f6d9fbab3fad9068c2d30250abe530c96afb1926a8978d46d778e868aa"
+   },
+   "data/results/checks/gateway_overhead_ab.json": {
+    "read_from": "snapshot",
+    "sha256": "34efe3657ac1f76683bb24e8dc0d6f905e6954905f671722bac80b7b334a1257"
    }
   }
  },
@@ -1254,6 +1262,60 @@
    "path": "gateway+predictor_rss_mb",
    "expr": null,
    "desc": "gateway resident memory with the predictor loaded"
+  },
+  "mcp.shadow_compared": {
+   "text": "610",
+   "raw": 610,
+   "kind": "snapshot",
+   "source": "data/results/checks/shadow_replay_mcp2.json",
+   "path": "total/shadow_compared",
+   "expr": null,
+   "desc": "shadow comparisons in the item-3 rerun (mcp 2.3)"
+  },
+  "mcp.shadow_mismatches": {
+   "text": "0",
+   "raw": 0,
+   "kind": "snapshot",
+   "source": "data/results/checks/shadow_replay_mcp2.json",
+   "path": "total/shadow_mismatches",
+   "expr": null,
+   "desc": "shadow mismatches in the item-3 rerun (mcp 2.3)"
+  },
+  "gw.ab.p50_v1": {
+   "text": "1.40 ms",
+   "raw": 1.4,
+   "kind": "snapshot",
+   "source": "data/results/checks/gateway_overhead_ab.json",
+   "path": "runs/ab_mcp1_2/added_miss/p50_ms",
+   "expr": null,
+   "desc": "gateway added miss latency p50, mcp 1.30, A/B run"
+  },
+  "gw.ab.p50_v2": {
+   "text": "1.03 ms",
+   "raw": 1.0251,
+   "kind": "snapshot",
+   "source": "data/results/checks/gateway_overhead_ab.json",
+   "path": "runs/ab_mcp2_2/added_miss/p50_ms",
+   "expr": null,
+   "desc": "gateway added miss latency p50, mcp 2.3, A/B run"
+  },
+  "gw.ab.rss_pred_v1": {
+   "text": "175 MB",
+   "raw": 175.2,
+   "kind": "snapshot",
+   "source": "data/results/checks/gateway_overhead_ab.json",
+   "path": "runs/ab_mcp1_2/gateway+predictor_rss_mb",
+   "expr": null,
+   "desc": "gateway memory with the predictor, mcp 1.30, A/B run"
+  },
+  "gw.ab.rss_pred_v2": {
+   "text": "171 MB",
+   "raw": 171.3,
+   "kind": "snapshot",
+   "source": "data/results/checks/gateway_overhead_ab.json",
+   "path": "runs/ab_mcp2_2/gateway+predictor_rss_mb",
+   "expr": null,
+   "desc": "gateway memory with the predictor, mcp 2.3, A/B run"
   },
   "first_run.median": {
    "text": "0.48 s",

@@ -142,6 +142,15 @@ shows what the content check alone allows.
 - **What it can still do.** It is a steering and tracking channel: it can confirm
   that the session read the attacker's text. It cannot exfiltrate a secret.
 
+**Intent disclosure to the allowlisted host.** A speculative E2 request
+tells the allowlisted host that the session may want that URL, even if the
+agent never asks for it. This is the channel *Ghost Tool Calls* studies (see
+`docs/related_work.md`); it is about intent, not secrets or attacker bytes, and an
+allowlist does not remove it. Lookahead's mitigations are coarse: E2
+speculation is off unless the user allowlists a host, and only whole URLs the
+user wrote are trusted (F3). Issue-time rewriting or local shadowing, as that
+paper proposes, is not implemented.
+
 **Other residual effects, which this argument does not cover:**
 
 - timing and CPU use visible to co-located processes;

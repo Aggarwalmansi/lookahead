@@ -1551,3 +1551,43 @@ The run took 1,320 s with 2 workers at nice 10.
   SDK is not the cause. The published number was not replaced; the owner
   decides whether to rerun and republish, or investigate the predictor's
   footprint first.
+
+## Upgrade item 4 and day 10 — 2026-12-17: related work, integration
+
+### Done
+
+- **Item 4.** Every source in `docs/related_work.md` was opened on
+  2026-12-17 (arXiv abstract pages, ACL Anthology, project READMEs) and
+  carries its URL and that date. The search queries are recorded on the page.
+  The seven speculation papers were re-checked: only PASTE was revised
+  (v4, 14 Dec 2026), and its headline figure changed (CORRECTIONS 65).
+- **Close prior work found:** *Ghost Tool Calls* (arXiv 2606.02483) studies
+  speculative calls as an intent-disclosure channel. The paper and docs now
+  say so; Lookahead's contribution is stated as the combination (MCP layer,
+  effect lattice with read-set commit, taint with a measured residual, open
+  traces). No "first" claim.
+- **Day 10.** Paper sections 5, 6 and 8 updated from the registry; 6 new
+  registry keys from the item-3 check files; README limitations revised; the
+  non-leak argument names intent disclosure as a residual.
+
+### Acceptance criteria
+
+| Criterion | Status |
+| --- | --- |
+| Every citation has its URL and the date it was checked | PASS |
+| Quoted figures come from the source itself | PASS |
+| Mismatches logged in CORRECTIONS | PASS: 65 |
+| No "first" claim without a recorded literature search | PASS: no "first" claim; search recorded |
+| New registry keys; paper sections 5, 6, 8 from the registry | PASS |
+| Traceability tests green | PASS |
+| `make reproduce` green | Not run (about 1.5 h and a 700 MB download). The report step was run against local data: all 143 numbers evaluate; the only differences are the two stale local `sim.oracle_x1*` values (CORRECTIONS 62). |
+| README limits revised | PASS |
+| Release 0.2.0 | Not done; only on request |
+
+### Open issues
+
+- The memory budget (see item 3) is now stated in the README and paper as
+  open.
+- Intent disclosure to an allowlisted host is not mitigated beyond the
+  default-off allowlist; Ghost Tool Calls' rewrite or shadow actions would
+  be the next step.

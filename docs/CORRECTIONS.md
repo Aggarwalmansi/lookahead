@@ -565,3 +565,9 @@ Each entry: what the PRD says, what was found, what the code does, date.
     spec's example of `UnsupportedProtocolVersionError` lists both eras in
     `data.supported`, but the SDK (`mcp` 2.3.0) lists only the modern
     version; the gateway keeps the SDK's behaviour.
+65. **PASTE's abstract no longer reports 43.5% lower average task time.**
+    Checked on 2026-12-17 at https://arxiv.org/abs/2603.18897: version 4
+    (14 Dec 2026) reports a 19%–46% reduction in mean task completion time
+    over vLLM across load levels. `docs/related_work.md` quoted the earlier
+    figure (item 61, checked against an earlier version on 2026-12-11) and
+    now cites v4. The PRD's 48.5% (item 61) matches neither.

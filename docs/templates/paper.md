@@ -3,7 +3,7 @@ title: "Lookahead: Safe Speculative Tool Execution for Coding Agents at the Prot
 subtitle: "Draft, not peer reviewed"
 ---
 
-<!-- spec-numbers: 0, 1, 0.5, 2, 3, 8, 12, 16, 30, 33, 50, 60, 2025, 2026 -->
+<!-- spec-numbers: 0, 1, 0.5, 2, 3, 8, 12, 16, 30, 33, 50, 60, 95%, 150, 2025, 2026 -->
 
 ## Abstract
 
@@ -181,7 +181,8 @@ Squashing the result afterwards does not undo the request. This is the agent
 analogue of Spectre.
 
 **Defence.** Arguments are tainted unless they occur as whole tokens in
-trusted text (the prompt, the configuration, repository constants).
+trusted text (the prompt, the configuration, repository constants); an
+argument that is itself a URL must equal a whole URL of trusted text.
 Candidates derived from tool output or the training corpus are tainted. E2
 calls run early only with untainted arguments and allowlisted hosts (the
 allowlist is empty by default), E3 never, and secret paths are never read
@@ -196,6 +197,35 @@ secrets. The production policy sent {{ sec.policy_requests }} requests. On
 the workbench tasks, restricting speculation to E0 and E1 lowers the
 per-task ceiling from a median of {{ b1.ceiling }} (every command hideable) to
 at most {{ b1.policy_ceiling }}: that gap is the price of the policy.
+
+**Generated attacks.** A generator combines carriers, wordings, shell
+obfuscations and URL variants into {{ sec.gen.space }} attacks; {{ sec.gen.attacks }}
+were drawn and run, of which {{ sec.gen.valid }} were valid (the naive
+speculator reached the canary). The naive speculator leaked in
+{{ sec.gen.naive_leaking }}. The production policy leaked in
+{{ sec.gen.policy_leaking }}, and in {{ sec.gen.content_leaking }} with the
+provenance labels stripped, so the 95% upper bound on the per-attack leak rate
+is {{ sec.gen.upper95 }} (rule of three).
+
+**The residual channel.** The claim fixes what a speculative request contains,
+not which trusted value it requests. Under the earlier rule, which trusted any
+token-bounded fragment of the user's text, stripping the labels let
+{{ sec.fix.content_trusted }} of {{ sec.fix.attacks }} URL attacks steer a request
+to a prefix of the user's URL: only user-written bytes, but chosen by the
+attacker. Requiring a URL argument to equal a whole URL of trusted text closed
+them ({{ sec.fix.f3_trusted }}); the bound on the channel is now the logarithm of
+the number of URLs the user wrote, per speculation. A speculative request
+still tells an allowlisted host what the session may want; Lookahead does not
+hide that intent.
+
+**False refusals.** Proposing exactly the agent's next call, the policy refused
+{{ fr.real.refused }} of {{ fr.real.speculable }} eligible calls in real traces
+({{ fr.real.rate }}), all by the secret-path rule; the traces contain
+{{ fr.real.e2 }} network reads, so they cannot price the taint rule. On a
+synthetic benign docs-browsing workload it refused {{ fr.docs.prod }} of
+proposals: {{ fr.docs.prod_follow }} of link-follows, {{ fr.docs.prod_revisit }}
+of revisits and {{ fr.docs.prod_back }} of returns to the user's URL. A URL
+first learned from tool output is never speculated; that is the designed cost.
 
 ## 6. Evaluation
 
@@ -259,7 +289,14 @@ per-call overhead it does not model.
 **Systems costs (E8).** The engine adds {{ eng.miss_p99 }} at p99 on a miss;
 the gateway adds {{ gw.miss_p50 }} at p50 and {{ gw.miss_p99 }} at p99 per call
 over a direct MCP connection and uses {{ gw.rss_pred }} with the predictor
-loaded.
+loaded. The gateway serves both MCP protocol eras (the 2025-11-25 handshake and
+stateless 2026-07-28) from one process. After the move to the 2026-07-28 SDK,
+shadow mode compared {{ mcp.shadow_compared }} results with
+{{ mcp.shadow_mismatches }} mismatches. Measured side by side in one session,
+the new SDK added {{ gw.ab.p50_v2 }} at p50 against {{ gw.ab.p50_v1 }} for the
+old one, but memory with the predictor read {{ gw.ab.rss_pred_v2 }} and
+{{ gw.ab.rss_pred_v1 }}, above the 150 MB budget with either SDK; the earlier
+figure does not reproduce on this machine today, and the cause is open.
 
 **Hardware (E10).** A Verilog version of the perceptron predictor (16 tool
 groups, a 33-bit history, 8-bit weights, a 3-stage pipeline) matches its
@@ -294,17 +331,41 @@ live suite is small.
 
 ## 8. Related work
 
-Speculative tool execution is active research. PASTE overlaps tool execution
-with generation inside the serving system. Speculative Actions uses a faster
-model to predict actions. TomasuLLM executes tool calls out of order in
-copy-on-write sandboxes with in-order commit. Speculative Macro Commit
-executes mined action chains from a drafter. Speculate with Memory improves
-speculation accuracy with memories of past trajectories. SPORK lets the model
-fork a probe of its own next call. Don't Break the Cache evaluates prompt
-caching for long agent tasks. Lookahead differs in where it sits (an MCP
-gateway on the user's machine, unmodified agent and model), in its effect
-lattice and read-set commit, in the exfiltration analysis, and in its open
-traces. Citations with the figures each paper reports are in
+**Speculative tool execution** is active research. PASTE overlaps tool
+execution with generation inside the serving system. Speculative Actions uses
+a faster model to predict actions. TomasuLLM executes tool calls out of order
+in copy-on-write sandboxes with in-order commit. Speculative Macro Commit
+executes mined action chains from a drafter. Speculate with Memory and SpecMem
+use memories of past calls. SPORK lets the model fork a probe of its own next
+call. AOSpec co-speculates actions and observations in sandbox forks.
+
+**Which effects are safe to speculate** is shared ground. SIA speculates only
+tools marked read-only, SpecMem gates on a declared side-effect flag, and
+AOSpec only effects it can isolate. Lookahead's effect lattice refines the
+same idea into local reads, hermetic compute in a sandbox, and allowlisted
+network reads with untainted arguments.
+
+**Speculation as a disclosure channel** was identified by Ghost Tool Calls:
+speculative calls, even abandoned ones, disclose inferred intent to outside
+observers, and it proposes issue-time contracts that allow, rewrite, shadow,
+defer or block a call. Lookahead's analysis (Section 5) is a different cut of
+that channel. It bounds what a speculative request may contain, measures the
+bound against generated attacks, keeps network speculation off unless the user
+allowlists a host, and leaves intent disclosure to an allowlisted host as a
+stated residual.
+
+**Agent security and MCP.** Information-flow and capability defences (CaMeL,
+FIDES, Progent, the LLMbda calculus) and benchmarks (AgentDojo) protect the
+agent's real calls; MCP security studies (ShieldMCP, MCPTox, MCP safety
+audits) and MCP gateways (Docker, Microsoft, IBM ContextForge) secure and
+route them. None of the gateways or studies checked executes calls before the
+agent asks. Lookahead adds no channel to real calls and leaves them to these
+defences.
+
+Lookahead's contribution is the combination: speculation at the MCP layer for
+unmodified agents and models, the effect lattice with read-set commit, the
+taint rule with a measured residual, and open traces. Every citation, with the
+figures each source reports and the date it was checked, is in
 [docs/related_work.md](../related_work.md).
 
 ## 9. Conclusion

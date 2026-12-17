@@ -1,5 +1,7 @@
 # Lookahead
 
+<!-- spec-numbers: 150 -->
+
 Speculative execution, prediction and caching for AI coding agents.
 
 Lookahead treats a coding agent as a stalling in-order processor: it measures
@@ -59,6 +61,17 @@ in [docs/reproduce/REPRODUCE_REPORT.md](docs/reproduce/REPRODUCE_REPORT.md).
   results on them are anecdotal.
 - **Most shell commands are not speculable.** The allowlist-only shell
   classifier refuses anything it cannot prove read-only.
+- **Speculation still reveals intent to an allowlisted host.** The policy
+  keeps secrets and attacker text out of speculative requests, and network
+  speculation is off unless you allowlist a host. A speculative request to
+  an allowlisted host still shows it what the session may want next. See
+  [the non-leak argument](docs/security/non_leak.md).
+- **The safety rules refuse many useful network reads.** A URL first seen in
+  tool output is never fetched early, by design
+  ([false refusals](docs/bench/false_refusal.md)).
+- **The memory budget is not met today.** With the predictor loaded the
+  gateway uses {{ gw.ab.rss_pred_v2 }} on the author's machine, above the
+  150 MB target, with either MCP SDK version.
 
 The full discussion is in the [paper draft](docs/paper/paper.md).
 
