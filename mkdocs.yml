@@ -38,6 +38,7 @@ nav:
   - Home: index.md
   - Showcase: https://aggarwalmansi.github.io/lookahead/showcase/
   - Quickstart: quickstart.md
+  - Help test it: testers.md
   - Concepts: concepts.md
   - Safety model: safety.md
   - Non-leak argument: security/non_leak.md

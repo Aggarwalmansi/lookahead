@@ -16,8 +16,12 @@ All notable changes to this project. Format follows
 - Related work: SWAN and ToolVisor.
 - A showcase page (`docs/showcase/`, ADR 0036): the leak step by step, and a
   checker that runs the real safety code in the visitor's browser.
+- A guide for outside testers (`docs/testers.md`) and a script that prints a
+  summary safe to share (`scripts/tester_summary.py`).
 
 ### Fixed
+- The README, quickstart and showcase page now say that the package has no
+  trained predictor (CORRECTIONS 73).
 - A stale count on the limitations page (CORRECTIONS 72). A test now checks
   every row of that page's source table.
 

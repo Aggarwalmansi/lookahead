@@ -56,6 +56,10 @@ lookahead mode on                   # refused while shadow mode has seen a misma
 lookahead mode off                  # record only
 ```
 
+The installed package has no trained predictor, so on its own it guesses nothing: it
+only checks whether a repeated read could have been reused. Guessing needs a
+predictor file you train yourself (`--bundle`).
+
 ## Undo everything
 
 `lookahead gateway unwrap`, `lookahead hooks uninstall`, then

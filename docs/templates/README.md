@@ -37,6 +37,10 @@ is refused until shadow mode has seen zero mismatches. The profiler and
 the gateway run locally: no accounts, no telemetry, no network calls of
 their own.
 
+The installed package has no trained predictor, so on its own it guesses nothing: it
+only checks whether a repeated read could have been reused. Guessing needs a
+predictor file you train yourself (`--bundle`).
+
 ## What the measurements say
 
 All numbers come from `make reproduce`; each one is traced to a results file

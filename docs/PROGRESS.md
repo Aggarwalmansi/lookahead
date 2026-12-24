@@ -1640,3 +1640,11 @@ The run took 1,320 s with 2 workers at nice 10.
   one Chromium browser at phone and desktop sizes; the answers are also tested
   outside the browser.
 - **Open:** other browsers, and a preview image for shared links.
+
+## Outside testers, prepared — 2026-12-24
+
+- `docs/testers.md` asks for time reports, not gateway use: 0.2.0 from PyPI
+  guesses nothing without a predictor (CORRECTIONS 73).
+- The steps were tried with the PyPI package in an empty home directory. The
+  report also works with the network blocked.
+- **Open:** no tester has been asked yet; ship a predictor with the package.

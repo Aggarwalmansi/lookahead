@@ -615,3 +615,9 @@ Each entry: what the PRD says, what was found, what the code does, date.
     66,872 since the shell rules changed (ADR 0033). Found on 2026-12-24. The
     page's source table was written by hand and no test read it. Now
     `tests/unit/test_limitations_sources.py` checks every row.
+73. **The docs suggested that the installed package guesses.** The README,
+    quickstart and showcase page said the gateway speculates in shadow mode. The
+    package holds no trained predictor, and `gateway wrap` adds none, so without
+    `--bundle` it proposes nothing. Found on 2026-12-24 by running 0.2.0 from PyPI:
+    four equal reads gave 0 speculations and 3 cache comparisons. The benchmarks
+    are not affected: they pass a predictor explicitly. The docs now say so.
