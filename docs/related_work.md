@@ -39,7 +39,9 @@ speculative, predictive or prefetch execution of tool calls.
 agent exfiltration security side effects speculation"; "MCP gateway proxy
 security tool poisoning audit arXiv 2025 2026"; "information flow control LLM
 agents FIDES CaMeL Progent prompt injection defense". Plus the related-work
-sections of *Ghost Tool Calls* and SpecMem. Sources found but not opened are not
+sections of *Ghost Tool Calls* and SpecMem. Repeated on 2026-12-24 with
+"speculative tool execution LLM agents paper 2026 security side effects", which added
+SWAN and ToolVisor. Sources found but not opened are not
 cited.
 
 ## Speculative execution for agents
@@ -55,6 +57,8 @@ cited.
 | SIA, *Speculative Interaction Agents* (Hooper et al., [arXiv 2605.13360](https://arxiv.org/abs/2605.13360), v2 14 May 2026) | Asynchronous I/O and speculative tool calls for real-time agents; 1.3–1.7x with cloud APIs, 1.6–2.2x with 3B edge models. | Only tools marked read-only by hand; others wait for a commit point. No security discussion. | The same read-only principle, as Lookahead's E0; Lookahead adds hermetic compute in a sandbox, gated network reads, and taint. |
 | SpecMem, *Accelerating Agentic Tool Calling via Live Memory Management* (Song et al., [arXiv 2610.31840](https://arxiv.org/abs/2610.31840), Findings of EACL 2027) | Retrieved past calls as speculative-decoding drafts; up to 1.74x wall-clock speedup. | A declared per-tool `safe_to_speculate` flag; the abstract says gating on declared side effects, not confidence, eliminates irreversible mistakes. | Lookahead derives the class from an effect lattice and classifier rather than a single flag, and also checks argument taint. |
 | AOSpec, *Action and Observation Co-Speculation for Low-Latency Agent Serving* (Chen et al., [arXiv 2608.00881](https://arxiv.org/abs/2608.00881), v2 13 Dec 2026) | Co-speculates actions and observations; 9.1–22.0% lower mean end-to-end latency. | Effects isolated in sandbox forks; non-filesystem effects excluded. No security discussion. | Lookahead's E1 is the same isolation idea; its E2 class admits some network reads under taint and host rules. |
+| SWAN, *Speculate Wide, Answer Narrow* (Song et al., [arXiv 2612.00940](https://arxiv.org/abs/2612.00940), v1 1 Dec 2026; checked 2026-12-24) | Prefetches a wider region and answers a narrower call from it. 1.023x on SWE-bench Verified with its larger model, where tools are 3.26% of the time and the ceiling is 1.034x; ceilings over its three benchmarks and two models run from 1.020x to 1.126x. | Read-only calls, or calls that run on a discardable copy. No security discussion. | Independent support for a low ceiling on coding tasks. Lookahead matches calls exactly; answering a narrower call from a wider result is an idea it could adopt. |
+| ToolVisor, *Interface Virtualization for Speculative Tool Execution by AI Agents* (Nath et al., [arXiv 2612.17637](https://arxiv.org/abs/2612.17637), v1 10 Dec 2026; checked 2026-12-24) | Not latency: write tools run in a private session and take effect only after an approved commit. | Writes, held back until commit. | A different use of the word. Lookahead never runs writes early. |
 | *Don't Break the Cache* (Lumer et al., [arXiv 2601.06007](https://arxiv.org/abs/2601.06007), v2 31 Jan 2026) | Prompt caching for long agent tasks; 41–80% lower API cost. | n/a | Lookahead's cache module builds on it; not claimed as new. |
 
 ## Speculation, privacy and exfiltration

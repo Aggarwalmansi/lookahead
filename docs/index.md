@@ -16,6 +16,9 @@ pipx install lookahead-agent
 lookahead profile
 ```
 
+**New here?** The [showcase page](showcase/index.html) shows the idea in two minutes and
+lets you try to trick the safety check in your browser.
+
 ## Start here
 
 - [Quickstart](quickstart.md): install, first report, shadow mode, undo.

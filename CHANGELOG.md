@@ -13,6 +13,13 @@ All notable changes to this project. Format follows
   The shipped predictor gains nothing there.
 - `engine.prompt_items.PromptItems`, a candidate source for items named in the
   user's prompt (ADR 0035). Benchmark only: the gateway does not use it.
+- Related work: SWAN and ToolVisor.
+- A showcase page (`docs/showcase/`, ADR 0036): the leak step by step, and a
+  checker that runs the real safety code in the visitor's browser.
+
+### Fixed
+- A stale count on the limitations page (CORRECTIONS 72). A test now checks
+  every row of that page's source table.
 
 ## [0.2.0] - 2026-12-24
 

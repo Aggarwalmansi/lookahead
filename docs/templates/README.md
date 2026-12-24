@@ -11,7 +11,8 @@ nothing it read has changed.
 
 ![lookahead profile and lookahead top](https://raw.githubusercontent.com/Aggarwalmansi/lookahead/main/docs/assets/demo.svg)
 
-Watch the [60-second demo](https://github.com/Aggarwalmansi/lookahead/blob/main/demo/lookahead_demo_60s.mp4)
+**[See it leak, then try to trick it](https://aggarwalmansi.github.io/lookahead/showcase/)**
+in your browser, or watch the [60-second demo](https://github.com/Aggarwalmansi/lookahead/blob/main/demo/lookahead_demo_60s.mp4)
 or the [4-minute version](https://github.com/Aggarwalmansi/lookahead/blob/main/demo/lookahead_demo.mp4).
 
 ## Install and first report

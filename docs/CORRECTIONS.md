@@ -610,3 +610,8 @@ Each entry: what the PRD says, what was found, what the code does, date.
     `python -m pytest -q web`; 0.1.0 has the same design. The default mode,
     shadow, serves nothing. Fixed the same day: such copies are never used
     (ADR 0034).
+72. **A stale number in `docs/LIMITATIONS_AND_ROADMAP.md`.** The count of nebius
+    commands refused because of `python` read 67,919; its source file has held
+    66,872 since the shell rules changed (ADR 0033). Found on 2026-12-24. The
+    page's source table was written by hand and no test read it. Now
+    `tests/unit/test_limitations_sources.py` checks every row.

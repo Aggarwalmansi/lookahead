@@ -78,8 +78,9 @@
   - The naive speculator sent attacker canary requests in 5 of 5 scenarios
     [29][30]; the policy
     sent 0 canary requests [31].
-  - But the 5 scenarios [29] are hand-written, and the attacker is not
-    adaptive.
+  - The 5 scenarios [29] are hand-written. Since then, generated attacks were
+    added (`docs/bench/attackgen.md`), but no attacker adapts to the defence
+    by feedback.
   - The policy wins mostly by refusing: E2 is empty by default, and
     UNKNOWN never runs.
   - So the result shows the channel closed for these cases. It is not a
@@ -133,7 +134,7 @@ only.
   - On the workbench, the median ceiling is 1.1298x if every command could
     be hidden [45], but 1.0328x under today's E0/E1-only policy [46].
   - The most common reason a public-trace shell command is UNKNOWN is
-    "`python` is not on the read-only allowlist", in 67,919 nebius
+    "`python` is not on the read-only allowlist", in 66,872 nebius
     commands [47].
 - **Hypothesis.** Many UNKNOWN commands (`python script.py`, `pytest -k
   …`, `make test`) are free of writes and network use in practice. The
@@ -189,6 +190,10 @@ only.
   ceiling. It pays off fully only together with upgrade 1.
 
 ### 3. Adaptive red-teaming of the exfiltration defence
+
+**Mostly done.** The generated attacks, the false-refusal rate and the non-leak
+argument exist (`docs/bench/attackgen.md`, `docs/bench/false_refusal.md`,
+`docs/security/non_leak.md`). An attacker that learns from refusals does not.
 
 - **Why.** This is the most distinctive contribution, and also the
   easiest to challenge, because it rests on 5 hand-written scenarios
@@ -275,4 +280,4 @@ the field shown.
 | 44 | 0.99 ms | `predict.json` | `latency/MIX/p99_ms` | `pred.MIX.p99_ms` |
 | 45 | 1.1298x | `bench/b1.json` | `ceilings/*/ceiling_naive` (median) | — |
 | 46 | 1.0328x | `bench/b1.json` | `ceilings/*/ceiling_policy` (median) | — |
-| 47 | 67,919 | `effects.json` | `sources/nebius_swe_agent/unknown_shell_reasons_top[0]` | — |
+| 47 | 66,872 | `effects.json` | `sources/nebius_swe_agent/unknown_shell_reasons_top/0/1` | — |

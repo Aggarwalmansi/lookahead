@@ -1631,3 +1631,12 @@ The run took 1,320 s with 2 workers at nice 10.
 - **Not shown:** any gain with the shipped predictor, with items found on the
   way, or in real agent sessions.
 - **Open:** how the gateway could learn the prompt (needs approval); AWS.
+
+## Showcase page — 2026-12-24 (ADR 0036)
+
+- One static page on the docs site: the attack, a live checker, the results
+  with their limits, the demo and the install steps.
+- The checker runs `lookahead.effects` unchanged in Pyodide. Checked by hand in
+  one Chromium browser at phone and desktop sizes; the answers are also tested
+  outside the browser.
+- **Open:** other browsers, and a preview image for shared links.

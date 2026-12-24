@@ -27,6 +27,8 @@ not_in_nav: |
 exclude_docs: |
   templates/
   results/
+hooks:
+  - scripts/mkdocs_hooks.py
 validation:
   links:
     not_found: warn
@@ -34,6 +36,7 @@ validation:
     unrecognized_links: info
 nav:
   - Home: index.md
+  - Showcase: https://aggarwalmansi.github.io/lookahead/showcase/
   - Quickstart: quickstart.md
   - Concepts: concepts.md
   - Safety model: safety.md
