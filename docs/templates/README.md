@@ -114,8 +114,9 @@ make -C hw check        # Verilog predictor vs golden model (needs Icarus Verilo
 Public trajectories come from
 [nebius/SWE-agent-trajectories](https://huggingface.co/datasets/nebius/SWE-agent-trajectories)
 and [nvidia/Open-SWE-Traces](https://huggingface.co/datasets/nvidia/Open-SWE-Traces),
-both CC-BY-4.0. They are downloaded on demand and never committed; the
-sample used (revision, seed, files read) is in
+both CC-BY-4.0. The nebius card also asks users of the model outputs to follow
+the Llama licence. The data is downloaded on demand and never committed, and
+models trained on it are not distributed; the sample used (revision, seed, files read) is in
 [docs/data/MANIFEST.json](docs/data/MANIFEST.json).
 
 ## Licence

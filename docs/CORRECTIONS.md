@@ -621,3 +621,11 @@ Each entry: what the PRD says, what was found, what the code does, date.
     `--bundle` it proposes nothing. Found on 2026-12-24 by running 0.2.0 from PyPI:
     four equal reads gave 0 speculations and 3 cache comparisons. The benchmarks
     are not affected: they pass a predictor explicitly. The docs now say so.
+74. **nebius/SWE-agent-trajectories has a second condition.** The PRD, the
+    manifest and entry 10 say CC-BY-4.0. The card at the pinned revision also says
+    that users of the model outputs must comply with the Llama 3.1 licence. That
+    licence sets naming and notice conditions on distributed models trained on
+    Llama outputs, and it is not on the project's licence list. Found on 2026-12-24
+    while checking whether a trained predictor could ship. None was ever
+    distributed: `data/` is ignored by git and the package holds no model. A
+    shipped predictor must not be trained on this dataset.
