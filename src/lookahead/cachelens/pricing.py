@@ -9,6 +9,7 @@ never a guess.
 from __future__ import annotations
 
 import hashlib
+import re
 from dataclasses import dataclass, field, replace
 from datetime import date
 from pathlib import Path
@@ -21,6 +22,7 @@ from lookahead.ltf.schema import LLMCall
 PRICING_FILE = Path(__file__).resolve().parent / "pricing.yaml"
 DEFAULT_TTL = "5m"
 LONG_TTL = "1h"
+_VERSION = re.compile(r"\d{1,2}(-|$)")
 
 
 @dataclass(frozen=True, slots=True)
@@ -82,12 +84,17 @@ class Pricing:
 
     def lookup(self, model: str | None) -> ModelPrice | None:
         """Exact id, else the longest known id that prefixes ``model``
-        (``claude-opus-5-5-20261101`` -> ``claude-opus-5-5``)."""
+        (``claude-opus-5-5-20261101`` -> ``claude-opus-5-5``). A suffix that is
+        a version (``claude-opus-5`` for ``claude-opus-5-7``) is another model."""
         if not model:
             return None
         if model in self.models:
             return self.models[model]
-        best = [k for k in self.models if model.startswith(k + "-")]
+        best = [
+            k
+            for k in self.models
+            if model.startswith(k + "-") and not _VERSION.match(model[len(k) + 1 :])
+        ]
         return self.models[max(best, key=len)] if best else None
 
     @property

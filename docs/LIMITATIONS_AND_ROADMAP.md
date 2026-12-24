@@ -2,7 +2,7 @@
 
 ## How to read this page
 
-- **What it is.** Where Lookahead v0.1.0 is weak, and the three upgrades
+- **What it is.** Where Lookahead v0.2.0 is weak, and the three upgrades
   that would change what can honestly be claimed.
 - **Every measured number has a source.** Each is followed by a reference
   like [3]. The [Sources](#sources) table at the end gives, for each

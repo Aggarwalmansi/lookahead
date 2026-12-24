@@ -137,8 +137,7 @@ WRITES = [
     "ls 2>&1 | tee out",
     "ls 2>/dev/nullx",
     "cat f1 >/dev/null",
-    "cd sub",
-    "cd sub; touch pwned",
+    "cd sub; touch pwned",  # bare `cd sub` is in test_effects: with `&& ls` it is E0
     "cd sub && touch pwned",
     "cd .. && ls",
     "cd planted && git status",

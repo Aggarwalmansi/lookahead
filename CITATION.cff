@@ -5,8 +5,8 @@ type: software
 authors:
   - family-names: Agarwal
     given-names: Mansi
-version: 0.1.0
-date-released: "2026-12-11"
+version: 0.2.0
+date-released: "2026-12-24"
 license: Apache-2.0
 repository-code: "https://github.com/Aggarwalmansi/lookahead"
 url: "https://aggarwalmansi.github.io/lookahead/"

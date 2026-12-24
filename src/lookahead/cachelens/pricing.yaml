@@ -8,11 +8,29 @@
 # `changes` replace prices from `effective_from` (UTC date) on.
 # `min_cacheable_tokens` and `ttl_s` come from the providers' caching docs
 # (ADR 0015); `null` means the page does not state it.
-version: "2026-11-29"
+version: "2026-12-24"
 currency: USD
 models:
   # --- Anthropic: https://platform.claude.com/docs/en/about-claude/pricing
   # Cache rules: https://platform.claude.com/docs/en/build-with-claude/prompt-caching
+  claude-opus-5-6:
+    provider: anthropic
+    input: 4.0
+    cache_write: {5m: 5.0, 1h: 8.0}
+    cache_read: 0.20
+    output: 20.0
+    min_cacheable_tokens: 512
+    source_url: https://platform.claude.com/docs/en/about-claude/pricing
+    verified_on: "2026-12-24"
+  claude-sonnet-5-6:
+    provider: anthropic
+    input: 2.0
+    cache_write: {5m: 2.50, 1h: 4.0}
+    cache_read: 0.10
+    output: 10.0
+    min_cacheable_tokens: 512
+    source_url: https://platform.claude.com/docs/en/about-claude/pricing
+    verified_on: "2026-12-24"
   claude-opus-5-5:
     provider: anthropic
     input: 4.0
@@ -21,7 +39,7 @@ models:
     output: 20.0
     min_cacheable_tokens: 512
     source_url: https://platform.claude.com/docs/en/about-claude/pricing
-    verified_on: "2026-11-29"
+    verified_on: "2026-12-24"
   claude-sonnet-5-5:
     provider: anthropic
     input: 2.0
@@ -30,7 +48,7 @@ models:
     output: 10.0
     min_cacheable_tokens: 512
     source_url: https://platform.claude.com/docs/en/about-claude/pricing
-    verified_on: "2026-11-29"
+    verified_on: "2026-12-24"
   claude-haiku-5-5:
     provider: anthropic
     input: 0.10
@@ -45,7 +63,7 @@ models:
         cache_read: 0.05
         output: 2.50
     source_url: https://platform.claude.com/docs/en/about-claude/pricing
-    verified_on: "2026-11-29"
+    verified_on: "2026-12-24"
   claude-fable-5-2:
     provider: anthropic
     input: 8.0
@@ -54,7 +72,7 @@ models:
     output: 40.0
     min_cacheable_tokens: 512
     source_url: https://platform.claude.com/docs/en/about-claude/pricing
-    verified_on: "2026-11-29"
+    verified_on: "2026-12-24"
   claude-opus-5:
     provider: anthropic
     input: 5.0
@@ -63,7 +81,7 @@ models:
     output: 25.0
     min_cacheable_tokens: 512
     source_url: https://platform.claude.com/docs/en/about-claude/pricing
-    verified_on: "2026-11-29"
+    verified_on: "2026-12-24"
   claude-sonnet-5:
     provider: anthropic
     input: 2.0
@@ -72,7 +90,7 @@ models:
     output: 10.0
     min_cacheable_tokens: 1024
     source_url: https://platform.claude.com/docs/en/about-claude/pricing
-    verified_on: "2026-11-29"
+    verified_on: "2026-12-24"
   claude-sonnet-4-5:
     provider: anthropic
     input: 3.0
@@ -81,7 +99,7 @@ models:
     output: 15.0
     min_cacheable_tokens: 1024
     source_url: https://platform.claude.com/docs/en/about-claude/pricing
-    verified_on: "2026-11-29"
+    verified_on: "2026-12-24"
   claude-haiku-4-5:
     provider: anthropic
     input: 1.0
@@ -90,7 +108,7 @@ models:
     output: 5.0
     min_cacheable_tokens: 4096
     source_url: https://platform.claude.com/docs/en/about-claude/pricing
-    verified_on: "2026-11-29"
+    verified_on: "2026-12-24"
 
   # --- OpenAI: https://developers.openai.com/api/docs/pricing (Standard tier)
   # Cache rules: https://developers.openai.com/api/docs/guides/prompt-caching
@@ -104,23 +122,41 @@ models:
     tiers:
       - above_prompt_tokens: 272000
         input: 4.0
+        cache_write: {30m: 5.0, 12h: 10.0}
         cache_read: 0.20
         output: 15.0
     source_url: https://developers.openai.com/api/docs/pricing
-    verified_on: "2026-11-29"
-  gpt-6.2-astra:
+    verified_on: "2026-12-24"
+  gpt-6.3-astra:
     provider: openai
     input: 8.0
+    cache_write: {30m: 10.0, 12h: 20.0}
     cache_read: 0.40
     output: 40.0
     min_cacheable_tokens: 1024
     tiers:
       - above_prompt_tokens: 272000
         input: 16.0
+        cache_write: {30m: 20.0, 12h: 40.0}
         cache_read: 0.80
         output: 60.0
     source_url: https://developers.openai.com/api/docs/pricing
-    verified_on: "2026-11-29"
+    verified_on: "2026-12-24"
+  gpt-6.2-astra:
+    provider: openai
+    input: 8.0
+    cache_write: {30m: 10.0, 12h: 20.0}
+    cache_read: 0.40
+    output: 40.0
+    min_cacheable_tokens: 1024
+    tiers:
+      - above_prompt_tokens: 272000
+        input: 16.0
+        cache_write: {30m: 20.0, 12h: 40.0}
+        cache_read: 0.80
+        output: 60.0
+    source_url: https://developers.openai.com/api/docs/pricing
+    verified_on: "2026-12-24"
 
   # --- Google: https://aistudio.google.com/docs/pricing (paid tier, Standard)
   # Cache rules: https://aistudio.google.com/docs/caching (implicit caching only)
@@ -135,13 +171,18 @@ models:
         input: 4.0
         cache_read: 0.20
         output: 20.0
+      - effective_from: "2027-01-12"  # writes become 1.25x input, TTL 5 minutes
+        cache_write: {5m: 5.0}
     source_url: https://aistudio.google.com/docs/pricing
-    verified_on: "2026-11-29"
+    verified_on: "2026-12-24"
   gemini-4-neon:
     provider: google
     input: 3.0
     cache_read: 0.15
     output: 15.0
     min_cacheable_tokens: 4096
+    changes:
+      - effective_from: "2027-01-12"
+        cache_write: {5m: 3.75}
     source_url: https://aistudio.google.com/docs/pricing
-    verified_on: "2026-11-29"
+    verified_on: "2026-12-24"

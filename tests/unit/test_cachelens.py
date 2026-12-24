@@ -53,7 +53,7 @@ def test_every_price_is_sourced_and_dated() -> None:
 
 
 def test_prices_match_official_pages() -> None:
-    """Values as quoted on the providers' pages on 2026-11-29 (CORRECTIONS 20)."""
+    """Values as quoted on the providers' pages on 2026-12-24 (first read: CORRECTIONS 20)."""
     opus = PRICING.models["claude-opus-5-5"].base
     assert (opus.input, opus.cache_write, opus.cache_read, opus.output) == (
         4.0,
@@ -67,12 +67,21 @@ def test_prices_match_official_pages() -> None:
     carbon = PRICING.models["gemini-4-carbon"]
     assert carbon.prices(on=date(2026, 11, 30)).input == 2.0
     assert carbon.prices(on=date(2026, 12, 1)).input == 4.0
+    assert carbon.prices(on=date(2027, 1, 11)).write_price("5m") == 4.0
+    assert carbon.prices(on=date(2027, 1, 12)).write_price("5m") == 5.0
+    sol = PRICING.models["gpt-6.2-sol"]
+    assert sol.prices(272_000).write_price("30m") == 2.50
+    assert sol.prices(272_001).write_price("30m") == 5.0
 
 
 def test_lookup_prefix_and_unknown() -> None:
     assert PRICING.lookup("claude-opus-5-5-20261101") is PRICING.models["claude-opus-5-5"]
     assert PRICING.lookup("claude-opus-5") is PRICING.models["claude-opus-5"]
     assert PRICING.lookup("mystery-model") is None
+    assert PRICING.lookup("claude-opus-5-6") is PRICING.models["claude-opus-5-6"]
+    # A newer version is another model, not a dated snapshot of an older one.
+    assert PRICING.lookup("claude-opus-5-99") is None
+    assert PRICING.lookup("claude-opus-5-99-20270101") is None
     assert PRICING.lookup(None) is None
 
 
@@ -93,7 +102,7 @@ def test_call_cost_by_hand() -> None:
     # OpenAI has no 5m/1h write keys: writes fall back to its cheapest write price
     oa = lc.model_copy(update={"model": "gpt-6.2-astra", "cache_write_1h_tokens": None})
     assert call_cost(oa, PRICING) == pytest.approx(
-        (1_000 * 8 + 100_000 * 0.4 + 10_000 * 8 + 2_000 * 40) / 1e6
+        (1_000 * 8 + 100_000 * 0.4 + 10_000 * 10 + 2_000 * 40) / 1e6
     )
 
 

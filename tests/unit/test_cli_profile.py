@@ -147,7 +147,7 @@ def test_cache_audit_cli() -> None:
     res = runner.invoke(app, [*args, "--json"])
     data = json.loads(res.stdout)
     assert data["calls"] > 100
-    assert data["pricing_version"].startswith("2026-11-29+")
+    assert data["pricing_version"].startswith("2026-12-24+")
     res = runner.invoke(app, ["cache", "audit", "--ltf", str(FIX / "ltf" / "exact.ltf.jsonl")])
     assert res.exit_code == 0
     assert runner.invoke(app, ["cache", "audit", "--since", "soon"]).exit_code == 2

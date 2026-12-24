@@ -1611,3 +1611,10 @@ The run took 1,320 s with 2 workers at nice 10.
 - Fixed: E1 runs could differ from the real run when the sandbox copy lacked
   files (CORRECTIONS 71, ADR 0034). Incomplete copies are never used.
 - Not rerun with the new rules: simulator, shadow replay, workbench.
+
+## Release 0.2.0 prepared — 2026-12-24
+
+- Version, `CITATION.cff` and release notes updated.
+- Prices re-read on the three providers' pages (ADR 0015). Fixed: newer Claude
+  models were costed as older ones.
+- Published only when the owner approves the tag push (`docs/RELEASING.md`).

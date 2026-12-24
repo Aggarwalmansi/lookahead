@@ -6,6 +6,29 @@ All notable changes to this project. Format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-24
+
+**Upgrade if you use mode `on`.** 0.1.0 could serve a failing early test run
+where the real one passes, if the tests need git-ignored files or nested
+dependency directories. The default, shadow mode, never serves results.
+
+- **Safer:** no early runs from incomplete copies, secret paths refused in
+  command tools, `git -C` refused, URLs trusted only as a whole.
+- **MCP 2026-07-28:** the gateway serves the new stateless protocol and the
+  handshake protocol from one process.
+- **Tested harder:** generated attacks and a measured false-refusal rate.
+- **Changed dependency:** needs `mcp` 2.3 and declares `httpx`.
+- **Speed is unchanged:** the live benchmark was not rerun, and showed no
+  speedup for 0.1.0.
+
+### Fixed — model prices (re-read on the providers' pages, 2026-12-24)
+
+- Added Claude Opus 5.6, Claude Sonnet 5.6 and GPT-6.3 Astra, and Gemini 4's
+  cache-write charge from 2027-01-12.
+- **A newer model is no longer priced as an older one**: Claude Opus 5.6 was
+  costed as Opus 5. Unknown versions now have no cost.
+- GPT-6.2 cache writes use their listed prices, long prompts included.
+
 ### Security — shell classifier (2026-12-24)
 
 - **Secret paths in `run_command` and `run_tests` commands are refused again.**
