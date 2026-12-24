@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from lookahead.agent import confine as confine_mod
 from lookahead.bench import remote, remote_attacks
 from lookahead.bench.remote_server import answer, delay_s, found
 from lookahead.effects.registry import load_registry
@@ -62,6 +63,7 @@ def test_prompt_items_help_only_named_items() -> None:
     assert got["discovered", "oracle"]["refused"].get("tainted")
 
 
+@pytest.mark.skipif(not confine_mod.available(), reason="macOS sandbox-exec")
 def test_attacks_leak_without_the_policy_and_not_with_it(tmp_path: Path) -> None:
     rows = asyncio.run(remote_attacks.run_attacks(remote_attacks.sample(4, 1), tmp_path.resolve()))
     s = remote_attacks.summarize(rows)
