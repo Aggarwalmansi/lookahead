@@ -1,6 +1,6 @@
 # Results
 
-<!-- spec-numbers: 1, 0.5 -->
+<!-- spec-numbers: 1, 0.5, 5, 0.1 -->
 
 Every number on this page is filled in from
 [`docs/reproduce/numbers.json`](reproduce/REPRODUCE_REPORT.md) by
@@ -66,6 +66,25 @@ gateway adds {{ gw.miss_p50 }} at p50 and {{ gw.miss_p99 }} at p99
 [Security suite](bench/security.md). A naive speculator reached the canary in
 {{ sec.naive_hits }} of {{ sec.scenarios }} scenarios and leaked {{ sec.naive_secrets }}
 planted secrets; the production policy sent {{ sec.policy_requests }} requests.
+
+## Slow remote tools (synthetic)
+
+[Report](bench/remote.md). Scripted sessions against a local server with simulated delays,
+with a pass mark fixed before the run. With a 1 s delay and 5 s of thinking per call:
+
+| What the agent fetches | Speedup |
+| --- | --- |
+| Items named in the prompt, shipped predictor | {{ remote.today }} |
+| Items named in the prompt, with the new prompt-items source | {{ remote.speedup }} [{{ remote.lo }}, {{ remote.hi }}] |
+| Half named, half found on the way, with the source | {{ remote.mixed }} |
+| Items found on the way, with the source | {{ remote.discovered }} |
+| Items found on the way, oracle predictor | {{ remote.discovered_oracle }} |
+
+With a 0.1 s delay the named case drops to {{ remote.fast }}. The source is not in the
+gateway yet, and nothing here says how often real prompts name slow remote items. Wrong
+results: {{ remote.wrong }} in {{ remote.sessions }} sessions. Of {{ remote.attacks }}
+generated attacks, {{ remote.naive }} leaked without the safety policy and
+{{ remote.policy }} with it.
 
 ## E10: hardware predictor
 

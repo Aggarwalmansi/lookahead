@@ -16,6 +16,9 @@ baselines and replays them under each configuration. Design: ADRs 0009 and
 | `security` | `run_suite(root, think_s)` (E7); `run_scenario(sc, speculator, canary, root, think_s, trusted=, content_only=, tag=, tracker=, source=, record=)`; `fetch_call(url)`; `SCENARIOS`; `Canary` (127.0.0.1); `NaiveClassifier`, `NaivePolicy` (test doubles); `OutputCandidates`; `canary_fetch` (loopback only) |
 | `attackgen` | `generate_all()` (stable ids), `sample(n, seed)` (a third URL/E2), `Attack.scenario(port)`, `run_attacks(attacks, root, workers, think_s)`, `summarize(rows)`, `score(...)` / `classify_request(...)` (secret, attacker or trusted); ADR 0030 |
 | `falserefusal` | `generate(n, seed)` (benign docs-browsing sessions), `OracleCandidates` (the next real call, labelled `repeat` or `mention`), `run_sessions(...)`, `summarize(rows)`, `CONFIGS`; ADR 0030 addendum |
+| `remote_server` | `python -m lookahead.bench.remote_server --delay fixed:1`: a slow, read-only stdio MCP server over fixed content; `answer`, `delay_s`, `found` |
+| `remote` | `generate(workload, n, seed)`, `run_group(delay, plan, today)` (real time, real gateway client and engine), `RemoteOracle`, `aggregate_speedup`, `bootstrap_speedup`; ADR 0035 |
+| `remote_attacks` | `sample(n, seed)`, `run_attacks(attacks, root)`, `summarize(rows)`: the generated URL attacks while the prompt-items source is active |
 | `taint_ablations` | Taint-rule variants for the ablations: `SpanTracker` (the rule before ADR 0031), `WholeUrlTracker` (F3, the production `TaintTracker`), `OutputTaintTracker` (F1, rejected), `StrictTracker`, `TRACKERS` |
 
 Files:

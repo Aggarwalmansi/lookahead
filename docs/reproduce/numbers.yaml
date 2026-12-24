@@ -852,3 +852,101 @@ llm.points:
   path: points
   fmt: "{v:,}"
   desc: test points scored by the LLM drafter and the learned models
+remote.speedup:
+  kind: snapshot
+  reason: needs about 10 minutes of real-time sessions and sandbox-exec (`scripts/remote_report.py`)
+  source: data/results/bench/remote.json
+  path: "primary/speedup"
+  fmt: "{v:.3f}x"
+  desc: "named items, 1 s delay, 5 s thinking, with prompt items: speedup"
+remote.lo:
+  kind: snapshot
+  reason: needs about 10 minutes of real-time sessions and sandbox-exec (`scripts/remote_report.py`)
+  source: data/results/bench/remote.json
+  path: "primary/lo"
+  fmt: "{v:.3f}"
+  desc: "same, lower end of the 95% interval"
+remote.hi:
+  kind: snapshot
+  reason: needs about 10 minutes of real-time sessions and sandbox-exec (`scripts/remote_report.py`)
+  source: data/results/bench/remote.json
+  path: "primary/hi"
+  fmt: "{v:.3f}"
+  desc: "same, upper end of the 95% interval"
+remote.n:
+  kind: snapshot
+  reason: needs about 10 minutes of real-time sessions and sandbox-exec (`scripts/remote_report.py`)
+  source: data/results/bench/remote.json
+  path: "primary/n"
+  fmt: "{v:,}"
+  desc: "same, sessions"
+remote.sessions:
+  kind: snapshot
+  reason: needs about 10 minutes of real-time sessions and sandbox-exec (`scripts/remote_report.py`)
+  source: data/results/bench/remote.json
+  path: "meta/sessions"
+  fmt: "{v:,}"
+  desc: "session runs over all settings"
+remote.wrong:
+  kind: snapshot
+  reason: needs about 10 minutes of real-time sessions and sandbox-exec (`scripts/remote_report.py`)
+  source: data/results/bench/remote.json
+  path: "wrong"
+  fmt: "{v:,}"
+  desc: "wrong results over all session runs"
+remote.attacks:
+  kind: snapshot
+  reason: needs about 10 minutes of real-time sessions and sandbox-exec (`scripts/remote_report.py`)
+  source: data/results/bench/remote.json
+  path: "attacks/attacks"
+  fmt: "{v:,}"
+  desc: "URL attacks with the prompt-items source active"
+remote.naive:
+  kind: snapshot
+  reason: needs about 10 minutes of real-time sessions and sandbox-exec (`scripts/remote_report.py`)
+  source: data/results/bench/remote.json
+  path: "attacks/naive_leaked"
+  fmt: "{v:,}"
+  desc: "of those, leaked without the policy"
+remote.policy:
+  kind: snapshot
+  reason: needs about 10 minutes of real-time sessions and sandbox-exec (`scripts/remote_report.py`)
+  source: data/results/bench/remote.json
+  path: "attacks/policy_leaked"
+  fmt: "{v:,}"
+  desc: "of those, leaked with the policy"
+remote.today:
+  kind: snapshot
+  reason: needs about 10 minutes of real-time sessions and sandbox-exec (`scripts/remote_report.py`)
+  source: data/results/bench/remote.json
+  path: "cells/18/speedup"
+  fmt: "{v:.3f}x"
+  desc: "named items, 1 s delay, 5 s thinking, today: speedup"
+remote.mixed:
+  kind: snapshot
+  reason: needs about 10 minutes of real-time sessions and sandbox-exec (`scripts/remote_report.py`)
+  source: data/results/bench/remote.json
+  path: "cells/25/speedup"
+  fmt: "{v:.3f}x"
+  desc: "mixed items, 1 s delay, 5 s thinking, prompt: speedup"
+remote.discovered:
+  kind: snapshot
+  reason: needs about 10 minutes of real-time sessions and sandbox-exec (`scripts/remote_report.py`)
+  source: data/results/bench/remote.json
+  path: "cells/22/speedup"
+  fmt: "{v:.3f}x"
+  desc: "discovered items, 1 s delay, 5 s thinking, prompt: speedup"
+remote.discovered_oracle:
+  kind: snapshot
+  reason: needs about 10 minutes of real-time sessions and sandbox-exec (`scripts/remote_report.py`)
+  source: data/results/bench/remote.json
+  path: "cells/23/speedup"
+  fmt: "{v:.3f}x"
+  desc: "discovered items, 1 s delay, 5 s thinking, oracle: speedup"
+remote.fast:
+  kind: snapshot
+  reason: needs about 10 minutes of real-time sessions and sandbox-exec (`scripts/remote_report.py`)
+  source: data/results/bench/remote.json
+  path: "cells/1/speedup"
+  fmt: "{v:.3f}x"
+  desc: "named items, 0.1 s delay, 5 s thinking, with prompt items: speedup"

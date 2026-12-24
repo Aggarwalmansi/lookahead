@@ -208,6 +208,10 @@ signal for caching list results.
 
 ## 2. Remote MCP tool server on AWS Lambda, and a network-latency experiment (2.5 days)
 
+**Order changed on 2026-12-24.** A free local test comes first, with a pass mark
+fixed in advance: `docs/REMOTE_EXPERIMENT_DESIGN.md`. The result is in
+`docs/bench/remote.md`.
+
 **Hypothesis.** Remote tools add network round-trip time, which local
 tools do not have. That raises the hideable share of tool time.
 - Today's simulated ceiling is 1.0139x at measured local latency

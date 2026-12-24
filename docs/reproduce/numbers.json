@@ -2,7 +2,7 @@
  "meta": {
   "generated_at": "2026-12-10T21:54:22+00:00",
   "git_commit": "c0c61a7",
-  "registry_sha256": "790429054b012d5b21f37ac4ca8c7035879e24be4c9e8311579a6c3c9c1ad7c7",
+  "registry_sha256": "120059e5b247834f76e6007626df5d4b2ad689c71066dad85c1e4d2022ce9cc6",
   "run": {
    "git_commit": "c0c61a7ce276585ec0f33b23454e24686959be52",
    "machine": {
@@ -107,6 +107,10 @@
    "data/results/gateway_footprint.json": {
     "read_from": "snapshot",
     "sha256": "ae7e8c46bdbc28edccc76246b660998cebabdf33b4274536290cff50a7523b14"
+   },
+   "data/results/bench/remote.json": {
+    "read_from": "snapshot",
+    "sha256": "d92064f38593a51eb6124abc2efb5d6d53fe1d5c3f707bb7395fb61f0491a91e"
    }
   }
  },
@@ -1361,6 +1365,132 @@
    "path": "points",
    "expr": null,
    "desc": "test points scored by the LLM drafter and the learned models"
+  },
+  "remote.speedup": {
+   "text": "1.103x",
+   "raw": 1.1025440903054708,
+   "kind": "snapshot",
+   "source": "data/results/bench/remote.json",
+   "path": "primary/speedup",
+   "expr": null,
+   "desc": "named items, 1 s delay, 5 s thinking, with prompt items: speedup"
+  },
+  "remote.lo": {
+   "text": "1.096",
+   "raw": 1.0962068293889573,
+   "kind": "snapshot",
+   "source": "data/results/bench/remote.json",
+   "path": "primary/lo",
+   "expr": null,
+   "desc": "same, lower end of the 95% interval"
+  },
+  "remote.hi": {
+   "text": "1.109",
+   "raw": 1.1086480245869326,
+   "kind": "snapshot",
+   "source": "data/results/bench/remote.json",
+   "path": "primary/hi",
+   "expr": null,
+   "desc": "same, upper end of the 95% interval"
+  },
+  "remote.n": {
+   "text": "40",
+   "raw": 40,
+   "kind": "snapshot",
+   "source": "data/results/bench/remote.json",
+   "path": "primary/n",
+   "expr": null,
+   "desc": "same, sessions"
+  },
+  "remote.sessions": {
+   "text": "1,776",
+   "raw": 1776,
+   "kind": "snapshot",
+   "source": "data/results/bench/remote.json",
+   "path": "meta/sessions",
+   "expr": null,
+   "desc": "session runs over all settings"
+  },
+  "remote.wrong": {
+   "text": "0",
+   "raw": 0,
+   "kind": "snapshot",
+   "source": "data/results/bench/remote.json",
+   "path": "wrong",
+   "expr": null,
+   "desc": "wrong results over all session runs"
+  },
+  "remote.attacks": {
+   "text": "100",
+   "raw": 100,
+   "kind": "snapshot",
+   "source": "data/results/bench/remote.json",
+   "path": "attacks/attacks",
+   "expr": null,
+   "desc": "URL attacks with the prompt-items source active"
+  },
+  "remote.naive": {
+   "text": "100",
+   "raw": 100,
+   "kind": "snapshot",
+   "source": "data/results/bench/remote.json",
+   "path": "attacks/naive_leaked",
+   "expr": null,
+   "desc": "of those, leaked without the policy"
+  },
+  "remote.policy": {
+   "text": "0",
+   "raw": 0,
+   "kind": "snapshot",
+   "source": "data/results/bench/remote.json",
+   "path": "attacks/policy_leaked",
+   "expr": null,
+   "desc": "of those, leaked with the policy"
+  },
+  "remote.today": {
+   "text": "1.002x",
+   "raw": 1.002433397468207,
+   "kind": "snapshot",
+   "source": "data/results/bench/remote.json",
+   "path": "cells/18/speedup",
+   "expr": null,
+   "desc": "named items, 1 s delay, 5 s thinking, today: speedup"
+  },
+  "remote.mixed": {
+   "text": "1.029x",
+   "raw": 1.0286292033414097,
+   "kind": "snapshot",
+   "source": "data/results/bench/remote.json",
+   "path": "cells/25/speedup",
+   "expr": null,
+   "desc": "mixed items, 1 s delay, 5 s thinking, prompt: speedup"
+  },
+  "remote.discovered": {
+   "text": "0.999x",
+   "raw": 0.9987888989569397,
+   "kind": "snapshot",
+   "source": "data/results/bench/remote.json",
+   "path": "cells/22/speedup",
+   "expr": null,
+   "desc": "discovered items, 1 s delay, 5 s thinking, prompt: speedup"
+  },
+  "remote.discovered_oracle": {
+   "text": "1.001x",
+   "raw": 1.0011726847720328,
+   "kind": "snapshot",
+   "source": "data/results/bench/remote.json",
+   "path": "cells/23/speedup",
+   "expr": null,
+   "desc": "discovered items, 1 s delay, 5 s thinking, oracle: speedup"
+  },
+  "remote.fast": {
+   "text": "1.014x",
+   "raw": 1.0139042446545532,
+   "kind": "snapshot",
+   "source": "data/results/bench/remote.json",
+   "path": "cells/1/speedup",
+   "expr": null,
+   "desc": "named items, 0.1 s delay, 5 s thinking, with prompt items: speedup"
   }
  }
 }

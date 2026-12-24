@@ -22,6 +22,7 @@ coherence checks pass. Design: ADRs 0004, 0006, 0007, 0010 and 0019.
 | `executor` | `LocalTools(repo)`: the built-in tools; `normalize_test_output` |
 | `readsets` | `read_spec(call, classification, root, ...)`, `write_paths` |
 | `predictor` | `BundleSource(predictor, agent, root)`: the day-7 predictor as a candidate source |
+| `prompt_items` | `PromptItems(prompt)`: the prompt's not yet fetched items as candidates (benchmark only, ADR 0035); `Combined(sources)` |
 | `watcher` | `Watcher(root, on_event, deliver)` (watchdog) |
 | `metrics` | `Metrics` (PRD 9.8 counters, `to_json`) |
 

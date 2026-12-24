@@ -53,6 +53,7 @@ nav:
       - Generated attacks: bench/attackgen.md
       - Taint-rule ablation: bench/attackgen_fixes.md
       - False refusals: bench/false_refusal.md
+      - Slow remote tools: bench/remote.md
       - Engine overhead: engine/overhead.md
       - Shadow replay: engine/shadow.md
       - Gateway overhead: gateway/overhead.md

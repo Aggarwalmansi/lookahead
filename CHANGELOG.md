@@ -6,6 +6,14 @@ All notable changes to this project. Format follows
 
 ## [Unreleased]
 
+### Added
+- A local experiment with slow remote tools (`scripts/remote_report.py`,
+  `docs/bench/remote.md`): a test server with set delays, seeded workloads and
+  a pass mark fixed before the run. It passed for items named in the prompt.
+  The shipped predictor gains nothing there.
+- `engine.prompt_items.PromptItems`, a candidate source for items named in the
+  user's prompt (ADR 0035). Benchmark only: the gateway does not use it.
+
 ## [0.2.0] - 2026-12-24
 
 **Upgrade if you use mode `on`.** 0.1.0 could serve a failing early test run

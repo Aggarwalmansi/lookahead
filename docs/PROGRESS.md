@@ -1618,3 +1618,16 @@ The run took 1,320 s with 2 workers at nice 10.
 - Prices re-read on the three providers' pages (ADR 0015). Fixed: newer Claude
   models were costed as older ones.
 - Published only when the owner approves the tag push (`docs/RELEASING.md`).
+
+## Slow remote tools, local experiment — 2026-12-24 (ADR 0035)
+
+- Design approved first, setup hashed, then one scored run. Report:
+  `docs/bench/remote.md`. The pass mark was met.
+- Before the run, a load check showed that starting many sessions at once
+  distorted the timing. Setup moved out of the timed part, and a limit on
+  timing overhead was added to the rule.
+- **Deviation:** the design's "bound" is not a maximum, because two calls can
+  be queued at once. It was renamed "one ahead" before the run.
+- **Not shown:** any gain with the shipped predictor, with items found on the
+  way, or in real agent sessions.
+- **Open:** how the gateway could learn the prompt (needs approval); AWS.
