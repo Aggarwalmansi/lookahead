@@ -319,6 +319,12 @@ ceiling at every scale (`docs/sim/sim.md`).
 1, speculation cannot help. Shadow mode costs CPU for speculations that are
 never served.
 
+**A lossless-commit bug found late.** The sandbox copy and its content root
+left out git-ignored files and nested dependency directories, so a test run
+that needs one could fail in the sandbox and have that failure served. We found
+this after the experiments. Such copies are now never used; the experiments
+above were not rerun.
+
 **Threats to validity.** Public datasets come from research scaffolds, not
 commercial agents, and their timing is modelled. Real-world data is one
 user. Approximate timing mixes permission waits into tool time. Free hosted

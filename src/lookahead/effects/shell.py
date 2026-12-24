@@ -9,8 +9,9 @@ The parser is deliberately smaller than any shell. It does not try to
 understand a construct; it rejects it. Anything that bash, zsh or sh could
 read differently from this parser is rejected *before* tokens are examined:
 
-* redirection (``<``, ``>``, here-documents), background ``&``, ``|&``,
-  ``;;`` and ``;&``;
+* redirection (``<``, ``>``, here-documents) other than the two exact words
+  ``2>&1`` and ``2>/dev/null`` after a command, which write no file;
+* background ``&``, ``|&``, ``;;`` and ``;&``;
 * any ``$`` (variables, ``$(...)``, ``${...}``, ``$'...'``), backquotes and
   backslashes outside single quotes;
 * parentheses and braces (subshells, groups, brace and process expansion,
@@ -19,7 +20,14 @@ read differently from this parser is rejected *before* tokens are examined:
 * newlines, carriage returns and every other control character anywhere,
   and any non-ASCII character outside quotes (Unicode lookalikes);
 * environment assignments (``A=b cmd``) and path-qualified commands
-  (``./ls``, ``/bin/ls``).
+  (``./ls``, ``/bin/ls``);
+* ``cd`` anywhere but in one leading ``cd DIR &&`` (ADR 0033). ``DIR`` is a
+  plain relative path without ``..``, ``.git`` or a linked dependency
+  directory. ``git`` is refused after it: a directory can be a planted
+  repository whose config names a program that ``git status`` runs (``git
+  -C`` is refused for the same reason). The verdict carries ``DIR`` as
+  ``cwd``, and the engine must check that no part of it is a symlink
+  (:func:`cwd_is_plain`), which text alone cannot show.
 
 Unquoted glob characters (``* ? [ ] ^``) are allowed only in arguments of
 commands that have no write-capable or exec-capable flag at all (``ls``,
@@ -37,6 +45,7 @@ optional git locks are off.
 
 from __future__ import annotations
 
+import re
 import shlex
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
@@ -52,6 +61,7 @@ __all__ = [
     "Word",
     "classify_argv",
     "classify_shell",
+    "cwd_is_plain",
     "lex",
 ]
 
@@ -64,6 +74,7 @@ SPECULATIVE_ENV: dict[str, str] = {
     "GIT_EXTERNAL_DIFF": "",
     "LESSOPEN": "",
     "LESSCLOSE": "",
+    "CDPATH": "",  # or ``cd src`` could enter another ``src`` (ADR 0033)
 }
 
 
@@ -79,6 +90,7 @@ class ShellVerdict:
     reason: str
     commands: tuple[tuple[str, ...], ...] = ()
     globbed: tuple[str, ...] = field(default=())  # unquoted glob words, for the secret check
+    cwd: str = ""  # DIR of a leading ``cd DIR &&``; the engine checks it for symlinks
 
     @property
     def words(self) -> tuple[str, ...]:
@@ -86,6 +98,8 @@ class ShellVerdict:
 
 
 _OPS = frozenset({"&&", "||", "|", ";"})
+#: The only accepted redirections: merge or discard stderr (ADR 0033).
+_STDERR_REDIRECTS = ("2>&1", "2>/dev/null")
 _GLOB_CHARS = frozenset("*?[]^")
 _REJECT_UNQUOTED: dict[str, str] = {
     "$": "variable or command substitution",
@@ -158,6 +172,11 @@ def lex(cmd: str) -> list[Word | str]:
             in_word = True
             i = j + 1
             continue
+        if ch == "2" and not in_word and out and isinstance(out[-1], Word):
+            r = next((x for x in _STDERR_REDIRECTS if cmd.startswith(x, i)), None)
+            if r is not None and (i + len(r) == n or cmd[i + len(r)] in " \t;|"):
+                i += len(r)
+                continue
         if ch in _REJECT_UNQUOTED:
             raise ValueError(_REJECT_UNQUOTED[ch])
         nxt = cmd[i + 1] if i + 1 < n else ""
@@ -611,9 +630,7 @@ def _git(argv: Sequence[Word]) -> list[str]:
         if w in _GIT_GLOBAL_NOARG:
             i += 1
         elif w == "-C":
-            if i + 1 >= len(argv):
-                raise ValueError("git -C needs a directory")
-            i += 2
+            raise ValueError("git -C: the directory may hold a planted repository")
         else:
             raise ValueError(f"git global option {w!r} is not on the allowlist")
     if i >= len(argv):
@@ -760,6 +777,8 @@ TEST_RUNNERS: tuple[tuple[str, ...], ...] = (
     ("pytest",),
     ("python", "-m", "pytest"),
     ("python3", "-m", "pytest"),
+    ("python", "-m", "unittest"),
+    ("python3", "-m", "unittest"),
     ("uv", "run", "pytest"),
     ("npm", "test"),
     ("go", "test"),
@@ -777,6 +796,13 @@ def _escapes_sandbox(value: str) -> bool:
     return value.startswith(("/", "~")) or v.startswith(("/", "~"))
 
 
+#: pytest flags whose effect depends on an earlier run's cache or coverage file,
+#: which the sandbox does not have (ADR 0034).
+_EARLIER_RUN = re.compile(
+    r"--(lf|last-failed|ff|failed-first|nf|new-first|sw|stepwise|cache-show|cov-append)\b"
+)
+
+
 def _test_runner(argv: Sequence[Word]) -> bool:
     vals = [w.value for w in argv]
     for prefix in TEST_RUNNERS:
@@ -787,6 +813,8 @@ def _test_runner(argv: Sequence[Word]) -> bool:
             for w in rest:
                 if w.glob:
                     raise ValueError("glob in test-runner arguments")
+                if _EARLIER_RUN.match(w.value):
+                    raise ValueError("test-runner flag reads an earlier run's cache")
                 if _escapes_sandbox(w.value):
                     raise ValueError("test-runner argument points outside the sandbox")
             return True
@@ -796,6 +824,31 @@ def _test_runner(argv: Sequence[Word]) -> bool:
 # --------------------------------------------------------------------------
 # Entry points
 # --------------------------------------------------------------------------
+
+
+#: Commands that print the same in a sandbox copy as in the repository (ADR 0034).
+_BESIDE_TESTS = frozenset({"cat", "grep", "head", "tail", "wc"})
+#: What a sandbox copy lacks even when it is complete (``engine.coherence.HARMLESS``).
+_NOT_COPIED = frozenset(
+    {".git", "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache", ".coverage", ".ds_store"}
+)
+_GREP_TREE = re.compile(r"-[A-Za-z]*[rRd]|--(recursive|dereference-recursive|directories)")
+
+
+def _beside_tests(argv: Sequence[Word]) -> None:
+    """Refuse a read that could print something else in the sandbox than in the repo.
+
+    It runs there with the test runner, where ``.git``, caches and file times differ.
+    """
+    if argv[0].value not in _BESIDE_TESTS:
+        raise ValueError(f"{argv[0].value!r} beside a test runner")
+    for w in argv[1:]:
+        if w.glob:
+            raise ValueError("glob beside a test runner")
+        if _NOT_COPIED & {p.lower() for p in w.value.split("/")}:
+            raise ValueError("path the sandbox does not have, beside a test runner")
+        if argv[0].value == "grep" and _GREP_TREE.match(w.value):
+            raise ValueError("recursive grep beside a test runner")
 
 
 def _simple(argv: list[Word]) -> Effect:
@@ -821,13 +874,50 @@ def _simple(argv: list[Word]) -> Effect:
     return Effect.LOCAL_READ
 
 
+#: Directories ``cd`` may not enter: git's own, and those E1 sandboxes symlink to the repo.
+_CD_REFUSED = frozenset({"..", ".git", ".venv", "venv", "node_modules"})
+_CD_PATH = re.compile(r"[A-Za-z0-9_.][A-Za-z0-9_./-]*")
+
+
+def _leading_cd(tokens: list[Word | str]) -> tuple[str, list[Word | str]]:
+    """``cd DIR && rest`` -> ``(DIR, rest)``; ``("", tokens)`` if there is no such prefix."""
+    if not tokens or not isinstance(tokens[0], Word) or tokens[0].value != "cd":
+        return "", tokens
+    if len(tokens) < 4 or not isinstance(tokens[1], Word) or tokens[2] != "&&":
+        raise ValueError("cd other than a leading `cd DIR &&`")
+    d = tokens[1].value
+    if tokens[1].glob or not _CD_PATH.fullmatch(d):
+        raise ValueError("cd to something other than a plain relative path")
+    if any(part.lower() in _CD_REFUSED for part in d.split("/")):
+        raise ValueError("cd into a parent, .git or linked dependency directory")
+    return d, tokens[3:]
+
+
+def cwd_is_plain(cwd: str, kind: Callable[[str], str | None]) -> bool:
+    """Whether every component of ``cwd`` is a real directory (``kind(path) == "d"``).
+
+    A symlink could lead out of the repository, or out of an E1 sandbox into it.
+    """
+    parts = [p for p in cwd.split("/") if p not in ("", ".")]
+    return all(kind("/".join(parts[: i + 1])) == "d" for i in range(len(parts)))
+
+
 def classify_shell(cmd: str) -> ShellVerdict:
     """Classify a shell command string: ``E0``, ``E1`` or ``UNKNOWN``."""
     try:
-        cmds = _split(lex(cmd))
+        cwd, tokens = _leading_cd(lex(cmd))
+        cmds = _split(tokens)
         if not cmds:
             raise ValueError("empty command")
         effects = [_simple(c) for c in cmds]
+        if cwd and any(c[0].value == "git" or c[0].value == "!" for c in cmds):
+            raise ValueError("git after cd: the directory may hold a planted repository")
+        if Effect.HERMETIC_COMPUTE in effects:
+            for c, e in zip(cmds, effects, strict=True):
+                if e is not Effect.HERMETIC_COMPUTE:
+                    _beside_tests(c)
+        if cwd:
+            cmds = [[Word("cd"), Word(cwd)], *cmds]
     except ValueError as e:
         return ShellVerdict(Effect.UNKNOWN, str(e))
     effect = Effect.HERMETIC_COMPUTE if Effect.HERMETIC_COMPUTE in effects else Effect.LOCAL_READ
@@ -836,6 +926,7 @@ def classify_shell(cmd: str) -> ShellVerdict:
         "test runner" if effect is Effect.HERMETIC_COMPUTE else "read-only allowlist",
         tuple(tuple(w.value for w in c) for c in cmds),
         tuple(w.value for c in cmds for w in c if w.glob),
+        cwd,
     )
 
 

@@ -16,7 +16,7 @@ from lookahead.effects.classify import Classification, Classifier, ServerRef
 from lookahead.effects.config import Budgets, EffectsConfig, Mode, load_config
 from lookahead.effects.lattice import RULES, Requirement, join, leq, parse_effect, speculable
 from lookahead.effects.policy import BudgetMeter, Policy
-from lookahead.effects.shell import classify_argv, classify_shell, lex
+from lookahead.effects.shell import classify_argv, classify_shell, cwd_is_plain, lex
 from lookahead.effects.taint import (
     Origin,
     TaintTracker,
@@ -26,6 +26,7 @@ from lookahead.effects.taint import (
     secret_in,
     urls_in,
 )
+from lookahead.engine.types import BUILTIN_PACKAGE, BUILTIN_SERVER
 from lookahead.ltf.schema import Effect
 
 E0, E1, E2, E3, E4, E5, U = (
@@ -111,7 +112,14 @@ E0_CASES = [
     "git status --porcelain=v1 -uno",
     "git diff --cached --stat",
     "git diff HEAD~1 -- src/x.py",
-    "git -C sub log --oneline --max-count=5",
+    "cat f 2>&1",
+    "ls -la 2>/dev/null | head -5",
+    "grep -rn x src 2>&1 | tail -n 3",
+    "ls 2>/dev/null; pwd",
+    "cd src && ls",
+    "cd src/pkg/ && cat a.py | head -20",
+    "cd ./src && grep -rn x . 2>/dev/null",
+    "cd src && ls || pwd",
     "git --no-pager show HEAD:README.md",
     "git log --format='%h %s' -n 10",
     "git log --pretty=oneline",
@@ -136,8 +144,14 @@ E1_CASES = [
     "cargo test --release",
     "tox -e py311",
     "make test",
-    "pytest -q && git status",
+    "pytest -q; cat log.txt",
+    "pytest -q | grep -c passed | wc -l",
     "pytest | tail -n 20",
+    "python -m pytest tests/ -q 2>&1 | tail -5",
+    "cd backend && pytest -q 2>&1 | grep -E 'passed|failed'",
+    "python -m unittest",
+    "python3 -m unittest discover -s tests -v",
+    "python -m unittest tests.test_a.TestA.test_b 2>&1 | tail -20",
 ]
 UNKNOWN_CASES = {
     "": "empty",
@@ -172,7 +186,71 @@ UNKNOWN_CASES = {
     "git": "without a subcommand",
     "git push": "not read-only",
     "git -c x=y status": "global option",
-    "git -C": "needs a directory",
+    "git -C": "planted repository",
+    "git -C sub log --oneline": "planted repository",
+    "ls 2>out": "redirection",
+    "ls 2>>out": "redirection",
+    "ls 2>/dev/nullx": "redirection",
+    "ls 2>/dev/null/../x": "redirection",
+    "ls 2> /dev/null": "redirection",
+    "ls >/dev/null": "redirection",
+    "ls 1>&2": "redirection",
+    "ls 2>&1x": "redirection",
+    "ls 2>&12": "redirection",
+    "ls 2>&-": "redirection",
+    "ls f2>&1": "redirection",
+    "ls ''2>&1": "redirection",
+    "2>&1 ls": "redirection",
+    "ls | 2>&1 cat": "redirection",
+    "ls 2>&1&": "redirection",
+    "ls 2>&1>out": "redirection",
+    "ls 2>&1 >out": "redirection",
+    "cd": "leading `cd DIR &&`",
+    "cd src": "leading `cd DIR &&`",
+    "cd src &&": "leading `cd DIR &&`",
+    "cd src; ls": "leading `cd DIR &&`",
+    "cd src || ls": "leading `cd DIR &&`",
+    "cd a b && ls": "leading `cd DIR &&`",
+    "cd -P src && ls": "leading `cd DIR &&`",
+    "cd src && cd .. && ls": "'cd' is not",
+    "ls && cd src && ls": "'cd' is not",
+    "cd - && ls": "plain relative path",
+    "cd +1 && ls": "plain relative path",
+    "cd ~ && ls": "plain relative path",
+    "cd ~root && ls": "plain relative path",
+    "cd /tmp && ls": "plain relative path",
+    "cd '' && ls": "plain relative path",
+    "cd 'a b' && ls": "plain relative path",
+    "cd s* && ls": "plain relative path",
+    "cd .. && ls": "parent",
+    "cd src/../.. && ls": "parent",
+    "cd .git && ls": "parent",
+    "cd sub/.GIT/hooks && ls": "parent",
+    "cd node_modules/x && npm test": "linked dependency",
+    "cd .venv && ls": "linked dependency",
+    "cd evil && git status": "planted repository",
+    "cd evil && ls && git log": "planted repository",
+    "cd evil && ! git status": "planted repository",
+    "cd src && rm x": "allowlist",
+    "python -m unittest ../other": "outside the sandbox",
+    "python -m unittest discover -s /tmp": "outside the sandbox",
+    "python -m http.server": "allowlist",
+    "pytest -q && git status": "'git' beside",
+    "pytest && ! git status": "'!' beside",
+    "ls -la && pytest": "'ls' beside",
+    "find . -name x; pytest": "'find' beside",
+    "pytest | rg x": "'rg' beside",
+    "pytest && cat *": "glob beside",
+    "pytest && cat .git/HEAD": "does not have",
+    "pytest && cat a/__pycache__/x": "does not have",
+    "pytest && grep -rn x .": "recursive grep",
+    "pytest && grep -nR x .": "recursive grep",
+    "pytest && grep --recursive x .": "recursive grep",
+    "pytest --lf": "earlier run",
+    "pytest -q --stepwise-skip": "earlier run",
+    "pytest --last-failed-no-failures=none": "earlier run",
+    "pytest --cov=x --cov-append": "earlier run",
+    "python -m unittest_evil": "allowlist",
     "git branch new": "creates a branch",
     "git log --output=x": "allowlist",
     "git log --format x": "allowlist",
@@ -209,6 +287,45 @@ def test_shell_unknown(cmd: str, why: str) -> None:
     v = classify_shell(cmd)
     assert v.effect is U, cmd
     assert why in v.reason, (cmd, v.reason)
+
+
+def test_cd_verdict_carries_the_directory_and_its_words() -> None:
+    v = classify_shell("cd a/b && cat x 2>&1")
+    assert (v.cwd, v.commands) == ("a/b", (("cd", "a/b"), ("cat", "x")))
+    assert classify_shell("ls").cwd == ""
+
+
+def test_cwd_is_plain() -> None:
+    kinds = {"a": "d", "a/b": "d", "a/f": "f", "link": "l", "link/b": "d"}
+    for good in ("", ".", "./a", "a", "a/b", "a//b/"):
+        assert cwd_is_plain(good, kinds.get), good
+    for bad in ("a/f", "link", "link/b", "missing"):
+        assert not cwd_is_plain(bad, kinds.get), bad
+
+
+@pytest.mark.parametrize(
+    ("tool", "cmd"),
+    [
+        ("run_command", "cat .env"),
+        ("run_command", "grep x .env"),
+        ("run_command", "cat .e*"),
+        ("run_command", "cat .aws/config"),
+        ("run_command", "cd .aws && cat config"),
+        ("run_command", "cd home/.ssh && ls"),
+        ("run_command", "cd conf && cat .env 2>/dev/null"),
+        ("run_tests", "pytest .env"),
+        ("run_tests", "pytest -q; cat .env"),
+    ],
+)
+def test_secret_paths_in_commands_are_never_speculated(tool: str, cmd: str) -> None:
+    """The verdict used to be dropped when the class matched the registry's (CORRECTIONS 69)."""
+    cfg = EffectsConfig(mode=Mode.ON)
+    args = {"command": cmd}
+    c = Classifier(cfg).mcp(ServerRef(BUILTIN_SERVER, BUILTIN_PACKAGE), tool, args)
+    assert c.shell is not None
+    d = Policy(cfg).decide(c, args)
+    assert not d.speculate
+    assert "secret path" in d.reason
 
 
 def test_shell_verdict_fields() -> None:

@@ -27,7 +27,7 @@ from __future__ import annotations
 
 import hashlib
 from collections import defaultdict
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator, Set
 from dataclasses import dataclass, field
 
 from lookahead.engine.fsview import FileSystemView, Stat, excluded
@@ -37,6 +37,44 @@ from lookahead.engine.merkle import MerkleTree
 #: content-addressed, so new or repacked objects never change what a
 #: read command prints unless a ref changes, and refs are covered.
 DEFAULT_EXCLUDE: frozenset[str] = frozenset({".git/objects"})
+
+
+#: Names an E1 sandbox may lack at any depth: caches that tests do not read
+#: (``effects.shell`` refuses the pytest flags that do, such as ``--lf``).
+HARMLESS: frozenset[str] = frozenset(
+    {"__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache", ".coverage", ".DS_Store"}
+)
+
+
+def first_uncopied(fs: FileSystemView, copied: Set[str], top_skip: Set[str]) -> str | None:
+    """First path of the repo that is not in ``copied``; ``None`` if the copy is complete.
+
+    A test could need such a path, for instance a git-ignored file, a nested
+    ``node_modules``, a submodule or an empty directory (reported with a
+    trailing ``/``). Skipped: :data:`HARMLESS` names, and ``top_skip`` names at
+    the top level only (``.git`` and the dependency directories a sandbox links).
+    """
+
+    def rec(d: str) -> str | None:
+        names = fs.listdir(d)
+        if names is None:
+            return f"{d}/"
+        kept = [n for n in names if n not in HARMLESS and not (d == "" and n in top_skip)]
+        if not kept and d:
+            return f"{d}/"
+        for n in kept:
+            path = f"{d}/{n}" if d else n
+            if path in copied:
+                continue
+            st = fs.stat(path)
+            if st is None:
+                continue  # just deleted
+            found = rec(path) if st.kind == "d" else path
+            if found is not None:
+                return found
+        return None
+
+    return rec("")
 
 
 def _h(data: bytes) -> str:
@@ -154,7 +192,11 @@ class ContentIndex:
         self.hashed_bytes = 0
 
     def refresh(self, on_read: object = None) -> str:
-        """Fresh content root. ``on_read(path, data)`` sees every re-read file."""
+        """Fresh content root. ``on_read(path, data)`` sees every re-read file.
+
+        If the repo has a path the index does not cover, the result is marked, so
+        it equals no sandbox's root and no E1 result is served (ADR 0034).
+        """
         seen: set[str] = set()
         paths = (
             (p for p in self.lister() if not any(
@@ -187,7 +229,8 @@ class ContentIndex:
         for gone in [p for p in self.tree.leaves() if p not in seen]:
             self._cache.pop(gone, None)
             self.tree.remove(gone)
-        return self.tree.root()
+        missing = first_uncopied(self.fs, seen, self.exclude) if self.root == "" else None
+        return self.tree.root() + (f"\0uncopied:{missing}" if missing is not None else "")
 
 
 def _prefixes(path: str) -> Iterator[str]:

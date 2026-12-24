@@ -8,8 +8,10 @@ Lookahead is built so that turning it on cannot change what your agent does.
 
 1. **Default deny.** A tool or shell command Lookahead cannot prove safe is
    UNKNOWN and never runs early. The shell classifier is an allowlist of
-   read-only commands and rejects redirection, substitution, unknown flags
-   and path-qualified binaries.
+   read-only commands and rejects substitution, unknown flags, path-qualified
+   binaries and redirection, except merging or discarding stderr. A `cd` is
+   accepted only at the start, into a plain directory of the repository
+   (ADR 0033).
 2. **No external effects, ever.** Push, post, send and every write are
    never speculated.
 3. **Lossless commit.** A speculative result is served only when the real
@@ -19,7 +21,10 @@ Lookahead is built so that turning it on cannot change what your agent does.
    write.
 4. **Sandboxed compute.** Tests and linters (E1) run on a copy of the
    repository and are served only if the repository's content root equals
-   the copy's.
+   the copy's. If the copy would lack something a test could need, such
+   as a git-ignored file or a nested `node_modules`, nothing runs early
+   (ADR 0034). Tests that read `.git`, file times or files outside the
+   repository are not covered by this check.
 5. **Shadow mode first.** The default mode compares instead of serving.
 6. **Budgets.** By default at most 2 concurrent speculations and 30
    speculative CPU-seconds in any 60 s window.

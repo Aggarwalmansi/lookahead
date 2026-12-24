@@ -64,6 +64,10 @@ in [docs/reproduce/REPRODUCE_REPORT.md](docs/reproduce/REPRODUCE_REPORT.md).
   results on them are anecdotal.
 - **Most shell commands are not speculable.** The allowlist-only shell
   classifier refuses anything it cannot prove read-only.
+- **Many repositories get no early test runs.** If the sandbox copy would lack
+  a git-ignored file or a nested `node_modules`, Lookahead does not run tests
+  early, because the result could be wrong. See the
+  [safety model](docs/safety.md).
 - **Speculation still reveals intent to an allowlisted host.** The policy
   keeps secrets and attacker text out of speculative requests, and network
   speculation is off unless you allowlist a host. A speculative request to

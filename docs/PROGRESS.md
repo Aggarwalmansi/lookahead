@@ -1601,3 +1601,13 @@ The run took 1,320 s with 2 workers at nice 10.
 - Added citation, contributing and security files and the demo links.
 - **Still open:** the 150 MB memory budget. The LightGBM name model is the
   largest part of the predictor, at about 60 MB resident when loaded.
+
+## Shell command forms — 2026-12-24 (ADR 0033)
+
+- Accepted in narrow forms: `2>&1`, `2>/dev/null`, a leading `cd DIR &&`,
+  `python -m unittest`. Coverage: `docs/effects/coverage.md`.
+- Fixed on the way: secret paths in command tools (CORRECTIONS 69) and
+  `git -C` into a planted repository (CORRECTIONS 70).
+- Fixed: E1 runs could differ from the real run when the sandbox copy lacked
+  files (CORRECTIONS 71, ADR 0034). Incomplete copies are never used.
+- Not rerun with the new rules: simulator, shadow replay, workbench.

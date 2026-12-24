@@ -10,8 +10,10 @@ miniature.
 from __future__ import annotations
 
 import asyncio
+import os
 import subprocess
 import sys
+import time
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -220,5 +222,65 @@ def test_confined_record_and_speculative_replay_match(repo: Path, tmp_path: Path
             r = await agent(ReplayModel(rec), env, repo).run("x")
         assert r.prompt_hashes == base.prompt_hashes
         assert r.outcomes.get("hit", 0) + r.outcomes.get("partial", 0) > 0
+
+    asyncio.run(main())
+
+
+def test_new_command_forms_hit_and_symlinked_cd_is_refused(tmp_path: Path) -> None:
+    """ADR 0033 end to end: equal output from a speculated run; no cd through a link."""
+    repo = tmp_path / "repo"
+    (repo / "pkg").mkdir(parents=True)
+    (repo / "pkg" / "test_a.py").write_text(
+        "import unittest\n\n\nclass T(unittest.TestCase):\n"
+        "    def test_a(self) -> None:\n        self.assertTrue(True)\n"
+    )
+    (repo / "link").symlink_to(repo / "pkg", target_is_directory=True)
+    old = time.time() - 60
+    os.utime(repo / "pkg" / "test_a.py", (old, old))
+    test = "python -m unittest 2>&1 | tail -1"
+
+    async def main() -> None:
+        cmds = ["ls", f"cd pkg && {test}", f"cd link && {test}"]
+        src = RecordingOracle(cmds)
+        async with engine_env(repo, Mode.ON, src, gate="top1", sandbox_dir=tmp_path / "sbx") as env:
+            await env.execute(cmds[0])
+            await env.runner.idle()
+            hit = await env.execute(cmds[1])
+            assert (hit.outcome, hit.returncode, hit.output) == ("hit", 0, "OK\n")
+            await env.runner.idle()
+            assert (await env.execute(cmds[2])).outcome == "miss"
+            assert env.engine.metrics.refused["cwd"] == 1
+
+    asyncio.run(main())
+
+
+@pytest.mark.parametrize("when", ["before", "after"])
+def test_no_wrong_result_when_tests_need_an_ignored_file(tmp_path: Path, when: str) -> None:
+    """CORRECTIONS 71: the sandbox lacks ``gen.py``, so its failing run must not be served."""
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+    (repo / ".gitignore").write_text("gen.py\n")
+    (repo / "test_a.py").write_text("import unittest\nimport gen\n")
+    old = time.time() - 60
+    for f in repo.glob("*"):
+        os.utime(f, (old, old))
+    test = "python -m unittest 2>&1 | tail -1"
+
+    async def main() -> None:
+        src = RecordingOracle(["ls", test])
+        async with engine_env(repo, Mode.ON, src, gate="top1", sandbox_dir=tmp_path / "sbx") as env:
+            if when == "before":
+                (repo / "gen.py").write_text("")
+            await env.execute("ls")
+            await env.runner.idle()
+            (repo / "gen.py").write_text("")
+            r = await env.execute(test)
+            assert r.outcome == "miss"
+            assert "FAILED" not in r.output
+            if when == "before":
+                assert env.engine.metrics.squashes["uncopied"] == 1
+            else:
+                assert env.engine.metrics.speculations_done >= 1
 
     asyncio.run(main())

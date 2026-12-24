@@ -590,3 +590,23 @@ Each entry: what the PRD says, what was found, what the code does, date.
     1.03 ms does not show that the new SDK is faster, and the memory readings
     do not clear or blame it. The `gw.ab.*` numbers are gone from the paper,
     README and registry.
+69. **The secret-path check missed commands of the built-in command tools.**
+    When the shell verdict equalled the registry's class, the classifier
+    dropped the verdict, and the policy compared the whole command line with
+    the secret patterns. So `run_command` with `cat .env`, and `run_tests`
+    with `pytest .env`, could be speculated, against ADR 0005. The read is
+    local, so this alone sent nothing out. Found and fixed on 2026-12-24; the
+    verdict is now always kept.
+70. **`git -C DIR` was classed E0 but could run a program.** A directory
+    inside the repository can hold files that git takes for a repository,
+    and its `core.fsmonitor` setting names a program that `git status` runs.
+    Confirmed on 2026-12-24 with git 2.56.1. `git -C` is now refused
+    (ADR 0033).
+71. **An E1 result could differ from the real run.** The sandbox copied
+    neither git-ignored files nor nested `node_modules` and `.venv`
+    directories, and the content root did not cover them. A test that needs
+    one failed in the sandbox and passed in the repository, and in mode `on`
+    the failure was served as a hit. Confirmed on 2026-12-24 with
+    `python -m pytest -q web`; 0.1.0 has the same design. The default mode,
+    shadow, serves nothing. Fixed the same day: such copies are never used
+    (ADR 0034).

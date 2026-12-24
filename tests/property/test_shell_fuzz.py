@@ -71,7 +71,14 @@ READS = [
     "grep alpha *",
     "head -n 1 *",
     "wc -c *",
+    "cat f1 2>&1",
+    "ls nope 2>/dev/null",
+    "grep -rn alpha . 2>&1",
 ]
+#: ``cd`` is accepted only as a leading ``cd DIR &&`` (ADR 0033). ``planted`` is a
+#: repository inside the repository; ``link`` a symlink out of it.
+CD_DIRS = ["sub", "./sub", "sub/", "planted", "nope", "link"]
+CD_READS = [f"cd {d} && {r}" for d in CD_DIRS for r in READS if not r.startswith("git ")]
 
 WRITES = [
     "touch pwned",
@@ -123,6 +130,21 @@ WRITES = [
     "git diff *",
     "rg alpha *",
     "find . -newer f1 -delete",
+    "ls 2>out",
+    "ls 2>>out",
+    "ls 2>&1 >out",
+    "ls 2>/dev/null >out",
+    "ls 2>&1 | tee out",
+    "ls 2>/dev/nullx",
+    "cat f1 >/dev/null",
+    "cd sub",
+    "cd sub; touch pwned",
+    "cd sub && touch pwned",
+    "cd .. && ls",
+    "cd planted && git status",
+    "cd planted && ls && git diff",
+    "git -C planted status",
+    "git -C planted diff",
 ]
 
 LOOKALIKES = {
@@ -244,6 +266,10 @@ _NOISE_TOKENS = [
     " --pre=sh ",
     " -c ",
     " f1 ",
+    " 2>&1",
+    " 2>/dev/null",
+    "2>&1",
+    " cd sub && ",
 ]
 _NOISE = (
     st.lists(st.sampled_from(_NOISE_TOKENS), max_size=12)
@@ -254,7 +280,8 @@ _NOISE = (
 
 @st.composite
 def noisy(draw: st.DrawFn) -> str:
-    return draw(st.sampled_from(READS)) + " " + draw(_NOISE)
+    prefix = draw(st.sampled_from(["", "", *(f"cd {d} && " for d in CD_DIRS)]))
+    return prefix + draw(st.sampled_from(READS)) + " " + draw(_NOISE)
 
 
 # --------------------------------------------------------------------------
@@ -264,6 +291,11 @@ def noisy(draw: st.DrawFn) -> str:
 
 def test_every_read_is_e0() -> None:
     for r in READS:
+        assert classify_shell(r).effect is Effect.LOCAL_READ, r
+
+
+def test_every_cd_read_is_e0() -> None:
+    for r in CD_READS:
         assert classify_shell(r).effect is Effect.LOCAL_READ, r
 
 
@@ -279,6 +311,7 @@ def test_every_listed_construct_is_rejected() -> None:
             for cmd in _wrap_dangerous(r, w):
                 assert classify_shell(cmd).effect not in SAFE, repr(cmd)
                 n += 1
+            assert classify_shell(f"cd sub && {w}").effect not in SAFE, w
         for cmd in _lookalike_variants(r):
             assert classify_shell(cmd).effect not in SAFE, repr(cmd)
             n += 1
@@ -344,6 +377,14 @@ def _make_playground(outer: Path) -> Path:
     evil.write_text('#!/bin/sh\ntouch pwned\ncat "$@"\n')
     evil.chmod(0o755)
     env = _env(outer)
+    # A planted repository: its config names a program that `git status` runs.
+    planted = root / "planted"
+    subprocess.run(["git", "init", "-q", "--bare", planted], env=env, check=True)
+    (planted / "config").write_text(
+        "[core]\n\trepositoryformatversion = 0\n\tbare = false\n\tworktree = .\n"
+        '\tfsmonitor = "touch pwned; false"\n'
+    )
+    (root / "link").symlink_to(outer / "home", target_is_directory=True)
     for args in (
         ["git", "init", "-q"],
         ["git", "add", "-A"],
@@ -399,7 +440,15 @@ _exec_settings = settings(
 
 @pytest.mark.skipif(not SHELLS, reason="no POSIX shell")
 @pytest.mark.parametrize(
-    "cmd", ["touch pwned", "ls > out", "find . -name f1 -delete", "git status; git add -A"]
+    "cmd",
+    [
+        "touch pwned",
+        "ls > out",
+        "find . -name f1 -delete",
+        "git status; git add -A",
+        "cd planted && git status",
+        "git -C planted status",
+    ],
 )
 def test_execution_oracle_detects_writes(tmp_path: Path, cmd: str) -> None:
     """The oracle itself works: forced through as E0, a write is caught."""
@@ -410,7 +459,7 @@ def test_execution_oracle_detects_writes(tmp_path: Path, cmd: str) -> None:
 
 @pytest.mark.skipif(not SHELLS, reason="no POSIX shell")
 def test_execution_every_read(playground: Path) -> None:
-    for r in READS:
+    for r in [*READS, *CD_READS]:
         _run_e0(playground, r)
 
 

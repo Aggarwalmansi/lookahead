@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import itertools
 import os
+import shutil
+import subprocess
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -29,7 +32,7 @@ from lookahead.engine.fsview import MemoryFileSystem, OsFileSystem, excluded
 from lookahead.engine.merkle import MerkleTree
 from lookahead.engine.metrics import Metrics
 from lookahead.engine.readsets import read_spec, rel, write_paths
-from lookahead.engine.sandbox import Sandbox, content_exclude
+from lookahead.engine.sandbox import Sandbox, content_exclude, git_lister
 from lookahead.engine.scheduler import Job, Scheduler, TokenBucket
 from lookahead.engine.select import Budget, Item, feasible, select
 from lookahead.engine.types import BUILTIN_PACKAGE, ToolCall, ToolResult
@@ -483,6 +486,89 @@ def test_sandbox_sync_drift_and_links(tmp_path: Path) -> None:
     finally:
         sb.close()
     assert not sb.root.exists()
+
+
+@pytest.mark.skipif(sys.platform.startswith("win"), reason="POSIX")
+def test_sandbox_refuses_cwd_through_links(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    (repo / "pkg" / "sub").mkdir(parents=True)
+    (repo / "pkg" / "sub" / "a.py").write_text("A")
+    (repo / "back").symlink_to(repo / "pkg", target_is_directory=True)  # leads into the repo
+    (repo / "node_modules").mkdir()
+    sb = Sandbox(repo, base=tmp_path, granularity_ns=1)
+    try:
+        sb.sync()
+        assert sb.allows_cwd("")
+        assert sb.allows_cwd("pkg/sub")
+        for bad in ("back", "back/sub", "node_modules", "pkg/sub/a.py", "missing"):
+            assert not sb.allows_cwd(bad), bad
+    finally:
+        sb.close()
+
+
+def _git_repo(repo: Path) -> None:
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+
+
+@pytest.mark.skipif(sys.platform.startswith("win"), reason="POSIX")
+@pytest.mark.parametrize("git", [True, False])
+def test_incomplete_copy_is_refused_and_never_matches(tmp_path: Path, git: bool) -> None:
+    """ADR 0034: whatever the copy lacks blocks the run, and blocks serving if it comes later."""
+    repo = tmp_path / "repo"
+    (repo / "web").mkdir(parents=True)
+    (repo / "web" / "a.py").write_text("A")
+    (repo / ".gitignore").write_text("*.gen\nnode_modules\n.venv\n__pycache__\n.coverage\n")
+    (repo / ".venv").mkdir()
+    if git:
+        _git_repo(repo)
+    lister = git_lister(repo) if git else None
+    sb = Sandbox(repo, base=tmp_path, granularity_ns=1, lister=lister)
+    sn = Snooper(OsFileSystem(repo), granularity_ns=1, content_exclude=content_exclude(),
+                 content_lister=lister)  # fmt: skip
+    try:
+        ok = sb.sync()
+        assert ok.uncopied is None
+        assert sn.content_root("") == ok.content_root
+        # Caches do not matter.
+        (repo / "web" / "__pycache__").mkdir()
+        (repo / "web" / "__pycache__" / "a.pyc").write_text("x")
+        if git:  # ignored; without git it is copied like any other file
+            (repo / ".coverage").write_text("x")
+        assert sb.sync().uncopied is None
+        assert sn.content_root("") == ok.content_root
+
+        def nested(p: Path) -> None:
+            p.mkdir()
+            (p / "dep.js").write_text("x")
+
+        def submodule(p: Path) -> None:
+            p.mkdir()
+            (p / "s.py").write_text("x")
+            _git_repo(p)
+
+        cases: list[tuple[str, Callable[[Path], object], str]] = [
+            ("web/node_modules", nested, "web/node_modules/dep.js"),
+            ("web/.venv", nested, "web/.venv/dep.js"),
+            ("web/empty", lambda p: p.mkdir(), "web/empty/"),
+            ("web/fifo", os.mkfifo, "web/fifo"),
+        ]
+        if git:
+            cases += [
+                ("web/v.gen", lambda p: p.write_text("x"), "web/v.gen"),
+                ("sub", submodule, "sub/"),
+            ]
+        for name, make, expect in cases:
+            p = repo / name
+            make(p)
+            r = sb.sync()
+            assert r.uncopied is not None, name
+            assert r.uncopied.startswith(expect), name
+            assert sn.content_root("") != ok.content_root, name  # so it is not served either
+            shutil.rmtree(p) if p.is_dir() else p.unlink()
+            assert sb.sync().uncopied is None, name
+            assert sn.content_root("") == ok.content_root, name
+    finally:
+        sb.close()
 
 
 def test_sandbox_root_is_absolute_under_a_relative_base(

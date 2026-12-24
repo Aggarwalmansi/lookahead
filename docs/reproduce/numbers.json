@@ -38,7 +38,7 @@
    },
    "data/results/effects.json": {
     "read_from": "live",
-    "sha256": "433b7294247b8c2caba08744a7be3428870184f06bd94737a91f111cabb21b46"
+    "sha256": "35c6a55ab2ec149d5380c57ab429cb04bdd337bb3de571c0b2efaef1278242a1"
    },
    "data/results/engine_overhead.json": {
     "read_from": "snapshot",
@@ -589,8 +589,8 @@
    "desc": "drafter latency p50"
   },
   "eff.nebius.spec_pct": {
-   "text": "40.4%",
-   "raw": 40.44,
+   "text": "40.7%",
+   "raw": 40.73,
    "kind": "exact",
    "source": "data/results/effects.json",
    "path": "sources/nebius_swe_agent/by_agent/swe-agent/speculable_pct",
@@ -598,8 +598,8 @@
    "desc": "nebius SWE-agent calls in E0/E1 (speculable)"
   },
   "eff.openhands.spec_pct": {
-   "text": "19.0%",
-   "raw": 19.04,
+   "text": "19.6%",
+   "raw": 19.57,
    "kind": "exact",
    "source": "data/results/effects.json",
    "path": "sources/open_swe_traces/by_agent/openhands/speculable_pct",
@@ -607,8 +607,8 @@
    "desc": "Open-SWE OpenHands calls in E0/E1"
   },
   "eff.own.spec_pct": {
-   "text": "3.6%",
-   "raw": 3.62,
+   "text": "4.2%",
+   "raw": 4.19,
    "kind": "exact",
    "source": "data/results/effects.json",
    "path": "sources/claude_code/by_agent/claude-code/speculable_pct",

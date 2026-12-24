@@ -6,6 +6,25 @@ All notable changes to this project. Format follows
 
 ## [Unreleased]
 
+### Security — shell classifier (2026-12-24)
+
+- **Secret paths in `run_command` and `run_tests` commands are refused again.**
+  `cat .env` could be speculated (CORRECTIONS 69).
+- **`git -C DIR` is no longer speculated**: a planted repository could run a
+  program (CORRECTIONS 70).
+
+### Changed — shell classifier (2026-12-24, ADR 0033)
+
+- `2>&1`, `2>/dev/null`, a leading `cd DIR &&` and `python -m unittest` are
+  accepted in narrow forms. Coverage page and numbers regenerated.
+
+### Fixed — wrong early test results (2026-12-24, ADR 0034)
+
+- **A failing early test run could be served where the real one passes**, when
+  tests need git-ignored files, nested dependency directories or submodules.
+  Such repositories no longer get early test runs (CORRECTIONS 71).
+- A named pipe in a repository without git no longer blocks the sandbox.
+
 ### Fixed — cleanup (2026-12-24)
 
 - **The docs site builds again.** Source links in the non-leak page broke the

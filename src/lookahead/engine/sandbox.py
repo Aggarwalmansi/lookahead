@@ -12,6 +12,10 @@ One sandbox per session, refreshed incrementally by :meth:`Sandbox.sync`.
   either was too recent to trust by stat (the racy-git rule: such a file
   is re-hashed). Files the repo no longer has, and files a run created,
   are removed.
+* **Incomplete copies.** If the repo has a path the copy would lack
+  (git-ignored files, nested ``node_modules``, submodules, empty
+  directories), ``sync`` copies nothing and names it in ``uncopied``; the
+  runner then drops the speculation (ADR 0034).
 * **The content root.** ``sync`` returns the content Merkle root of the
   bytes it actually wrote, with the same leaves as
   ``coherence.ContentIndex``. A result is served only if the repo's
@@ -47,9 +51,9 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from lookahead.effects.shell import SPECULATIVE_ENV
-from lookahead.engine.coherence import link_digest
-from lookahead.engine.fsview import excluded
+from lookahead.effects.shell import SPECULATIVE_ENV, cwd_is_plain
+from lookahead.engine.coherence import first_uncopied, link_digest
+from lookahead.engine.fsview import OsFileSystem, excluded
 from lookahead.engine.merkle import MerkleTree
 
 DEFAULT_EXCLUDE: frozenset[str] = frozenset({".git", "__pycache__"})
@@ -79,6 +83,9 @@ class SyncResult:
     removed: int
     verified: int
     seconds: float
+    #: A repo path the copy lacks (``coherence.first_uncopied``). Nothing was
+    #: copied and the sandbox must not be used (ADR 0034).
+    uncopied: str | None = None
 
 
 @dataclass(frozen=True)
@@ -225,7 +232,11 @@ class Sandbox:
                 r = f"{rel_dir}/{f}" if rel_dir else f
                 if excluded(r, skip):
                     continue
-                (links if os.path.islink(os.path.join(dirpath, f)) else out).append(r)
+                full = os.path.join(dirpath, f)
+                if os.path.islink(full):
+                    links.append(r)
+                elif os.path.isfile(full):  # reading a FIFO would block forever
+                    out.append(r)
         return out, links
 
     def _racy(self, mtime_ns: int, at_ns: int) -> bool:
@@ -236,6 +247,13 @@ class Sandbox:
         copied = removed = verified = 0
         files, links = self._repo_files()
         want = set(files) | set(links)
+        fs = OsFileSystem(self.repo)
+        skip = content_exclude(self.exclude, self.link_dirs)
+        uncopied = first_uncopied(fs, want, skip) or next(
+            (f for f in files if not os.access(self.repo / f, os.R_OK) and fs.stat(f)), None
+        )
+        if uncopied is not None:
+            return SyncResult("", 0, 0, 0, time.monotonic() - t0, uncopied)
         tree = MerkleTree()
         for rel in links:
             src, dst = self.repo / rel, self.root / rel
@@ -378,6 +396,14 @@ class Sandbox:
         text = text.replace(str(self.root), str(self.repo))
         climb = os.path.relpath(self.repo, self.root) + os.sep
         return text.replace(climb, "")
+
+    def _kind(self, path: str) -> str | None:
+        p = self.root / path
+        return None if p.is_symlink() else "d" if p.is_dir() else "f" if p.exists() else None
+
+    def allows_cwd(self, cwd: str) -> bool:
+        """``cd cwd`` stays in the sandbox (checked after :meth:`sync`, so it cannot race)."""
+        return cwd_is_plain(cwd, self._kind)
 
     def run(
         self,

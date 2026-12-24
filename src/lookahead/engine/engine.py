@@ -40,6 +40,7 @@ from lookahead.clock import Clock
 from lookahead.effects.classify import Classification, Classifier, ServerRef
 from lookahead.effects.config import Mode
 from lookahead.effects.policy import BudgetMeter, Policy
+from lookahead.effects.shell import cwd_is_plain
 from lookahead.engine.arc import ARCCache, LFUCache, LRUCache, ResultCache
 from lookahead.engine.buffer import Entry, SpeculativeBuffer, State
 from lookahead.engine.coherence import DEFAULT_EXCLUDE, ReadSpec, Snooper, Stamp
@@ -393,6 +394,9 @@ class Engine:
             if not d.speculate:
                 self.metrics.refused[d.reason.split(" ", 1)[0]] += 1
                 continue
+            if not self._cwd_ok(c):
+                self.metrics.refused["cwd"] += 1
+                continue
             spec = self._spec(prop.call, c)
             if spec is None:
                 continue
@@ -436,6 +440,14 @@ class Engine:
             out.append(e)
         return out
 
+    def _cwd_ok(self, c: Classification) -> bool:
+        """No part of a leading ``cd DIR`` is a symlink or missing (ADR 0033)."""
+        return c.shell is None or cwd_is_plain(c.shell.cwd, self._kind)
+
+    def _kind(self, path: str) -> str | None:
+        s = self.snooper.fs.stat(path)
+        return s.kind if s is not None else None
+
     # -- 3. running speculations ----------------------------------------------------------
 
     def ready(self) -> list[Entry]:
@@ -461,6 +473,10 @@ class Engine:
             self.scheduler.drop(entry_id)
             return False
         stamp = self.snooper.stamp(e.spec, content_root)
+        if not self._cwd_ok(self.classify(e.call)):  # changed since admission
+            self.scheduler.drop(e.id)
+            self._squash(e, "cwd")
+            return False
         until = self.snooper.racy_until(stamp)
         if until is not None:
             self.scheduler.drop(e.id)

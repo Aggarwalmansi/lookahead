@@ -220,9 +220,10 @@ def render(res: dict[str, Any]) -> str:
             lines.append(f"| {reason} | {k:,} ({pct(k, n):.1f}%) |")
     lines += [
         "",
-        "### What-if: shell E0 share under two relaxations the classifier does NOT make",
+        "### What-if: shell E0 share if two relaxations were made in full",
         "",
-        "Estimates to inform a decision (ADR 0018): `fd_dup_and_devnull` drops `2>&1`, "
+        "The classifier accepts only narrow forms of these (ADR 0033). "
+        "`fd_dup_and_devnull` drops `2>&1`, "
         "`N>/dev/null` and `&>/dev/null`; `leading_cd` drops a leading `cd DIR &&`. Text-level "
         "rewrites, then the real classifier.",
         "",

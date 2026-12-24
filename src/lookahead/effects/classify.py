@@ -126,17 +126,23 @@ class Classifier:
         assert entry.effect is not None
         floor = hint_floor(annotations, entry.effect)
         eff = join(entry.effect, floor)
+        v: ShellVerdict | None = None  # kept on every result: the secret check needs the words
         if entry.shell_arg is not None and isinstance(args, Mapping) and entry.shell_arg in args:
             cmd = args[entry.shell_arg]
             v = classify_shell(cmd) if isinstance(cmd, str) else None
+            if entry.effect is Effect.HERMETIC_COMPUTE and v is not None and v.effect is not eff:
+                # It would run in a sandbox copy, where a plain read can differ (ADR 0034).
+                why = "not a test runner" if v.effect is Effect.LOCAL_READ else v.reason
+                why = f"{entry.shell_arg}: {why}"
+                return Classification(Effect.UNKNOWN, "shell", why, key, (), v)
             eff = join(eff, v.effect if v is not None else Effect.UNKNOWN)
             if eff is not entry.effect:
                 why = v.reason if v is not None else "command is not a string"
                 return Classification(eff, "shell", f"{entry.shell_arg}: {why}", key, (), v)
         hosts = srv.hosts.get(package or "", ()) if eff is Effect.NET_READ_TRUSTED else ()
         if eff is not entry.effect:
-            return Classification(eff, "annotations", "annotations raised the class", key, hosts)
-        return Classification(eff, "registry", entry.note or srv.source, key, hosts)
+            return Classification(eff, "annotations", "annotations raised the class", key, hosts, v)
+        return Classification(eff, "registry", entry.note or srv.source, key, hosts, v)
 
     def claude_code(
         self, tool_raw: str, args: object = None, annotations: Mapping[str, object] | None = None

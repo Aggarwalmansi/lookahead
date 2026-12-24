@@ -127,5 +127,8 @@ PRD's allowlist rule, and relaxing either is a decision for the owner: the
 coverage report gives what-if numbers. `classify_shell` takes about 15 µs
 at the median on real commands.
 
+**Update (2026-12-24).** The owner approved narrow forms of both, and
+`python -m unittest`: see ADR 0033, which also refuses `git -C`.
+
 **Not covered.** PowerShell is `UNKNOWN`, and so is any non-default shell
 in Codex's `shell` argument.

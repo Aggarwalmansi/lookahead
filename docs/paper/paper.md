@@ -124,9 +124,9 @@ so for some scaffolds than others.
 81.8%; 17 cache breaks rewrote
 tokens worth about $25.47 at list prices.
 
-**Safe share.** Classified by Lookahead's effect model, 40.4%
-of SWE-agent calls, 19.0% of OpenHands calls and
-3.6% of the author's Claude Code calls are speculable reads
+**Safe share.** Classified by Lookahead's effect model, 40.7%
+of SWE-agent calls, 19.6% of OpenHands calls and
+4.2% of the author's Claude Code calls are speculable reads
 or hermetic computations. Most shell commands are not provably read-only, so
 the allowlist refuses them.
 
@@ -319,6 +319,12 @@ ceiling at every scale (`docs/sim/sim.md`).
 **When not to use Lookahead.** If `lookahead profile` shows a ceiling near
 1, speculation cannot help. Shadow mode costs CPU for speculations that are
 never served.
+
+**A lossless-commit bug found late.** The sandbox copy and its content root
+left out git-ignored files and nested dependency directories, so a test run
+that needs one could fail in the sandbox and have that failure served. We found
+this after the experiments. Such copies are now never used; the experiments
+above were not rerun.
 
 **Threats to validity.** Public datasets come from research scaffolds, not
 commercial agents, and their timing is modelled. Real-world data is one

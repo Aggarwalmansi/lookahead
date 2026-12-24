@@ -283,5 +283,5 @@ def test_run_command_takes_the_shell_verdict() -> None:
     assert c.mcp(lk, "run_command", {"command": "cat a.py"}).effect is E0
     assert c.mcp(lk, "run_command", {"command": "grep -rn foo src"}).effect is E0
     assert c.mcp(lk, "run_command", {"command": "python -m pytest -q"}).effect is E1
-    for cmd in ("sed -i s/a/b/ f.py", "python x.py", "rm -rf /", "cd src && ls"):
+    for cmd in ("sed -i s/a/b/ f.py", "python x.py", "rm -rf /", "cd .. && ls"):
         assert c.mcp(lk, "run_command", {"command": cmd}).effect is U, cmd

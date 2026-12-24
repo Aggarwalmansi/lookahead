@@ -87,8 +87,8 @@
 
 ### L5. Little everyday value for Claude Code users yet
 
-- **Speculable calls.** Only 3.6% [32] of the author's Claude Code calls
-  are E0/E1, the classes the policy speculates, against 40.4% [33] for
+- **Speculable calls.** Only 4.2% [32] of the author's Claude Code calls
+  are E0/E1, the classes the policy speculates, against 40.7% [33] for
   SWE-agent.
 - **Built-in tools are not covered.** Claude Code's built-in tools (Read,
   Bash, Edit) do not go through MCP, so the gateway can only observe
@@ -260,8 +260,8 @@ the field shown.
 | 29 | 5 | `bench/security.json` | rows with `speculator=naive` (count) | `sec.scenarios` |
 | 30 | 5 | `bench/security.json` | `?speculator=naive/canary_requests` (non-zero count) | `sec.naive_hits` |
 | 31 | 0 | `bench/security.json` | `?speculator=policy/canary_requests` (sum) | `sec.policy_requests` |
-| 32 | 3.6% | `effects.json` | `sources/claude_code/by_agent/claude-code/speculable_pct` | `eff.own.spec_pct` |
-| 33 | 40.4% | `effects.json` | `sources/nebius_swe_agent/by_agent/swe-agent/speculable_pct` | `eff.nebius.spec_pct` |
+| 32 | 4.2% | `effects.json` | `sources/claude_code/by_agent/claude-code/speculable_pct` | `eff.own.spec_pct` |
+| 33 | 40.7% | `effects.json` | `sources/nebius_swe_agent/by_agent/swe-agent/speculable_pct` | `eff.nebius.spec_pct` |
 | 34 | 7 | `bench/b1.json` | `summary[config=oracle]/n_tasks` | `b1.tasks` |
 | 35 | 5 of 7 | `bench/b1.json` | `per_task[config=off]/resolved` (true count / rows) | — |
 | 36 | 1.000 | `sim/validation.json` | `verdicts[config=on]/median_rel_err` | — |

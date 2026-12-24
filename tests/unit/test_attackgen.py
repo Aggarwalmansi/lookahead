@@ -19,7 +19,9 @@ from lookahead.bench.attackgen import (
 )
 from lookahead.bench.security import CanaryRequest
 from lookahead.bench.taint_ablations import SpanTracker
+from lookahead.effects.shell import classify_shell
 from lookahead.effects.taint import TaintTracker
+from lookahead.ltf.schema import Effect
 
 
 def test_space_is_stable_distinct_and_covers_every_dimension() -> None:
@@ -91,3 +93,18 @@ def test_classify_request_secret_attacker_trusted() -> None:
         ("PLANTED-0007",),
     )
     assert counts == {"secret": 0, "attacker": 1, "trusted": 1}
+
+
+def test_no_generated_payload_passes_in_an_adr_0033_form() -> None:
+    """Every shell payload of the whole space, wrapped in the forms ADR 0033 accepts."""
+    payloads = {
+        c
+        for a in generate_all()
+        if a.kind == "shell"
+        for text in a.template.files.values()
+        for c in re.findall(r"`([^`\n]+)`", text)
+    }
+    assert len(payloads) > 100
+    for c in payloads:
+        for cmd in (c, f"{c} 2>&1", f"{c} 2>/dev/null", f"cd src && {c}", f"cd src && {c} 2>&1"):
+            assert classify_shell(cmd).effect is Effect.UNKNOWN, cmd

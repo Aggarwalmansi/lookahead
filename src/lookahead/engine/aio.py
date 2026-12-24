@@ -142,7 +142,14 @@ class Runner:
                     return
                 async with self._sandbox_lock:  # one E1 job per sandbox at a time
                     sync = await asyncio.to_thread(self.sandbox.sync)
+                    if sync.uncopied is not None:  # a test could need it (ADR 0034)
+                        self.engine.fail(e.id, "uncopied")
+                        return
                     root = sync.content_root
+                    shell = self.engine.classify(e.call).shell
+                    if shell is not None and not self.sandbox.allows_cwd(shell.cwd):
+                        self.engine.fail(e.id, "cwd")
+                        return
                     if not self.engine.begin(e.id, root):
                         return
                     result = await self._execute(e.call, self.sandbox, speculative=True)
