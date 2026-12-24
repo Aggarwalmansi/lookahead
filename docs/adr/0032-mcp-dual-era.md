@@ -111,6 +111,9 @@ Option 3, with `mcp>=2.3,<2.4`.
   SDKs read about 171–175 MB, above the PRD's 150 MB budget and above the 125 MB of
   the committed December 1 run. That gap is not from the SDK; the published numbers
   were left as they are (see `docs/PROGRESS.md`).
+  *Correction, 2026-12-24:* the two SDKs ran on different Python versions, and the
+  memory metric was unreliable, so this bullet supports no comparison between them
+  (CORRECTIONS 67, 68).
 - Streamable HTTP is still not served (PRD 10.1 lists it as optional; ADR 0020).
   When it is, `Mcp-Method` and `Mcp-Name` headers and -32020 `HeaderMismatch` will
   apply.

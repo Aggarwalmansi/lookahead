@@ -4,6 +4,7 @@ causal evaluation with repo-bootstrap CIs, bundles and latency."""
 from __future__ import annotations
 
 import copy
+import json
 import random
 from collections.abc import Sequence
 from pathlib import Path
@@ -18,7 +19,15 @@ from lookahead.predict.evaluate import Metric, ece, non_overlapping, run, summar
 from lookahead.predict.events import CLASSES, END, seq_from_records, stream_seqs
 from lookahead.predict.features import FEATURE_NAMES, SessionState
 from lookahead.predict.ngram import FrequencyModel, KneserNey
-from lookahead.predict.runtime import M0, M1, M2, load_bundle, save_bundle
+from lookahead.predict.runtime import (
+    M0,
+    M1,
+    M2,
+    _m1_from_json,
+    _m1_to_json,
+    load_bundle,
+    save_bundle,
+)
 from lookahead.predict.train import first_pass, fit_all, second_pass
 
 FIX = Path(__file__).resolve().parents[1] / "fixtures"
@@ -291,3 +300,15 @@ def test_args_ceiling_reported(trained: Any) -> None:
     out = summarise(run(fp.kept[:30], [M1(copy.deepcopy(t.m1))], t.args), resamples=50)
     c = out["M1"]["args_ceiling"]
     assert out["M1"]["exact_top3"].value <= c.value <= 1.0
+
+
+def test_loaded_ngram_tokens_are_shared() -> None:
+    """One string object per token, however often the JSON repeats it (memory)."""
+    m = KneserNey(order=2)
+    m.fit([["read_file", "run_tests", "read_file"], ["run_tests", "read_file"]])
+    loaded = _m1_from_json(json.loads(json.dumps(_m1_to_json(m))))
+    assert loaded.tables == m.tables
+    assert loaded.ctx_total == m.ctx_total
+    assert loaded.ctx_types == m.ctx_types
+    tokens = [t for table in loaded.tables for gram in table for t in gram]
+    assert len({id(t) for t in tokens}) == len(set(tokens))

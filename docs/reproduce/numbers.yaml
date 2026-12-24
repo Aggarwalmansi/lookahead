@@ -448,7 +448,8 @@ b1.ceiling:
   kind: snapshot
   reason: B1 replays need the LLM recordings in data/bench (live free-tier runs, not in git)
   source: data/results/bench/b1.json
-  path: summary[config=oracle]/median_ceiling
+  path: ceilings/*/ceiling_naive
+  agg: median
   fmt: "{v:.3f}x"
   desc: median per-task Amdahl ceiling (every command hideable)
 b1.policy_ceiling:
@@ -456,9 +457,9 @@ b1.policy_ceiling:
   reason: B1 replays need the LLM recordings in data/bench (live free-tier runs, not in git)
   source: data/results/bench/b1.json
   path: ceilings/*/ceiling_policy
-  agg: max
+  agg: median
   fmt: "{v:.3f}x"
-  desc: highest per-task ceiling when only E0/E1 commands may be hidden
+  desc: median per-task ceiling when only E0/E1 commands may be hidden
 e9.comparisons:
   kind: snapshot
   reason: E9 compares the simulator with the B1 live replays (recordings not in git)
@@ -779,13 +780,6 @@ gw.miss_p99:
   path: added_miss/p99_ms
   fmt: "{v:.2f} ms"
   desc: latency the gateway adds on a miss, p99
-gw.rss_pred:
-  kind: snapshot
-  reason: a timing benchmark of this machine (`make gateway`)
-  source: data/results/gateway_overhead.json
-  path: gateway+predictor_rss_mb
-  fmt: "{v:.0f} MB"
-  desc: gateway resident memory with the predictor loaded
 mcp.shadow_compared:
   kind: snapshot
   reason: the item-3 rerun of `scripts/shadow_replay.py` on mcp 2.3 (about 25 min); kept as a check file
@@ -800,34 +794,13 @@ mcp.shadow_mismatches:
   path: "total/shadow_mismatches"
   fmt: "{v:.0f}"
   desc: shadow mismatches in the item-3 rerun (mcp 2.3)
-gw.ab.p50_v1:
+gw.footprint_pred:
   kind: snapshot
-  reason: an A/B timing run of `scripts/gateway_overhead.py` on mcp 1.30 and 2.3 in one session; kept as a check file
-  source: data/results/checks/gateway_overhead_ab.json
-  path: "runs/ab_mcp1_2/added_miss/p50_ms"
-  fmt: "{v:.2f} ms"
-  desc: gateway added miss latency p50, mcp 1.30, A/B run
-gw.ab.p50_v2:
-  kind: snapshot
-  reason: an A/B timing run of `scripts/gateway_overhead.py` on mcp 1.30 and 2.3 in one session; kept as a check file
-  source: data/results/checks/gateway_overhead_ab.json
-  path: "runs/ab_mcp2_2/added_miss/p50_ms"
-  fmt: "{v:.2f} ms"
-  desc: gateway added miss latency p50, mcp 2.3, A/B run
-gw.ab.rss_pred_v1:
-  kind: snapshot
-  reason: an A/B timing run of `scripts/gateway_overhead.py` on mcp 1.30 and 2.3 in one session; kept as a check file
-  source: data/results/checks/gateway_overhead_ab.json
-  path: "runs/ab_mcp1_2/gateway+predictor_rss_mb"
+  reason: "a memory measurement of this machine (`scripts/gateway_memory.py`, macOS only)"
+  source: data/results/gateway_footprint.json
+  path: gateway_predictor_mb
   fmt: "{v:.0f} MB"
-  desc: gateway memory with the predictor, mcp 1.30, A/B run
-gw.ab.rss_pred_v2:
-  kind: snapshot
-  reason: an A/B timing run of `scripts/gateway_overhead.py` on mcp 1.30 and 2.3 in one session; kept as a check file
-  source: data/results/checks/gateway_overhead_ab.json
-  path: "runs/ab_mcp2_2/gateway+predictor_rss_mb"
-  fmt: "{v:.0f} MB"
-  desc: gateway memory with the predictor, mcp 2.3, A/B run
+  desc: gateway physical footprint with the predictor loaded, upstream servers excluded
 first_run.median:
   kind: snapshot
   reason: a timing benchmark of this machine (`scripts/measure_first_run.py`)

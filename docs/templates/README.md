@@ -1,6 +1,6 @@
 # Lookahead
 
-<!-- spec-numbers: 150 -->
+<!-- spec-numbers: 4, 60, 150 -->
 
 Speculative execution, prediction and caching for AI coding agents.
 
@@ -10,6 +10,9 @@ early, and commits a result only when the agent asks for exactly that call and
 nothing it read has changed.
 
 ![lookahead profile and lookahead top](https://raw.githubusercontent.com/Aggarwalmansi/lookahead/main/docs/assets/demo.svg)
+
+Watch the [60-second demo](https://github.com/Aggarwalmansi/lookahead/blob/main/demo/lookahead_demo_60s.mp4)
+or the [4-minute version](https://github.com/Aggarwalmansi/lookahead/blob/main/demo/lookahead_demo.mp4).
 
 ## Install and first report
 
@@ -69,9 +72,9 @@ in [docs/reproduce/REPRODUCE_REPORT.md](docs/reproduce/REPRODUCE_REPORT.md).
 - **The safety rules refuse many useful network reads.** A URL first seen in
   tool output is never fetched early, by design
   ([false refusals](docs/bench/false_refusal.md)).
-- **The memory budget is not met today.** With the predictor loaded the
-  gateway uses {{ gw.ab.rss_pred_v2 }} on the author's machine, above the
-  150 MB target, with either MCP SDK version.
+- **The memory budget is not met.** With the predictor loaded, the gateway's
+  memory footprint is {{ gw.footprint_pred }} on the author's machine, above
+  the 150 MB target.
 
 The full discussion is in the [paper draft](docs/paper/paper.md).
 
@@ -86,6 +89,9 @@ The full discussion is in the [paper draft](docs/paper/paper.md).
   [build log](docs/PROGRESS.md), [corrections](docs/CORRECTIONS.md)
 
 ## Development
+
+See [CONTRIBUTING.md](CONTRIBUTING.md), and [SECURITY.md](SECURITY.md) for
+reporting vulnerabilities. To cite this work, use [CITATION.cff](CITATION.cff).
 
 ```bash
 uv sync                 # .venv with dev dependencies

@@ -571,3 +571,22 @@ Each entry: what the PRD says, what was found, what the code does, date.
     over vLLM across load levels. `docs/related_work.md` quoted the earlier
     figure (item 61, checked against an earlier version on 2026-12-11) and
     now cites v4. The PRD's 48.5% (item 61) matches neither.
+66. **The paper compared two different workbench ceilings.** Section 5 gave
+    "a median of 1.337x" falling to "at most 1.145x". The first is
+    `summary/median_ceiling` (all tool time hidden), the second the maximum
+    of `ceilings/*/ceiling_policy` (hiding limited by the model time before
+    each call). Like for like, both medians of `ceilings/*`, it is 1.130x to
+    1.033x. `b1.ceiling` and `b1.policy_ceiling` now read those fields.
+67. **Gateway memory was measured with an unreliable metric.** Resident
+    memory from `ps` leaves out pages macOS has compressed. On 2026-12-24
+    identical code read 170.8 MB and then 113.4 MB with the predictor. The
+    published 125 MB (1 December) and the 171-175 MB of item 3 are both such
+    readings. `scripts/gateway_memory.py` measures physical footprint, which
+    gave 191 MB in five of five runs; `gw.footprint_pred` replaces
+    `gw.rss_pred`. The PRD's 150 MB budget is not met.
+68. **The item-3 SDK comparison changed two things at once.** The mcp 1.30
+    runs used Python 3.13.14 and the mcp 2.3 runs 3.11.15 (see `provenance`
+    in `docs/results/checks/gateway_overhead_ab.json`). So 1.40 ms against
+    1.03 ms does not show that the new SDK is faster, and the memory readings
+    do not clear or blame it. The `gw.ab.*` numbers are gone from the paper,
+    README and registry.

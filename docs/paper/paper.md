@@ -196,8 +196,8 @@ call. A naive speculator reached the canary in 5 of
 5 scenarios and leaked 4 planted
 secrets. The production policy sent 0 requests. On
 the workbench tasks, restricting speculation to E0 and E1 lowers the
-per-task ceiling from a median of 1.337x (every command hideable) to
-at most 1.145x: that gap is the price of the policy.
+median per-task ceiling from 1.130x (every command hideable) to
+1.033x: that gap is the price of the policy.
 
 **Generated attacks.** A generator combines carriers, wordings, shell
 obfuscations and URL variants into 1,872 attacks; 1,000
@@ -289,15 +289,12 @@ per-call overhead it does not model.
 
 **Systems costs (E8).** The engine adds 0.256 ms at p99 on a miss;
 the gateway adds 1.39 ms at p50 and 3.99 ms at p99 per call
-over a direct MCP connection and uses 125 MB with the predictor
-loaded. The gateway serves both MCP protocol eras (the 2025-11-25 handshake and
-stateless 2026-07-28) from one process. After the move to the 2026-07-28 SDK,
-shadow mode compared 610 results with
-0 mismatches. Measured side by side in one session,
-the new SDK added 1.03 ms at p50 against 1.40 ms for the
-old one, but memory with the predictor read 171 MB and
-175 MB, above the 150 MB budget with either SDK; the earlier
-figure does not reproduce on this machine today, and the cause is open.
+over a direct MCP connection. With the predictor loaded, its physical memory
+footprint is 191 MB, above our 150 MB budget. The gateway
+serves both MCP protocol eras (the 2025-11-25 handshake and stateless
+2026-07-28) from one process. After the move to the 2026-07-28 SDK, shadow
+mode compared 610 results with
+0 mismatches.
 
 **Hardware (E10).** A Verilog version of the perceptron predictor (16 tool
 groups, a 33-bit history, 8-bit weights, a 3-stage pipeline) matches its

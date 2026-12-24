@@ -6,6 +6,21 @@ All notable changes to this project. Format follows
 
 ## [Unreleased]
 
+### Fixed — cleanup (2026-12-24)
+
+- **Paper section 5** now compares like with like: the workbench ceiling falls
+  from 1.130x to 1.033x under the policy (CORRECTIONS 66).
+- **Memory** is measured as physical footprint by the new
+  `scripts/gateway_memory.py`, and the README and paper report it
+  (CORRECTIONS 67). The confounded SDK comparison is withdrawn (CORRECTIONS 68).
+- **The predictor uses about 15 MB less memory**: n-gram tokens are interned on
+  load. Predictions are unchanged.
+
+### Added
+
+- `CITATION.cff`, `CONTRIBUTING.md`, `SECURITY.md`, README links to the demo
+  videos, and package author and homepage metadata.
+
 ### Changed — upgrade item 4 and day 10 (2026-12-17)
 
 - **Related work re-checked and widened** (`docs/related_work.md`, paper

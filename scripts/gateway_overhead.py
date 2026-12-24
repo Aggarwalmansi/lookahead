@@ -167,12 +167,10 @@ def main() -> int:
             p: round((q(t_pred, x) - q(t_direct, x)) * 1e3, 4)
             for p, x in (("p50_ms", 0.5), ("p99_ms", 0.99))
         }
-    rss_ok = all(v is None or v < 150 for k, v in res.items() if k.endswith("rss_mb"))
     res["acceptance"] = {
         "miss_added_p50_under_2ms": added["p50_ms"] < 2.0,
         "miss_added_p99_under_5ms": added["p99_ms"] < 5.0,
         "hit_p50_under_1ms (gateway handler)": res["hit_handler_ms"]["hit"]["p50"] < 1.0,
-        "rss_under_150mb": rss_ok,
     }
     commit = subprocess.run(
         ["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True
@@ -233,7 +231,9 @@ def main() -> int:
             f"; with the predictor loaded: {res['gateway+predictor_rss_mb']} MB."
             if "gateway+predictor_rss_mb" in res
             else "."
-        ),
+        )
+        + " Resident memory is not repeatable on macOS; `scripts/gateway_memory.py` "
+        "measures the footprint against the budget.",
         "",
         "| budget (PRD 10.5) | met |",
         "|---|---|",

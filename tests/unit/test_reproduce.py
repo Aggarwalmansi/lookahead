@@ -8,6 +8,7 @@ from typing import Any
 import pytest
 
 from lookahead.reproduce import (
+    AGGS,
     RegistryError,
     Value,
     bare_numbers,
@@ -70,7 +71,7 @@ def write(tmp_path: Path, text: str) -> Path:
         "k:\n  source: f.json\n",  # no path, no expr
         "k:\n  source: f.json\n  path: a\n  expr: '1'\n",  # both
         "k:\n  kind: snapshot\n  source: f.json\n  path: a\n",  # snapshot without reason
-        "k:\n  source: f.json\n  path: a\n  agg: median\n",
+        "k:\n  source: f.json\n  path: a\n  agg: mode\n",
         "bad key:\n  expr: '1'\n",
     ],
 )
@@ -156,3 +157,7 @@ But 42.9% and 1,217 calls were typed by hand.
 def test_snapshot_path() -> None:
     assert snapshot_path("data/results/sim/summary.json") == Path("docs/results/sim/summary.json")
     assert snapshot_path("hw/build/check.json") == Path("docs/results/hw/build/check.json")
+
+
+def test_median_agg() -> None:
+    assert AGGS["median"]([3, 1, 10]) == 3.0

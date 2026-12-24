@@ -30,6 +30,7 @@ import json
 import math
 import operator
 import re
+import statistics
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
@@ -115,6 +116,7 @@ AGGS: dict[str, Callable[[list[Any]], float]] = {
     "total_len": lambda xs: float(sum(len(x) for x in xs)),
     "max": lambda xs: float(max(xs)),
     "min": lambda xs: float(min(xs)),
+    "median": lambda xs: float(statistics.median(xs)),
 }
 
 

@@ -2,7 +2,7 @@
  "meta": {
   "generated_at": "2026-12-10T21:54:22+00:00",
   "git_commit": "c0c61a7",
-  "registry_sha256": "adda2c48f4d1ebbee4a1e569bc838f94eccbfdf705f58469dd81a3fef7642d52",
+  "registry_sha256": "790429054b012d5b21f37ac4ca8c7035879e24be4c9e8311579a6c3c9c1ad7c7",
   "run": {
    "git_commit": "c0c61a7ce276585ec0f33b23454e24686959be52",
    "machine": {
@@ -104,9 +104,9 @@
     "read_from": "snapshot",
     "sha256": "78d5a8f6d9fbab3fad9068c2d30250abe530c96afb1926a8978d46d778e868aa"
    },
-   "data/results/checks/gateway_overhead_ab.json": {
+   "data/results/gateway_footprint.json": {
     "read_from": "snapshot",
-    "sha256": "34efe3657ac1f76683bb24e8dc0d6f905e6954905f671722bac80b7b334a1257"
+    "sha256": "ae7e8c46bdbc28edccc76246b660998cebabdf33b4274536290cff50a7523b14"
    }
   }
  },
@@ -832,22 +832,22 @@
    "desc": "oracle hits"
   },
   "b1.ceiling": {
-   "text": "1.337x",
-   "raw": 1.3373907270111762,
+   "text": "1.130x",
+   "raw": 1.1297849564922606,
    "kind": "snapshot",
    "source": "data/results/bench/b1.json",
-   "path": "summary[config=oracle]/median_ceiling",
+   "path": "ceilings/*/ceiling_naive",
    "expr": null,
    "desc": "median per-task Amdahl ceiling (every command hideable)"
   },
   "b1.policy_ceiling": {
-   "text": "1.145x",
-   "raw": 1.1452031408031784,
+   "text": "1.033x",
+   "raw": 1.0327641832431251,
    "kind": "snapshot",
    "source": "data/results/bench/b1.json",
    "path": "ceilings/*/ceiling_policy",
    "expr": null,
-   "desc": "highest per-task ceiling when only E0/E1 commands may be hidden"
+   "desc": "median per-task ceiling when only E0/E1 commands may be hidden"
   },
   "e9.comparisons": {
    "text": "14",
@@ -1254,15 +1254,6 @@
    "expr": null,
    "desc": "latency the gateway adds on a miss, p99"
   },
-  "gw.rss_pred": {
-   "text": "125 MB",
-   "raw": 124.8,
-   "kind": "snapshot",
-   "source": "data/results/gateway_overhead.json",
-   "path": "gateway+predictor_rss_mb",
-   "expr": null,
-   "desc": "gateway resident memory with the predictor loaded"
-  },
   "mcp.shadow_compared": {
    "text": "610",
    "raw": 610,
@@ -1281,41 +1272,14 @@
    "expr": null,
    "desc": "shadow mismatches in the item-3 rerun (mcp 2.3)"
   },
-  "gw.ab.p50_v1": {
-   "text": "1.40 ms",
-   "raw": 1.4,
+  "gw.footprint_pred": {
+   "text": "191 MB",
+   "raw": 191.0,
    "kind": "snapshot",
-   "source": "data/results/checks/gateway_overhead_ab.json",
-   "path": "runs/ab_mcp1_2/added_miss/p50_ms",
+   "source": "data/results/gateway_footprint.json",
+   "path": "gateway_predictor_mb",
    "expr": null,
-   "desc": "gateway added miss latency p50, mcp 1.30, A/B run"
-  },
-  "gw.ab.p50_v2": {
-   "text": "1.03 ms",
-   "raw": 1.0251,
-   "kind": "snapshot",
-   "source": "data/results/checks/gateway_overhead_ab.json",
-   "path": "runs/ab_mcp2_2/added_miss/p50_ms",
-   "expr": null,
-   "desc": "gateway added miss latency p50, mcp 2.3, A/B run"
-  },
-  "gw.ab.rss_pred_v1": {
-   "text": "175 MB",
-   "raw": 175.2,
-   "kind": "snapshot",
-   "source": "data/results/checks/gateway_overhead_ab.json",
-   "path": "runs/ab_mcp1_2/gateway+predictor_rss_mb",
-   "expr": null,
-   "desc": "gateway memory with the predictor, mcp 1.30, A/B run"
-  },
-  "gw.ab.rss_pred_v2": {
-   "text": "171 MB",
-   "raw": 171.3,
-   "kind": "snapshot",
-   "source": "data/results/checks/gateway_overhead_ab.json",
-   "path": "runs/ab_mcp2_2/gateway+predictor_rss_mb",
-   "expr": null,
-   "desc": "gateway memory with the predictor, mcp 2.3, A/B run"
+   "desc": "gateway physical footprint with the predictor loaded, upstream servers excluded"
   },
   "first_run.median": {
    "text": "0.48 s",

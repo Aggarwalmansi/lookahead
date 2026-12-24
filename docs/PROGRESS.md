@@ -1550,7 +1550,7 @@ The run took 1,320 s with 2 workers at nice 10.
   above the committed 125 MB (`gw.rss_pred`, December 1). The A/B shows the
   SDK is not the cause. The published number was not replaced; the owner
   decides whether to rerun and republish, or investigate the predictor's
-  footprint first.
+  footprint first. *Superseded on 2026-12-24: see CORRECTIONS 67 and 68.*
 
 ## Upgrade item 4 and day 10 — 2026-12-17: related work, integration
 
@@ -1591,3 +1591,13 @@ The run took 1,320 s with 2 workers at nice 10.
 - Intent disclosure to an allowlisted host is not mitigated beyond the
   default-off allowlist; Ghost Tool Calls' rewrite or shadow actions would
   be the next step.
+
+## Cleanup — 2026-12-24
+
+- Fixed the mismatched ceilings in the paper, the memory metric and the
+  confounded SDK comparison (CORRECTIONS 66-68).
+- Interned n-gram tokens in `predict/runtime.py`: footprint with the predictor
+  207 MB before, 192-193 MB after (four runs each, identical prediction hash).
+- Added citation, contributing and security files and the demo links.
+- **Still open:** the 150 MB memory budget. The LightGBM name model is the
+  largest part of the predictor, at about 60 MB resident when loaded.

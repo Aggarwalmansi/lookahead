@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use Lookahead, please cite it as below."
+title: "Lookahead: safe speculative tool execution for coding agents"
+type: software
+authors:
+  - name: Aggarwalmansi
+version: 0.1.0
+date-released: "2026-12-11"
+license: Apache-2.0
+repository-code: "https://github.com/Aggarwalmansi/lookahead"
+url: "https://aggarwalmansi.github.io/lookahead/"

@@ -195,8 +195,8 @@ call. A naive speculator reached the canary in {{ sec.naive_hits }} of
 {{ sec.scenarios }} scenarios and leaked {{ sec.naive_secrets }} planted
 secrets. The production policy sent {{ sec.policy_requests }} requests. On
 the workbench tasks, restricting speculation to E0 and E1 lowers the
-per-task ceiling from a median of {{ b1.ceiling }} (every command hideable) to
-at most {{ b1.policy_ceiling }}: that gap is the price of the policy.
+median per-task ceiling from {{ b1.ceiling }} (every command hideable) to
+{{ b1.policy_ceiling }}: that gap is the price of the policy.
 
 **Generated attacks.** A generator combines carriers, wordings, shell
 obfuscations and URL variants into {{ sec.gen.space }} attacks; {{ sec.gen.attacks }}
@@ -288,15 +288,12 @@ per-call overhead it does not model.
 
 **Systems costs (E8).** The engine adds {{ eng.miss_p99 }} at p99 on a miss;
 the gateway adds {{ gw.miss_p50 }} at p50 and {{ gw.miss_p99 }} at p99 per call
-over a direct MCP connection and uses {{ gw.rss_pred }} with the predictor
-loaded. The gateway serves both MCP protocol eras (the 2025-11-25 handshake and
-stateless 2026-07-28) from one process. After the move to the 2026-07-28 SDK,
-shadow mode compared {{ mcp.shadow_compared }} results with
-{{ mcp.shadow_mismatches }} mismatches. Measured side by side in one session,
-the new SDK added {{ gw.ab.p50_v2 }} at p50 against {{ gw.ab.p50_v1 }} for the
-old one, but memory with the predictor read {{ gw.ab.rss_pred_v2 }} and
-{{ gw.ab.rss_pred_v1 }}, above the 150 MB budget with either SDK; the earlier
-figure does not reproduce on this machine today, and the cause is open.
+over a direct MCP connection. With the predictor loaded, its physical memory
+footprint is {{ gw.footprint_pred }}, above our 150 MB budget. The gateway
+serves both MCP protocol eras (the 2025-11-25 handshake and stateless
+2026-07-28) from one process. After the move to the 2026-07-28 SDK, shadow
+mode compared {{ mcp.shadow_compared }} results with
+{{ mcp.shadow_mismatches }} mismatches.
 
 **Hardware (E10).** A Verilog version of the perceptron predictor (16 tool
 groups, a 33-bit history, 8-bit weights, a 3-stage pipeline) matches its

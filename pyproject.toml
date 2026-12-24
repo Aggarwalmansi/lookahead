@@ -6,7 +6,7 @@ readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
-authors = [{ name = "Lookahead contributors" }]
+authors = [{ name = "Aggarwalmansi" }]
 classifiers = [
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",
@@ -42,7 +42,9 @@ dependencies = [
 predict = ["lightgbm>=4.5", "numpy>=2.0"]
 
 [project.urls]
+Homepage = "https://aggarwalmansi.github.io/lookahead/"
 Repository = "https://github.com/Aggarwalmansi/lookahead"
+Changelog = "https://github.com/Aggarwalmansi/lookahead/blob/main/CHANGELOG.md"
 
 [project.scripts]
 lookahead = "lookahead.ui.cli:main"

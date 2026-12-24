@@ -24,6 +24,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import sys
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -327,10 +328,12 @@ def _m1_to_json(m: KneserNey) -> dict[str, Any]:
 
 
 def _m1_from_json(d: dict[str, Any]) -> KneserNey:
+    # Tokens are interned: the JSON parser makes a new string for every occurrence, and
+    # those copies would also keep the parser's memory from being returned to the system.
     m = KneserNey(order=int(d["order"]), discount=float(d["discount"]))
     for mi, rows in enumerate(d["tables"]):
         for g, c in rows:
-            gram = tuple(g)
+            gram = tuple(map(sys.intern, g))
             m.tables[mi][gram] = c
             m.ctx_total[mi][gram[:-1]] += c
             m.ctx_types[mi][gram[:-1]] += 1

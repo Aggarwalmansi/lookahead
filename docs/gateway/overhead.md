@@ -15,11 +15,10 @@ With the predictor running after every call (bundle `8bb8d21b9143b076`): p50 2.2
 
 Inside the gateway (request in to reply out, excluding the trace write): hit p50 0.0434 ms, p99 0.0484 ms; miss (including the upstream round trip) p50 2.157 ms, p99 4.2604 ms.
 The client round trip includes the SDK's own cost, which the `direct` row shows for a server that does no work.
-Gateway RSS: 63.5 MB; with the predictor loaded: 124.8 MB.
+Gateway RSS: 63.5 MB; with the predictor loaded: 124.8 MB. Resident memory is not repeatable on macOS; `scripts/gateway_memory.py` measures the footprint against the budget.
 
 | budget (PRD 10.5) | met |
 |---|---|
 | miss_added_p50_under_2ms | **True** |
 | miss_added_p99_under_5ms | **True** |
 | hit_p50_under_1ms (gateway handler) | **True** |
-| rss_under_150mb | **True** |

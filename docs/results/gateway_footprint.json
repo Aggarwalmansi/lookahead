@@ -1,0 +1,39 @@
+{
+  "gateway_mb": 83.0,
+  "gateway_predictor_mb": 191.0,
+  "runs": [
+    {
+      "gateway_mb": 83.0,
+      "gateway_predictor_mb": 191.0,
+      "predictions_sha256": "ce125900f8a98c23f8ced9497b676eb19e0471b7744c25ba45c25070bff54caf"
+    },
+    {
+      "gateway_mb": 83.0,
+      "gateway_predictor_mb": 191.0,
+      "predictions_sha256": "ce125900f8a98c23f8ced9497b676eb19e0471b7744c25ba45c25070bff54caf"
+    },
+    {
+      "gateway_mb": 83.0,
+      "gateway_predictor_mb": 191.0,
+      "predictions_sha256": "ce125900f8a98c23f8ced9497b676eb19e0471b7744c25ba45c25070bff54caf"
+    },
+    {
+      "gateway_mb": 83.0,
+      "gateway_predictor_mb": 191.0,
+      "predictions_sha256": "ce125900f8a98c23f8ced9497b676eb19e0471b7744c25ba45c25070bff54caf"
+    },
+    {
+      "gateway_mb": 83.0,
+      "gateway_predictor_mb": 191.0,
+      "predictions_sha256": "ce125900f8a98c23f8ced9497b676eb19e0471b7744c25ba45c25070bff54caf"
+    }
+  ],
+  "provenance": {
+    "script": "scripts/gateway_memory.py",
+    "generated_at": "2026-12-24T09:18:43+00:00",
+    "python": "3.11.15",
+    "machine": "Darwin arm64",
+    "bundle": "8bb8d21b9143b076",
+    "steps": 400
+  }
+}
