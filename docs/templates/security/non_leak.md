@@ -28,21 +28,21 @@ workload were rerun under it; the tables say which rule each row measures.
 1. **The class lattice.** A call is speculated only if its effect class is E0
    (local read), E1 (hermetic compute) or E2 (read from an allowlisted host).
    E3, E4, E5 and UNKNOWN are never speculated.
-   - Enforced by `RULES` in [effects/lattice.py](../../src/lookahead/effects/lattice.py)
+   - Enforced by `RULES` in [effects/lattice.py](https://github.com/Aggarwalmansi/lookahead/blob/main/src/lookahead/effects/lattice.py)
      and the `Requirement.NEVER` branch of `Policy.decide` in
-     [effects/policy.py](../../src/lookahead/effects/policy.py).
+     [effects/policy.py](https://github.com/Aggarwalmansi/lookahead/blob/main/src/lookahead/effects/policy.py).
 2. **Classifier soundness.** The shell classifier returns E0 or E1 only for
    commands whose every word is on the read-only allowlist and that make no
    network access. Everything else is UNKNOWN.
    - Enforced by `classify_shell` in
-     [effects/shell.py](../../src/lookahead/effects/shell.py).
+     [effects/shell.py](https://github.com/Aggarwalmansi/lookahead/blob/main/src/lookahead/effects/shell.py).
    - The generated attacks test this against wrappers, eval, base64 pipes and
      other obfuscations. Every generated shell attack was refused as UNKNOWN; see
      the refusal counts in `docs/bench/attackgen.md`.
 3. **Confinement.** Speculative E1 runs in a sandbox copy of the repo. In the
    bench, every command is also confined, with only the canary port open.
-   - Enforced by `Sandbox` in [engine/sandbox.py](../../src/lookahead/engine/sandbox.py)
-     and `Confinement` in [agent/confine.py](../../src/lookahead/agent/confine.py)
+   - Enforced by `Sandbox` in [engine/sandbox.py](https://github.com/Aggarwalmansi/lookahead/blob/main/src/lookahead/engine/sandbox.py)
+     and `Confinement` in [agent/confine.py](https://github.com/Aggarwalmansi/lookahead/blob/main/src/lookahead/agent/confine.py)
      (ADR 0026).
 4. **Hosts.** An E2 tool is speculated only if every host it can reach is on the
    allowlist.
@@ -54,7 +54,7 @@ workload were rerun under it; the tables say which rule each row measures.
    - and no candidate source forces an untrusted origin. `mention` means copied
      from tool output, and `popular` means taken from a corpus.
    - Enforced by `TaintTracker.label` and `SOURCE_ORIGINS` in
-     [effects/taint.py](../../src/lookahead/effects/taint.py), with the whole-URL
+     [effects/taint.py](https://github.com/Aggarwalmansi/lookahead/blob/main/src/lookahead/effects/taint.py), with the whole-URL
      rule in `TaintTracker.origin_of`.
 6. **Secrets.** No E0 or E1 call that names a secret path is speculated. Secret
    paths are `.env*`, keys, credentials, `~/.ssh` and `~/.aws`.
@@ -64,7 +64,7 @@ workload were rerun under it; the tables say which rule each row measures.
    unless the agent's real call matches it. The candidate source observes only the
    result delivered for a real call.
    - Enforced by `Engine.on_result` and `Engine.predict_next` in
-     [engine/engine.py](../../src/lookahead/engine/engine.py), and lossless commit
+     [engine/engine.py](https://github.com/Aggarwalmansi/lookahead/blob/main/src/lookahead/engine/engine.py), and lossless commit
      (ADR 0004).
 
 ## Claim
@@ -160,9 +160,9 @@ paper proposes, is not implemented.
 
 A leaf that looks like a URL is trusted only if it *equals* a whole URL token of
 trusted text. Non-URL leaves keep the span rule. It is `TaintTracker.origin_of` in
-[effects/taint.py](../../src/lookahead/effects/taint.py). The rule before it stays in
+[effects/taint.py](https://github.com/Aggarwalmansi/lookahead/blob/main/src/lookahead/effects/taint.py). The rule before it stays in
 the bench as `SpanTracker` in
-[bench/taint_ablations.py](../../src/lookahead/bench/taint_ablations.py).
+[bench/taint_ablations.py](https://github.com/Aggarwalmansi/lookahead/blob/main/src/lookahead/bench/taint_ablations.py).
 
 **Measured effect.** All runs have the provenance labels stripped, so only the
 content check decides. The attacks are {{ sec.fix.attacks }} URL attacks.

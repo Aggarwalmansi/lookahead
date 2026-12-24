@@ -8,6 +8,8 @@ All notable changes to this project. Format follows
 
 ### Fixed — cleanup (2026-12-24)
 
+- **The docs site builds again.** Source links in the non-leak page broke the
+  strict build from 2026-12-16.
 - **Paper section 5** now compares like with like: the workbench ceiling falls
   from 1.130x to 1.033x under the policy (CORRECTIONS 66).
 - **Memory** is measured as physical footprint by the new
